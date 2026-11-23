@@ -106,20 +106,6 @@
   .bubble .chev { position: absolute; left: 239px; top: 91px; width: 5px; height: 10px; transform: rotate(180deg); }
   .tip-hidden .bubble { opacity: 0; transform: scale(.9); pointer-events: none; }
 
-  /* story, low-fi steps (dark) */
-  .s-lo { background: var(--stage); color: var(--on-stage); }
-  .s-lo .time { color: var(--on-stage); }
-  .s-lo .progress i { background: rgba(255,255,255,.3); }
-  .s-lo .progress i.done, .s-lo .progress i.now b { background: var(--on-stage); }
-  .s-lo .count { left: 16px; top: 72px; color: var(--on-stage-muted); }
-  .s-lo .ph { left: 16px; top: 104px; width: 358px; height: 380px; border-radius: var(--radius-md); background: #f2f2f2; overflow: hidden; display: grid; place-items: center; }
-  .s-lo .ph svg { position: absolute; inset: 0; }
-  .s-lo .ph span { position: relative; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #555; background: #f2f2f2; padding: 2px 4px; }
-  .s-lo .cap { left: 16px; top: 500px; color: rgba(255,255,255,.6); font-size: 13px; line-height: 18px; }
-  .s-lo .title { left: 16px; top: 522px; width: 340px; font-weight: 500; font-size: 20px; line-height: 30px; }
-  .s-lo .bubble { left: 16px; top: 668px; max-width: 228px; }
-  .s-lo .mascot { left: 16px; top: 724px; width: 56px; height: 56px; border-radius: 50%; background: var(--accent); color: #111; display: grid; place-items: center; font-size: 11px; }
-
   /* tap zones for the story */
   .tapzones { position: absolute; left: 0; right: 0; top: 90px; bottom: 0; display: flex; }
   .tapzones button { flex: 1; } .tapzones button:last-child { flex: 2; }
@@ -434,10 +420,11 @@ function renderStory() {
   const count = `${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`;
   const saved = state.saved.has(state.guide);
   const body = $('#storyBody');
-  state.tipHidden = state.tipHidden && !!s.tip;
-  if (i === 0 || s.clip) {
-    // hi-fi step (Figma 727:79); Leg Press steps play their section of the form video
-    body.className = 's-hi' + (s.clip ? ' on-video' : '') + (state.tipHidden || !s.tip ? ' tip-hidden' : '');
+  // every step uses the step-1 layout (Figma 727:79): the exercise name as the title, the instruction in the mascot's tip
+  const tip = i === 0 || s.clip ? s.tip : s.title + '.' + (s.tip ? ' ' + s.tip : '');
+  state.tipHidden = state.tipHidden && !!tip;
+  {
+    body.className = 's-hi' + (s.clip ? ' on-video' : '') + (state.tipHidden || !tip ? ' tip-hidden' : '');
     body.style.cssText = 'position:absolute;inset:0';
     body.innerHTML = `
       <div class="abs clip">${s.clip
@@ -455,25 +442,9 @@ function renderStory() {
       <button class="hit save" style="left:345px;top:649px" aria-label="Save" aria-pressed="${saved}">${ICON.save(saved)}</button>
       <button class="abs" data-mascot aria-label="Show tip" style="left:12px;top:695px;width:111px;height:115px"><img src="assets/mascot-line.svg" alt="" style="width:111px;height:114.6px;display:block"></button>
       <button class="bubble" data-tip style="left:116px;top:695px;width:258px;height:114px;text-align:left" aria-label="Next step">
-        <span style="display:block;width:223px;font-size:16px;line-height:22px">${s.tip || ''}</span>
+        <span style="display:block;width:223px;font-size:16px;line-height:22px">${tip || ''}</span>
         <img class="chev" src="assets/bubble-chevron.svg" alt="">
       </button>`;
-  } else {
-    // low-fi steps (Figma 727:118 / 727:149)
-    body.className = 's-lo' + (state.tipHidden || !s.tip ? ' tip-hidden' : '');
-    body.style.cssText = 'position:absolute;inset:0';
-    body.innerHTML = `
-      <div class="abs time">9:41</div>
-      <div class="abs progress">${progress(n, i)}</div>
-      <div class="abs label count">${count}</div>
-      <div class="abs ph"><svg width="358" height="380" aria-hidden="true"><line x1="0" y1="0" x2="358" y2="380" stroke="#888"/><line x1="358" y1="0" x2="0" y2="380" stroke="#888"/></svg><span>Step clip · loops until you tap</span></div>
-      <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
-      <button class="hit" style="left:350px;top:66px;color:#fff" data-close aria-label="Close">${ICON.close}</button>
-      <div class="abs cap">${G.exercise} · ${G.focus}</div>
-      <div class="abs title">${s.title}</div>
-      ${s.tip ? `<button class="bubble" data-tip aria-label="Next step">${s.tip}</button>` : ''}
-      <button class="abs mascot" data-mascot aria-label="Show tip">mascot</button>
-      <button class="hit save" style="left:350px;top:780px;color:#fff" aria-label="Save" aria-pressed="${saved}">${ICON.save(saved)}</button>`;
   }
 }
 function step(d) {
