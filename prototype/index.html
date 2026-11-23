@@ -299,7 +299,7 @@ const GUIDES = {
     { title: 'Lower to 90°, knees over toes', tip: 'Lower to 90°. Keep your knees over your toes.', clip: 'assets/legpress/step-2', dur: 5.1 },
     { title: 'Push through your heels', tip: 'Push through your heels, then lower slowly.', clip: 'assets/legpress/step-3', dur: 4.13 },
   ] },
-  rdl: { machine: 'Smith Machine', exercise: 'Romanian Deadlifts', doName: 'Romanian Deadlifts', focus: 'Hamstrings', demo: 'shown with dumbbells', meta: 'Smith Machine · Pull · Beginner', img: 'assets/exercise-smith.png', targets: ['Hamstrings', 'Glutes', 'Just the basics'], reps: '3 × 10', weight: 'Empty bar', steps: [
+  rdl: { machine: 'Smith Machine', exercise: 'Romanian Deadlifts', doName: 'Romanian Deadlifts', focus: 'Hamstrings', demo: 'Dumbbell', meta: 'Smith Machine · Pull · Beginner', img: 'assets/exercise-smith.png', targets: ['Hamstrings', 'Glutes', 'Just the basics'], reps: '3 × 10', weight: 'Empty bar', steps: [
     // five sections of ~/Desktop/rdls.mp4 (assets/rdl/step-N)
     { title: 'Feet hip-width, soft knees', tip: 'Set the bar at mid-thigh. Feet hip-width apart, knees soft.', clip: 'assets/rdl/step-1', dur: 5.9 },
     { title: 'Shoulders back and down', tip: 'Pull your shoulders back and down before you start.', clip: 'assets/rdl/step-2', dur: 4.0 },
@@ -439,7 +439,7 @@ function renderStory() {
       <div class="abs fade"></div>
       <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
       <button class="hit" style="left:350px;top:66px" data-close aria-label="Close">${ICON.close}</button>
-      <div class="abs caption s-cap" style="left:16px;top:635px">${G.machine}${s.clip && G.demo ? ' · ' + G.demo : ''}</div>
+      <div class="abs caption s-cap" style="left:16px;top:635px">${s.clip && G.demo ? G.demo : G.machine}</div>
       <div class="abs s-title" style="left:16px;top:653px;width:320px;font-weight:500;font-size:20px;line-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${G.exercise}</div>
       <button class="hit save" style="left:345px;top:649px" aria-label="Save" aria-pressed="${saved}">${ICON.save(saved)}</button>
       <button class="abs" data-mascot aria-label="Show tip" style="left:12px;top:695px;width:111px;height:115px"><img src="assets/mascot-line.svg" alt="" style="width:111px;height:114.6px;display:block"></button>
