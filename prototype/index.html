@@ -139,9 +139,35 @@
   .s-end .again { font-size: 15px; line-height: 22px; color: #fff; text-decoration: underline; text-underline-position: from-font; align-self: center; }
   .s-end .cap { left: 16px; top: 635px; color: #fff; }
   .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
-  .s-end .actions { left: 16px; top: 757px; width: 358px; display: flex; flex-direction: column; gap: 8px; }
+  .s-end .actions { left: 16px; top: 697px; width: 358px; display: flex; flex-direction: column; gap: 8px; }
   .s-end .actions .btn { position: static; width: 358px; }
+  .s-end .b1 { background: var(--on-stage); color: var(--stage); }
   .s-end .b3 { background: var(--accent); color: var(--ink); }
+
+  /* on scan: the machine fills the screen while its page loads */
+  .s-scan { background: #8f8f8f; }
+  .s-scan .art { left: 0; top: 0; width: 390px; height: 844px; object-fit: cover; opacity: .55; mix-blend-mode: multiply; }
+  .s-scan .time { color: #fff; }
+  .s-scan .nm { left: 0; right: 0; top: 404px; text-align: center; color: #fff; font-weight: 500; font-size: 24px; line-height: 30px; }
+  .s-scan .hint { left: 0; right: 0; bottom: 40px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
+
+  /* 1b' · the last exercise done on this machine (sketch: "history") */
+  .hist { left: 16px; top: 152px; width: 358px; height: 62px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 12px; padding: 0 16px; text-align: left; }
+  .hist .label { flex: 1; }
+  .hist b { display: block; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink); text-transform: none; }
+
+  /* exercise page, opened from inside the app (Figma 786:2383) */
+  .xp-media { left: 16px; top: 92px; width: 358px; height: 431px; border-radius: var(--radius-md); overflow: hidden; background: #f2f2f2; }
+  .xp-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .xp-media::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.2); }
+  .xp-play { left: 147px; top: 258px; width: 96px; height: 96px; display: grid; place-items: center; z-index: 1; }
+  .xp-play svg { width: 44px; height: 44px; fill: #fff; filter: drop-shadow(0 2px 8px rgba(0,0,0,.25)); }
+  .xp-name { left: 16px; top: 538px; font-weight: 600; font-size: 24px; line-height: 30px; }
+  .xp-meta { left: 16px; top: 572px; }
+  .xp-set { left: 16px; top: 608px; width: 358px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .xp-set .tile { height: 76px; border-radius: var(--radius-md); background: var(--surface-100); padding: 12px; text-align: left; display: flex; flex-direction: column; justify-content: space-between; }
+  .xp-set .tile b { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .xp-note { left: 16px; top: 696px; width: 358px; margin: 0; }
 
   /* toast */
   /* screen-to-screen loader: a translucent hex wave sweeps top to bottom */
@@ -162,9 +188,18 @@
 <div class="stage-wrap">
   <div class="device" id="device"><div class="phone" id="phone">
 
+    <!-- On scan: the tapped machine, full screen, before its page opens -->
+    <section class="screen s-scan" data-screen="scan" aria-label="Opening the machine">
+      <img class="abs art" id="scanImg" src="assets/end-smith-machine.png" alt="">
+      <div class="abs time">9:41</div>
+      <div class="abs nm" id="scanName">Smith Machine</div>
+      <div class="abs hint">Opening the guide…</div>
+    </section>
+
     <!-- 1b · Machine page, one exercise (low-fi) -->
     <section class="screen" data-screen="1b" aria-label="Machine page">
       <div class="abs time">9:41</div>
+      <button class="hit" style="left:16px;top:52px" tabindex="-1" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6L9 12L15 18"/></svg></button>
       <button class="hit save" style="left:350px;top:52px" aria-label="Save" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4H18V20L12 16L6 20V4Z"/></svg></button>
       <div class="abs ph-img">img: the muscle target</div>
       <div class="abs label" style="left:16px;top:414px">Legs · Push · Beginner</div>
@@ -185,13 +220,32 @@
       <button class="hit" style="left:16px;top:52px" tabindex="-1" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6L9 12L15 18"/></svg></button>
       <div class="abs caption" style="left:0;right:0;top:55px;text-align:center;color:var(--ink)">Smith Machine</div>
       <button class="hit save" style="left:350px;top:52px" aria-label="Save" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4H18V20L12 16L6 20V4Z"/></svg></button>
-      <h1 class="abs" style="left:16px;top:101px;width:358px;margin:0;font-weight:600;font-size:24px;line-height:30px">Which exercise are you doing?</h1>
-      <div role="radiogroup" aria-label="Exercise">
-        <button class="card" style="top:204px" data-ex="squat" aria-pressed="false"><span class="art"></span><span class="name">Squats</span><span class="mus">Quads</span></button>
-        <button class="card" style="top:368px" data-ex="rdl" aria-pressed="true"><span class="art"></span><span class="name">Romanian Deadlifts</span><span class="mus">Hamstrings</span></button>
-        <button class="card" style="top:532px" data-ex="bench" aria-pressed="false"><span class="art"></span><span class="name">Bench Press</span><span class="mus">Chest</span></button>
+      <button class="abs hist" data-ex="rdl" aria-label="Last time: Romanian Deadlifts, glutes. Start again"><span class="label">Last time on this machine<b>Romanian Deadlifts · Glutes</b></span><svg class="icon" viewBox="0 0 24 24"><path d="M9 6L15 12L9 18"/></svg></button>
+      <h1 class="abs" style="left:16px;top:232px;width:358px;margin:0;font-weight:600;font-size:24px;line-height:30px">Which exercise are you doing?</h1>
+      <div aria-label="Exercise">
+        <button class="card" style="top:283px;height:162px" data-ex="squat"><span class="art"></span><span class="name">Squats</span><span class="mus">Quads</span></button>
+        <button class="card" style="top:457px;height:162px" data-ex="rdl"><span class="art"></span><span class="name">Romanian Deadlifts</span><span class="mus">Hamstrings</span></button>
+        <button class="card" style="top:631px;height:162px" data-ex="bench"><span class="art"></span><span class="name">Bench Press</span><span class="mus">Chest</span></button>
       </div>
-      <button class="btn primary" style="top:760px" id="startEx">Start Romanian Deadlifts</button>
+    </section>
+
+    <!-- Exercise page: opened from inside the app (Figma 786:2383) -->
+    <section class="screen" data-screen="ex" aria-label="Exercise">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:16px;top:52px" data-go="app-back" aria-label="Back"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6L9 12L15 18"/></svg></button>
+      <div class="abs" id="exTitle" style="left:56px;right:56px;top:52px;text-align:center;font-weight:600;font-size:17px;line-height:22px">Romanian Deadlifts</div>
+      <button class="hit save" style="left:350px;top:52px" aria-label="Save" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M6 4H18V20L12 16L6 20V4Z"/></svg></button>
+      <div class="abs xp-media"><img id="exImg" src="assets/exercise-smith.png" alt=""></div>
+      <button class="abs xp-play" data-start-ex aria-label="Play the guide"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+      <div class="abs xp-name" id="exName">Romanian Deadlifts</div>
+      <div class="abs label xp-meta" id="exMeta">Smith Machine · Pull · Beginner</div>
+      <div class="abs xp-set" aria-label="Guide settings">
+        <button class="tile" id="exTarget"><span class="label">Target</span><b>Hamstrings</b></button>
+        <div class="tile"><span class="label">Reps</span><b id="exReps">3 × 10</b></div>
+        <div class="tile"><span class="label">Start with</span><b id="exWeight">Empty bar</b></div>
+      </div>
+      <p class="abs caption xp-note">Tap Target to change what the guide focuses on.</p>
+      <button class="btn primary" style="top:760px" data-start-ex>Start guide</button>
     </section>
 
     <!-- Story (step 1 = hi-fi Figma 727:79, steps 2–5 = low-fi) -->
@@ -209,14 +263,14 @@
       <div class="abs done">
         <h1>You’re all set!</h1>
         <p id="endLine">Now you know how to do a Leg Press</p>
-        <button class="again" id="watchAgain">Watch again</button>
       </div>
       <div class="abs fade"></div>
       <div class="abs caption cap" id="endMachine">Leg Press Machine</div>
       <div class="abs ex" id="endExercise">Leg Press</div>
       <button class="hit save" id="endSave" style="left:345px;top:649px;color:var(--on-stage)" aria-label="Save" aria-pressed="false"></button>
       <div class="abs actions">
-        <button class="btn b3" data-go="next-machine">Next machine</button>
+        <button class="btn b1" id="endAgain">Watch again</button>
+        <button class="btn b3" id="endMain" data-go="end-main">Go home</button>
       </div>
     </section>
 
@@ -225,18 +279,22 @@
   </div></div>
 
   <nav class="panel" aria-label="Prototype">
-    <h2>Tap a sticker</h2>
-    <div class="sticker"><button data-tap="legpress">Leg Press</button><button data-tap="smith">Smith Machine</button></div>
-    <h2>Leg Press</h2>
-    <a href="#1b">Machine page</a>
+    <h2>On scan · web, no app</h2>
+    <div class="sticker"><button data-tap="smith">Tap Smith Machine</button><button data-tap="legpress">Tap Leg Press</button></div>
+    <a href="#scan/smith">1 · On scan</a>
+    <a href="#1b2" class="hifi">2 · Machine page, several exercises</a>
+    <a href="#1b">3 · Machine page, one exercise</a>
+    <a href="#load/rdl">4 · Loading</a>
+    <a href="#story/rdl/1" class="hifi">5 · Story step 1</a>
+    <a href="#end/rdl/scan" class="hifi">6 · End card · Go home</a>
+    <h2>In the app</h2>
+    <a href="#end/rdl/app" class="hifi">7 · End card · Exit guide</a>
+    <a href="#ex/rdl">8 · Exercise page · RDL</a>
+    <a href="#ex/legpress">Exercise page · Leg Press</a>
+    <h2>Leg Press clips</h2>
     <a href="#story/legpress/1" class="hifi">Story step 1 of 3</a>
     <a href="#story/legpress/2" class="hifi">Story step 2 of 3</a>
     <a href="#story/legpress/3" class="hifi">Story step 3 of 3</a>
-    <a href="#end/legpress" class="hifi">End card</a>
-    <h2>Smith Machine</h2>
-    <a href="#1b2" class="hifi">Machine page</a>
-    <a href="#story/rdl/1" class="hifi">RDL step 1 of 5</a>
-    <a href="#end/rdl" class="hifi">RDL end card</a>
     <h2>Gestures</h2>
     <div style="padding:0 8px;opacity:.75">Story: tap right for next, left for back, hold to pause. Tap the tip to go to the next step. Tap the mascot to hide or show the tip.</div>
   </nav>
@@ -249,26 +307,26 @@ const MACHINES = {
   smith: { name: 'Smith Machine', screen: '1b2' },
 };
 const GUIDES = {
-  legpress: { machine: 'Leg Press Machine', exercise: 'Leg Press', doName: 'a Leg Press', focus: 'Quads', steps: [
+  legpress: { machine: 'Leg Press Machine', exercise: 'Leg Press', doName: 'a Leg Press', focus: 'Quads', meta: 'Leg Press · Push · Beginner', img: 'assets/end-leg-press.png', targets: ['Quads', 'Glutes', 'Hamstrings', 'Just the basics'], reps: '3 × 12', weight: 'Light stack', steps: [
     { title: 'Keep a slight bend at the top', tip: 'Keep a slight bend at the top. Don’t lock your knees.', clip: 'assets/legpress/step-1', dur: 2.57 },
     { title: 'Lower to 90°, knees over toes', tip: 'Lower to 90°. Keep your knees over your toes.', clip: 'assets/legpress/step-2', dur: 5.1 },
     { title: 'Push through your heels', tip: 'Push through your heels, then lower slowly.', clip: 'assets/legpress/step-3', dur: 4.13 },
   ] },
-  rdl: { machine: 'Smith Machine', exercise: 'Romanian Deadlifts', doName: 'Romanian Deadlifts', focus: 'Hamstrings', steps: [
+  rdl: { machine: 'Smith Machine', exercise: 'Romanian Deadlifts', doName: 'Romanian Deadlifts', focus: 'Hamstrings', meta: 'Smith Machine · Pull · Beginner', img: 'assets/exercise-smith.png', targets: ['Hamstrings', 'Glutes', 'Just the basics'], reps: '3 × 10', weight: 'Empty bar', steps: [
     { title: 'Romanian Deadlifts', tip: 'Set the bar at mid-thigh. Feet hip-width apart.' },
     { title: 'Push your hips back and keep the bar close', tip: 'Soft knees. Your back stays flat.' },
     { title: 'Lower until you feel your hamstrings stretch', tip: 'For most people that is just below the knees.' },
     { title: 'Squeeze your glutes to stand back up', tip: 'Stand tall at the top, don’t lean back.' },
     { title: 'Twist the bar to hook it back on', tip: null },
   ] },
-  squat: { machine: 'Smith Machine', exercise: 'Squats', doName: 'Squats', focus: 'Quads', steps: [
+  squat: { machine: 'Smith Machine', exercise: 'Squats', doName: 'Squats', focus: 'Quads', meta: 'Smith Machine · Push · Beginner', img: 'assets/exercise-smith.png', targets: ['Quads', 'Glutes', 'Just the basics'], reps: '3 × 10', weight: 'Empty bar', steps: [
     { title: 'Squats', tip: 'Set the bar below shoulder height. Rest it on your upper back.' },
     { title: 'Feet a little in front of the bar, shoulder-width apart', tip: 'Toes turned out slightly.' },
     { title: 'Twist the bar to unhook it', tip: 'Brace your core before you move.' },
     { title: 'Sit down until your thighs are about level', tip: 'Knees follow your toes, not inward.' },
     { title: 'Drive up through your whole foot', tip: null },
   ] },
-  bench: { machine: 'Smith Machine', exercise: 'Bench Press', doName: 'a Bench Press', focus: 'Chest', steps: [
+  bench: { machine: 'Smith Machine', exercise: 'Bench Press', doName: 'a Bench Press', focus: 'Chest', meta: 'Smith Machine · Push · Beginner', img: 'assets/exercise-smith.png', targets: ['Chest', 'Shoulders', 'Just the basics'], reps: '3 × 8', weight: 'Empty bar', steps: [
     { title: 'Bench Press', tip: 'Line the bench up so the bar is over your mid-chest.' },
     { title: 'Grip a little wider than your shoulders', tip: 'Wrists straight, thumbs around the bar.' },
     { title: 'Twist the bar to unhook it', tip: 'Shoulder blades pinched back into the bench.' },
@@ -278,7 +336,7 @@ const GUIDES = {
 };
 
 // ---------------------------------------------------------------- state
-const state = { machine: 'legpress', exercise: 'rdl', guide: 'legpress', step: 0, saved: new Set(), tipHidden: false };
+const state = { machine: 'smith', exercise: 'rdl', guide: 'rdl', step: 0, saved: new Set(), tipHidden: false, mode: 'scan', target: 0 };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ICON = {
   close: '<svg class="icon" viewBox="0 0 24 24"><path d="M6 6L18 18M18 6L6 18"/></svg>',
@@ -334,14 +392,35 @@ function load(swap) {
     setTimeout(() => el.classList.remove('on'), still ? 260 : START + SWEEP + EACH - 200),
   ];
 }
+let scanTimer;
 function route() {
-  const [name, g, n] = (location.hash.slice(1) || MACHINES[state.machine].screen).split('/');
-  if (name === 'story') { state.guide = g in GUIDES ? g : 'legpress'; state.step = Math.max(0, Math.min(GUIDES[state.guide].steps.length - 1, (+n || 1) - 1)); renderStory(); show('story'); }
-  else if (name === 'end') { state.guide = g in GUIDES ? g : 'legpress'; renderEnd(); show('end'); }
-  else if (name === '1b2') { state.machine = 'smith'; show('1b2'); }
-  else { state.machine = 'legpress'; show('1b'); }
+  clearTimeout(scanTimer);
+  const [name, g, n] = (location.hash.slice(1) || 'scan/smith').split('/');
+  const guide = (x) => (x in GUIDES ? x : 'rdl');
+  if (name === 'scan') {
+    // on scan (web, no app): the machine shows for a moment, then its page
+    state.mode = 'scan'; state.machine = g === 'legpress' ? 'legpress' : 'smith';
+    $('#scanName').textContent = MACHINES[state.machine].name;
+    $('#scanImg').src = state.machine === 'smith' ? 'assets/end-smith-machine.png' : 'assets/end-leg-press.png';
+    show('scan');
+    scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 1600);
+  }
+  else if (name === 'load') { state.guide = guide(g); state.tipHidden = false; needsLoad = true; go('story/' + state.guide + '/1'); return; }
+  else if (name === 'story') { state.guide = g in GUIDES ? g : 'legpress'; state.step = Math.max(0, Math.min(GUIDES[state.guide].steps.length - 1, (+n || 1) - 1)); renderStory(); show('story'); }
+  else if (name === 'end') { state.guide = guide(g); if (n === 'app' || n === 'scan') state.mode = n; renderEnd(); show('end'); }
+  else if (name === 'ex') { state.mode = 'app'; state.guide = guide(g); state.target = 0; renderEx(); show('ex'); }
+  else if (name === '1b2') { state.mode = 'scan'; state.machine = 'smith'; show('1b2'); }
+  else { state.mode = 'scan'; state.machine = 'legpress'; show('1b'); }
   const cur = $$('.panel a').find((a) => a.getAttribute('href') === location.hash) || $$('.panel a').find((a) => a.getAttribute('href') === '#' + name);
   if (cur) cur.setAttribute('aria-current', 'page');
+}
+function renderEx() {
+  const G = GUIDES[state.guide], saved = state.saved.has(state.guide);
+  $('#exTitle').textContent = $('#exName').textContent = G.exercise;
+  $('#exMeta').textContent = G.meta; $('#exImg').src = G.img;
+  $('#exReps').textContent = G.reps; $('#exWeight').textContent = G.weight;
+  $('#exTarget b').textContent = G.targets[state.target % G.targets.length];
+  const sv = $('[data-screen="ex"] .save'); sv.setAttribute('aria-pressed', saved); sv.innerHTML = ICON.save(saved);
 }
 const go = (hash) => { if (location.hash === '#' + hash) route(); else location.hash = hash; };
 addEventListener('hashchange', route);
@@ -413,6 +492,8 @@ function renderEnd() {
   $('#endMachine').textContent = G.machine;
   $('#endExercise').textContent = G.exercise;
   $('#endSave').setAttribute('aria-pressed', saved); $('#endSave').innerHTML = ICON.save(saved);
+  // from a sticker: Go home (opens the app's Home); from inside the app: Exit guide (back to the exercise page)
+  $('#endMain').textContent = state.mode === 'app' ? 'Exit guide' : 'Go home';
 }
 
 // ---------------------------------------------------------------- toast
@@ -431,20 +512,24 @@ function toggleSave() {
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
-  if (t.dataset.tap) { state.machine = t.dataset.tap; go(MACHINES[state.machine].screen); return; }
+  if (t.dataset.tap) { go('scan/' + t.dataset.tap); return; }
   if (t.dataset.go === 'machine') { go(MACHINES[state.machine].screen); return; }
-  if (t.dataset.go === 'next-machine') { state.machine = state.guide === 'legpress' ? 'smith' : 'legpress'; go(MACHINES[state.machine].screen); return; }
+  if (t.dataset.go === 'end-main') { if (state.mode === 'app') go('ex/' + state.guide); else toast('Home opens in the Shellwe app'); return; }
+  if (t.dataset.go === 'app-back') { toast('Back to Machines in the app'); return; }
+  if ('startEx' in t.dataset) { state.tipHidden = false; needsLoad = true; go('story/' + state.guide + '/1'); return; }
+  if (t.id === 'exTarget') { state.target++; renderEx(); return; }
+  if (t.id === 'endAgain') { state.tipHidden = false; go('story/' + state.guide + '/1'); return; }
   if (t.dataset.go) { go(t.dataset.go); return; }
   if (t.dataset.start) { state.tipHidden = false; needsLoad = true; go(`story/${t.dataset.start}/1`); return; }
-  if (t.id === 'startEx') { state.tipHidden = false; needsLoad = true; go(`story/${state.exercise}/1`); return; }
   if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
-  if (t.classList.contains('card')) {
-    state.exercise = t.dataset.ex;
-    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t));
-    $('#startEx').textContent = 'Start ' + GUIDES[state.exercise].exercise; return;
+  if (t.dataset.ex) {
+    // picking an exercise on the machine page starts its guide
+    state.exercise = t.dataset.ex; state.tipHidden = false; needsLoad = true;
+    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c.dataset.ex === t.dataset.ex));
+    go('story/' + state.exercise + '/1'); return;
   }
   if (t.dataset.step) { step(+t.dataset.step); return; }
-  if ('close' in t.dataset) { go(state.guide === 'legpress' ? '1b' : '1b2'); return; }
+  if ('close' in t.dataset) { go(state.mode === 'app' ? 'ex/' + state.guide : state.guide === 'legpress' ? '1b' : '1b2'); return; }
   if ('tip' in t.dataset) { step(1); return; }
   if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); return; }
   if (t.classList.contains('save')) {
