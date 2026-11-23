@@ -168,6 +168,13 @@
            transform: translateY(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .toast.on { transform: none; }
   .toast u { font-weight: 600; text-underline-offset: 3px; }
+  /* capture mode: the bare screen at 1:1 */
+  .capture, .capture body { background: #fff; }
+  .capture .stage-wrap { position: static; display: block; }
+  .capture .panel { display: none; }
+  .capture .phone { border-radius: 0; box-shadow: none; }
+  .capture .loader { transition: none; }
+  .loader.still use { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .progress i.now b { animation: none; width: 50%; } .toast, .bubble { transition: none; } }
 </style>
 </head>
@@ -324,6 +331,8 @@ const GUIDES = {
 };
 
 // ---------------------------------------------------------------- state
+// ?capture: just the 390 x 844 screen, no panel, frame or timers (for bringing screens into Figma)
+const CAPTURE = new URLSearchParams(location.search).has('capture');
 const state = { machine: 'smith', exercise: 'rdl', guide: 'rdl', step: 0, saved: new Set(), tipHidden: false, mode: 'scan', target: 0 };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const ICON = {
@@ -383,7 +392,7 @@ function load(swap) {
 let scanTimer;
 function route() {
   clearTimeout(scanTimer);
-  const [name, g, n] = (location.hash.slice(1) || 'scan/smith').split('/');
+  const [name, g, n] = ((CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || 'scan/smith').split('/');
   const guide = (x) => (x in GUIDES ? x : 'rdl');
   if (name === 'scan') {
     // on scan (web, no app): the machine shows for a moment, then its page
@@ -391,8 +400,9 @@ function route() {
     $('#scanName').textContent = MACHINES[state.machine].name;
     $('#scanImg').src = state.machine === 'smith' ? 'assets/end-smith-machine.png' : 'assets/end-leg-press.png';
     show('scan');
-    scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 1600);
+    if (!CAPTURE) scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 1600);
   }
+  else if (name === 'load' && CAPTURE) { show('1b2'); $('#loader').classList.add('on', 'still'); }
   else if (name === 'load') { state.guide = guide(g); state.tipHidden = false; needsLoad = true; go('story/' + state.guide + '/1'); return; }
   else if (name === 'story') { state.guide = g in GUIDES ? g : 'legpress'; state.step = Math.max(0, Math.min(GUIDES[state.guide].steps.length - 1, (+n || 1) - 1)); renderStory(); show('story'); }
   else if (name === 'end') { state.guide = guide(g); if (n === 'app' || n === 'scan') state.mode = n; renderEnd(); show('end'); }
@@ -430,7 +440,7 @@ function renderStory() {
     body.style.cssText = 'position:absolute;inset:0';
     body.innerHTML = `
       <div class="abs clip">${s.clip
-        ? `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay muted loop playsinline aria-label="${s.title}: form clip"></video>`
+        ? CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay muted loop playsinline aria-label="${s.title}: form clip"></video>`
         : ''}</div>
       ${s.clip ? '<div class="abs scrim"></div>' : ''}
       <div class="abs time">9:41</div>
@@ -536,7 +546,7 @@ function fit() {
   $('#device').style.transform = `scale(${s})`;
   $('#device').style.margin = small ? '0' : `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px`;
 }
-addEventListener('resize', fit); fit();
+if (CAPTURE) { document.documentElement.classList.add('capture'); const cs = document.createElement('script'); cs.src = 'https://mcp.figma.com/mcp/html-to-design/capture.js'; cs.async = true; document.head.appendChild(cs); } else { addEventListener('resize', fit); fit(); }
 route();
 </script>
 </body>
