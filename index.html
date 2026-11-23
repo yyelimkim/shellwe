@@ -20,6 +20,9 @@
     #brand { position: fixed; top: 14px; left: 16px; display: block; line-height: 0; }
     #brand img { height: 36px; width: auto; }
     @media (max-width: 560px) { #pick { top: 62px; } }
+    /* ?embed=spin: just the machine, for the prototype's on-scan screen */
+    .embed #brand, .embed #pick, .embed #credit, .embed #guide, .embed #msg { display: none; }
+    .embed canvas { cursor: default; }
 
     /* Mascot + explain bubble (Figma 707:305, 708:311) */
     #guide { position: fixed; left: 16px; bottom: 16px; width: 300px; max-width: calc(100% - 32px); pointer-events: none; }
@@ -106,6 +109,9 @@
       },
     };
     const id = MODELS[new URLSearchParams(location.search).get('m')] ? new URLSearchParams(location.search).get('m') : 'leg-press';
+    const PARAMS = new URLSearchParams(location.search);
+    const EMBED = PARAMS.get('embed') === 'spin';
+    if (EMBED) document.documentElement.classList.add('embed');
     const MODEL = MODELS[id];
     const MODEL_URL = MODEL.url;
     document.title = `Shellwe — ${MODEL.name}`;
@@ -136,7 +142,7 @@
     document.body.prepend(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const BG = new THREE.Color(0xf2f2f2);
+    const BG = new THREE.Color(/^[0-9a-f]{6}$/i.test(PARAMS.get('bg') || '') ? '#' + PARAMS.get('bg') : 0xf2f2f2);
     // background is composited in the outline pass (see bg uniform)
     scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
 
@@ -329,9 +335,17 @@
       const radius = fitted.getBoundingSphere(new THREE.Sphere()).radius;
       const fov = THREE.MathUtils.degToRad(camera.fov);
       const dist = radius / Math.sin(Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect)) / 2) * 1.1;
+      const fit = EMBED ? 0.66 : 1;                          // the on-scan spin frames the machine tighter, like the design
       controls.target.set(0, h * 0.5, 0);
-      camera.position.copy(controls.target).add(new THREE.Vector3(0.6, 0.35, 0.72).normalize().multiplyScalar(dist));
+      camera.position.copy(controls.target).add(new THREE.Vector3(0.6, 0.35, 0.72).normalize().multiplyScalar(dist * fit));
       msg.remove();
+      if (EMBED) {
+        // one full turn around the machine that eases into the resting angle
+        const rest = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+        const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        spin = { t0: performance.now(), rest, dur: still ? 0 : 2600 };
+        controls.enabled = false;
+      }
     }, undefined, (err) => {
       console.error(err);
       msg.textContent = `Could not load ${MODEL_URL}`;
@@ -344,7 +358,20 @@
       resizeTargets();
     });
 
-    renderer.setAnimationLoop(() => { controls.update(); renderFrame(); });
+    let spin = null;
+    renderer.setAnimationLoop((now) => {
+      if (spin) {
+        const k = spin.dur ? Math.min(1, (now - spin.t0) / spin.dur) : 1;
+        const e = 1 - Math.pow(1 - k, 3);                       // ease out: fast at first, settles slowly
+        const s = spin.rest.clone();
+        s.theta = spin.rest.theta - Math.PI * 2 * (1 - e);      // a full 360° that ends on the resting angle
+        s.radius = spin.rest.radius * (1 + 0.22 * (1 - e));     // and drifts in a little
+        camera.position.setFromSpherical(s).add(controls.target);
+        camera.lookAt(controls.target);
+        if (k >= 1) { spin = null; parent.postMessage('shellwe:spin-done', '*'); }
+      } else controls.update();
+      renderFrame();
+    });
   </script>
 </body>
 </html>

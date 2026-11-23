@@ -134,6 +134,7 @@
   /* on scan: the machine fills the screen while its page loads */
   .s-scan { background: #8f8f8f; }
   .s-scan .art { left: 0; top: 0; width: 390px; height: 844px; object-fit: cover; opacity: .55; mix-blend-mode: multiply; }
+  .s-scan .spin { left: 0; top: 0; width: 390px; height: 844px; border: 0; background: #c4c4c4; pointer-events: none; }
   .s-scan .time { color: #fff; }
   .s-scan .nm { left: 0; right: 0; top: 404px; text-align: center; color: #fff; font-weight: 500; font-size: 24px; line-height: 30px; }
   .s-scan .hint { left: 0; right: 0; bottom: 40px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
@@ -185,6 +186,7 @@
     <!-- On scan: the tapped machine, full screen, before its page opens -->
     <section class="screen s-scan" data-screen="scan" aria-label="Opening the machine">
       <img class="abs art" id="scanImg" src="assets/end-smith-machine.png" alt="">
+      <iframe class="abs spin" id="scanSpin" title="Machine turning into view" tabindex="-1"></iframe>
       <div class="abs time">9:41</div>
       <div class="abs nm" id="scanName">Smith Machine</div>
       <div class="abs hint">Opening the guide…</div>
@@ -400,7 +402,13 @@ function route() {
     $('#scanName').textContent = MACHINES[state.machine].name;
     $('#scanImg').src = state.machine === 'smith' ? 'assets/end-smith-machine.png' : 'assets/end-leg-press.png';
     show('scan');
-    if (!CAPTURE) scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 1600);
+    const spinEl = $('#scanSpin');
+    spinEl.hidden = CAPTURE;
+    if (!CAPTURE) {
+      // the machine turns a full 360 into view while its page loads, then the page opens
+      spinEl.src = '../index.html?embed=spin&bg=c4c4c4&m=' + (state.machine === 'smith' ? 'smith-machine' : 'leg-press');
+      scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 7000);   // fallback if the model is slow
+    }
   }
   else if (name === 'load' && CAPTURE) { show('1b2'); $('#loader').classList.add('on', 'still'); }
   else if (name === 'load') { state.guide = guide(g); state.tipHidden = false; needsLoad = true; go('story/' + state.guide + '/1'); return; }
@@ -422,6 +430,10 @@ function renderEx() {
 }
 const go = (hash) => { if (location.hash === '#' + hash) route(); else location.hash = hash; };
 addEventListener('hashchange', route);
+addEventListener('message', (e) => {
+  if (e.data !== 'shellwe:spin-done' || !$('[data-screen="scan"]').classList.contains('on')) return;
+  clearTimeout(scanTimer); scanTimer = setTimeout(() => go(MACHINES[state.machine].screen), 900);
+});
 
 // ---------------------------------------------------------------- story player
 function progress(n, now) {
