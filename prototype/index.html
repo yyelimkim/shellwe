@@ -139,9 +139,8 @@
   .s-end .again { font-size: 15px; line-height: 22px; color: #fff; text-decoration: underline; text-underline-position: from-font; align-self: center; }
   .s-end .cap { left: 16px; top: 635px; color: #fff; }
   .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
-  .s-end .actions { left: 16px; top: 697px; width: 358px; display: flex; flex-direction: column; gap: 8px; }
+  .s-end .actions { left: 16px; top: 757px; width: 358px; display: flex; flex-direction: column; gap: 8px; }
   .s-end .actions .btn { position: static; width: 358px; }
-  .s-end .b1 { background: var(--on-stage); color: var(--stage); }
   .s-end .b3 { background: var(--accent); color: var(--ink); }
 
   /* toast */
@@ -217,7 +216,6 @@
       <div class="abs ex" id="endExercise">Leg Press</div>
       <button class="hit save" id="endSave" style="left:345px;top:649px;color:var(--on-stage)" aria-label="Save" aria-pressed="false"></button>
       <div class="abs actions">
-        <button class="btn b1" id="logSets">Log your sets</button>
         <button class="btn b3" data-go="next-machine">Next machine</button>
       </div>
     </section>
@@ -454,7 +452,6 @@ document.addEventListener('click', (e) => {
     const on = toggleSave(); t.setAttribute('aria-pressed', on); t.innerHTML = ICON.save(on); return;
   }
   if (t.id === 'watchAgain') { state.tipHidden = false; go(`story/${state.guide}/1`); return; }
-  if (t.id === 'logSets') { toast('Logging comes next in the prototype'); return; }
 });
 // hold to pause the step clip
 let holdTimer;
