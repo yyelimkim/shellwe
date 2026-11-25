@@ -73,9 +73,11 @@
   .s-scan .nm { left: 0; width: 390px; top: 683px; text-align: center; color: #fff; font-weight: 500; font-size: 26.34px; line-height: 32.93px; }
   .s-scan .sub { left: 0; width: 390px; top: 726px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
   /* Figma 819:1875 ↔ 819:1863: the ring pulses between big-and-tilted and small-and-upright, turning, until the page has loaded */
-  .s-scan.spinning .ring { animation: ring 1.3s ease-in-out infinite alternate; }
-  .s-scan.spinning .mark { animation: mark 1.3s ease-in-out infinite alternate; }
-  @keyframes ring { from { transform: rotate(-30deg) scale(1.55); opacity: .7; } to { transform: rotate(0deg) scale(1); opacity: 1; } }
+  .s-scan.spinning .ring { animation: pulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
+  .s-scan.spinning .mark { animation: mark 1.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  /* two motions on separate properties: an eased pulse in size, and a constant clockwise turn */
+  @keyframes pulse { from { scale: 1.55; opacity: .7; } to { scale: 1; opacity: 1; } }
+  @keyframes turn { from { rotate: -30deg; } to { rotate: 330deg; } }
   @keyframes mark { from { transform: scale(1.08); } to { transform: scale(1); } }
 
   /* ---------- 2 · machine page, several exercises (Figma 819:1820) ---------- */
