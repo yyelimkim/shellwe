@@ -94,7 +94,7 @@
   .hero { position: relative; width: 358px; height: 397px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff; }
   .hero img.pic { position: absolute; left: -21.79%; top: 13.57%; width: 143.58%; height: 72.87%; max-width: none; }
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,247,247,0) 61.839%, #f7f7f7); }
-  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 23px; height: 23px; z-index: 1; }
+  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 21.17px; height: 17.36px; z-index: 1; }   /* native 21 x 17, never squashed */
   .xname { font-weight: 600; font-size: 24px; line-height: 30px; }
   .facts { display: flex; flex-direction: column; gap: 6px; }
   .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
@@ -297,7 +297,7 @@
     <!-- 3 · Exercise page (Figma 727:25) -->
     <section class="screen" data-screen="exercise" aria-label="Romanian Deadlifts">
       <div class="abs time">9:41</div>
-      <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
       <p class="abs title-bar">Romanian Deadlifts</p>
       <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
       <div class="abs hero" style="left:16px;top:95px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
@@ -337,7 +337,7 @@
     <section class="screen" data-screen="after-in" aria-label="Romanian Deadlifts, signed in">
       <div class="abs x-scroll"><div class="x-body">
         <div class="abs time">9:41</div>
-        <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+        <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
         <p class="abs title-bar">Romanian Deadlifts</p>
         <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
         <div class="x-stack">
@@ -368,7 +368,7 @@
     <!-- 8 · After the guide, guest on the web (Figma 822:1997): offer to remember weights -->
     <section class="screen" data-screen="after-guest" aria-label="Romanian Deadlifts, guest">
       <div class="abs time">9:41</div>
-      <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
       <p class="abs title-bar">Romanian Deadlifts</p>
       <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
       <div class="x-stack">
@@ -636,7 +636,14 @@ function step(d) {
 // ---------------------------------------------------------------- save + toast
 let toastTimer;
 function toast(t) { $('#toastText').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 2200); }
-function syncSave() { $$('.save').forEach((b) => { b.setAttribute('aria-pressed', state.saved); b.style.opacity = state.saved ? 1 : ''; b.querySelector('img').style.filter = state.saved ? 'none' : ''; }); }
+// saved = the bookmark fills: black on light screens, white on the story
+function syncSave() {
+  $$('.save').forEach((b) => {
+    b.setAttribute('aria-pressed', state.saved); b.setAttribute('aria-label', state.saved ? 'Saved' : 'Save');
+    const i = b.querySelector('img');
+    i.src = i.getAttribute('src').replace(/icon-save(-light)?(-on)?\.svg/, (m, l) => 'icon-save' + (l || '') + (state.saved ? '-on' : '') + '.svg');
+  });
+}
 
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
