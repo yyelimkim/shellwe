@@ -355,11 +355,11 @@
   .mb-menu button { text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 15px; line-height: 20px; }
   .mb-menu button[aria-checked="true"] { font-weight: 600; background: var(--surface-100); }
   .mb-empty { padding: 40px 0; text-align: center; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
-  .mb-bar { left: 55px; top: 700px; width: 280px; align-items: center; height: 44px; border-radius: 999px; background: var(--inverse); color: var(--on-inverse); display: flex; overflow: hidden; z-index: 3;
+  .mb-bar { left: 85px; top: 700px; width: 220px; align-items: center; height: 44px; border-radius: 999px; background: var(--inverse); color: var(--on-inverse); display: flex; overflow: hidden; z-index: 3;
             font-weight: 600; font-size: 15px; line-height: 20px; }
   .mb-bar button { flex: 1; color: inherit; padding: 0 24px; text-align: left; }
   .mb-bar button + button, .mb-bar .n + button { text-align: right; }
-  .mb-bar .n { flex: none; font-weight: 400; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.6); }
+  .mb-bar .n { color: rgba(255,255,255,.6); }
   .mb-sheet-wrap .scrim { z-index: 4; }
   .mb-sheet { left: 0; bottom: 0; width: 390px; padding: 16px 16px 40px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; z-index: 5;
               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
@@ -571,7 +571,7 @@
           <div id="mbList"></div>
         </div>
       </div>
-      <div class="abs mb-bar"><button data-mopen id="mbFilterLbl">Filter</button><span class="n" id="mbTotal"></span><button data-msort id="mbSortLbl">Sort</button></div>
+      <div class="abs mb-bar"><button data-mopen><span id="mbFilterLbl">Filter</span> <span class="n" id="mbTotal"></span></button><button data-msort id="mbSortLbl">Sort</button></div>
       <div class="mb-sheet-wrap">
         <button class="abs scrim" data-mclose aria-label="Close filters"></button>
         <div class="abs mb-sheet" role="dialog" aria-label="Filters">
@@ -917,7 +917,7 @@ function renderMachines() {
     `<span class="tx"><b>${x.n}</b><span>${mMeta(x)}</span></span></button>` +
     `<button class="rsave" aria-label="Save ${x.n}" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div>`).join('')
     : '<p class="mb-empty">No machines match these filters.</p>';
-  $('#mbTotal').textContent = `${list.length} ${mKind}${list.length === 1 ? '' : 's'}`;
+  $('#mbTotal').textContent = `(${list.length})`;
   $('#mbSearch').placeholder = mKind === 'machine' ? 'Search machines' : 'Search workouts';
   $$('[data-mkind]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mkind === mKind));
   $('#mbLocLbl').textContent = mf.where === 'Everywhere' ? 'All locations' : 'ECC GYM';
