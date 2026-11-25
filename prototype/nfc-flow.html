@@ -193,7 +193,7 @@
   .h-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .h-tile .tx { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
   .h-tile .tx b { font-weight: 600; font-size: 15px; line-height: 20px; }
-  .h-rowx { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .h-rowx { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; }
   .h-rowx .th { width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; flex: none; }
   .h-rowx .th img { width: 100%; height: 100%; object-fit: cover; }
   .h-rowx .tx { flex: 1; display: flex; flex-direction: column; gap: 4px; }
@@ -221,7 +221,7 @@
   .day.today .dn { background: var(--accent); color: var(--on-accent); }
   .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
   .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
-  .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
+  .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; text-align: left; width: 100%; }
   .art2 { display: block; position: relative; width: 88px; height: 88px; border-radius: 8px; overflow: hidden; flex: none; }
   .art2 i { position: absolute; width: 43px; height: 43px; background: var(--surface-200); }
   .art2 i img, .art2.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -317,7 +317,6 @@
   .xrow .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .xrow .rsave { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; flex: none; }
   .xrow .rsave img { width: 24px; height: 24px; }
-  .xrow.ln { border-bottom: 1px solid var(--line); }
   .xrow.ln .th { width: 72px; height: 72px; }
 
   /* home photo tiles + suggested banner (Figma 779:2112, photos from Unsplash for now) */
@@ -341,13 +340,13 @@
   .mb-search input::placeholder { color: var(--ink-muted); }
   .mb-quick { display: none; gap: 8px; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
   .mb-quick::-webkit-scrollbar { display: none; }
-  .filtered .mb-tabs, .filtered .mb-quick { display: flex; }
+  .filtered .mb-quick { display: flex; }
   .chip.ls { border-color: var(--line-strong); flex: none; white-space: nowrap; }
   .mb-meta { display: flex; align-items: center; justify-content: space-between; height: 20px; }
   .mb-meta .n { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .mb-loc { position: relative; }
   .mb-loc > button { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
-  .mb-menu { position: absolute; right: 0; top: 28px; z-index: 6; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
+  .mb-menu { position: absolute; left: 0; top: 28px; z-index: 6; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
              box-shadow: 0 10px 30px rgba(0,0,0,.14), 0 0 0 1px var(--line); display: none; flex-direction: column; }
   .mb-menu.on { display: flex; }
   .mb-menu button { text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 15px; line-height: 20px; }
@@ -555,11 +554,12 @@
       <div class="abs h-scroll"><div class="abs time">9:41</div>
         <div class="mb-col">
           <h1 class="mb-title">Machines</h1>
-          <div class="mb-tabs" role="tablist"><button role="tab" aria-selected="true">All</button><button role="tab" aria-selected="false" data-mcat>Category</button></div>
+          <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-mkind="machine">Machines</button><button role="tab" aria-selected="false" data-mkind="workout">Workouts</button></div>
           <label class="mb-search"><img src="assets/nfc/icon-search.svg" alt="" width="24" height="24"><input id="mbSearch" type="search" placeholder="Search machines" autocomplete="off"></label>
-          <div class="mb-meta"><span class="n" id="mbTotal"></span>
+          <div class="mb-meta">
             <div class="mb-loc"><button data-mloc aria-haspopup="menu"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="mbLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
               <div class="mb-menu" id="mbMenu" role="menu"><button role="menuitemradio" data-mwhere="At my gym">ECC GYM</button><button role="menuitemradio" data-mwhere="Everywhere">All locations</button></div></div>
+            <span class="n" id="mbTotal"></span>
           </div>
           <div class="mb-quick" id="mbQuick"></div>
           <div id="mbList"></div>
@@ -623,7 +623,7 @@
       <div class="abs time">9:41</div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
-        <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="saved">Saved</button><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="saved">Saved</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
         <div class="sec-head"><p>This week</p><button>Edit plan</button></div>
         <div class="week">
           <div class="day"><span class="label dn">Mon</span><span class="slot set">Push</span></div>
@@ -652,7 +652,7 @@
       <div class="abs time">9:41</div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
-        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="saved">Saved</button><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="true" data-go="saved">Saved</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
         <div class="empty" id="savedEmpty">
           <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="118" height="123"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
           <button class="btn secondary" data-go="machines">Browse machines</button>
@@ -875,11 +875,11 @@ function syncSave() {
 
 
 // ---------------------------------------------------------------- machines browse
-const MACHINES = [{"n": "Hack Squat", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1784819482929-2f80190c8a02?w=200&q=70&auto=format&fit=crop", "go": null, "away": true}, {"n": "Pec Deck", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "go": null, "away": true}, {"n": "Rowing Machine", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1467818488384-3a21f2b79959?w=200&q=70&auto=format&fit=crop", "go": null, "away": true}, {"n": "Lat Pulldown", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Seated Row", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Smith Machine", "m": ["Back", "Legs", "Chest", "Glutes"], "pp": "Both", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "go": "machine"}, {"n": "Assisted Pull-up", "m": ["Back"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "go": null}, {"n": "Leg Extension", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Chest Press", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Shoulder Press", "m": ["Shoulders"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Hip Thrust", "m": ["Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Ab Crunch", "m": ["Abs"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=200&q=70&auto=format&fit=crop", "go": null}];
+const MACHINES = [{"n": "Smith Machine", "m": ["Back", "Legs", "Chest", "Glutes"], "pp": "Both", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "meta": "Full body · 3 workouts", "go": "machine", "away": false, "kind": "machine"}, {"n": "Cable Station", "m": ["Back", "Chest", "Shoulders"], "pp": "Both", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Back, chest, shoulders · 6 workouts", "go": null, "away": false, "kind": "machine"}, {"n": "Lat Pulldown Machine", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Back · 2 workouts", "go": null, "away": false, "kind": "machine"}, {"n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "meta": "Legs, glutes · 2 workouts", "go": null, "away": false, "kind": "machine"}, {"n": "Leg Extension", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "meta": "Legs · 1 workout", "go": null, "away": false, "kind": "machine"}, {"n": "Assisted Pull-up Machine", "m": ["Back"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "meta": "Back · 2 workouts", "go": null, "away": false, "kind": "machine"}, {"n": "Chest Press Machine", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "meta": "Chest · 2 workouts", "go": null, "away": false, "kind": "machine"}, {"n": "Ab Crunch Machine", "m": ["Abs"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=200&q=70&auto=format&fit=crop", "meta": "Abs · 1 workout", "go": null, "away": false, "kind": "machine"}, {"n": "Hack Squat", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1784819482929-2f80190c8a02?w=200&q=70&auto=format&fit=crop", "meta": "Legs, glutes · 2 workouts", "go": null, "away": true, "kind": "machine"}, {"n": "Pec Deck", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Chest · 1 workout", "go": null, "away": true, "kind": "machine"}, {"n": "Rowing Machine", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1467818488384-3a21f2b79959?w=200&q=70&auto=format&fit=crop", "meta": "Back · 1 workout", "go": null, "away": true, "kind": "machine"}, {"n": "Romanian Deadlifts", "m": ["Glutes", "Legs"], "pp": "Pull", "lv": "Beginner", "img": "assets/nfc/card-rdl.jpg", "meta": "Smith Machine · Glutes · Beginner", "go": "exercise", "away": false, "kind": "workout"}, {"n": "Squats", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "meta": "Smith Machine · Legs · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Bench Press", "m": ["Chest"], "pp": "Push", "lv": "Intermediate", "img": "assets/nfc/card-bench.jpg", "meta": "Smith Machine · Chest · Intermediate", "go": null, "away": false, "kind": "workout"}, {"n": "Lat Pulldown", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Seated Row", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Face Pulls", "m": ["Shoulders", "Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Shoulders · Pull · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Assisted Pull-up", "m": ["Back"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Intermediate", "go": null, "away": false, "kind": "workout"}, {"n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "meta": "Legs · Push · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Leg Extensions", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "meta": "Legs · Push · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Chest Press", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "meta": "Chest · Push · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Hip Thrust", "m": ["Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop", "meta": "Glutes · Push · Beginner", "go": null, "away": false, "kind": "workout"}, {"n": "Shoulder Press", "m": ["Shoulders"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop", "meta": "Shoulders · Push · Intermediate", "go": null, "away": false, "kind": "workout"}];
 const mf = { muscle: new Set(), pp: new Set(), level: new Set(), where: 'At my gym' };
-let mfDraft = null, mSortAZ = false;
-const mMeta = (x) => x.n === 'Smith Machine' ? 'Full body · 3 exercises' : `${x.m[0]} · ${x.pp} · ${x.lv}`;
-const mMatch = (f, x) => (!f.muscle.size || x.m.some((v) => f.muscle.has(v)))
+let mfDraft = null, mSortAZ = false, mKind = 'machine';
+const mMeta = (x) => x.meta;
+const mMatch = (f, x) => x.kind === mKind && (!f.muscle.size || x.m.some((v) => f.muscle.has(v)))
   && (!f.pp.size || x.pp === 'Both' || f.pp.has(x.pp)) && (!f.level.size || f.level.has(x.lv))
   && (f.where === 'Everywhere' || !x.away);
 const mCount = (f) => f.muscle.size + f.pp.size + f.level.size;
@@ -893,7 +893,9 @@ function renderMachines() {
     `<span class="tx"><b>${x.n}</b><span>${mMeta(x)}</span></span></button>` +
     `<button class="rsave" aria-label="Save ${x.n}" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div>`).join('')
     : '<p class="mb-empty">No machines match these filters.</p>';
-  $('#mbTotal').textContent = `${list.length} machine${list.length === 1 ? '' : 's'}`;
+  $('#mbTotal').textContent = `${list.length} ${mKind}${list.length === 1 ? '' : 's'}`;
+  $('#mbSearch').placeholder = mKind === 'machine' ? 'Search machines' : 'Search workouts';
+  $$('[data-mkind]').forEach((b) => b.setAttribute('aria-selected', b.dataset.mkind === mKind));
   $('#mbLocLbl').textContent = mf.where === 'Everywhere' ? 'All locations' : 'ECC GYM';
   $$('#mbMenu [data-mwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.mwhere === mf.where));
   const n = mCount(mf);
@@ -909,7 +911,8 @@ function syncSheet() {
     const g = c.dataset.mf, v = c.dataset.v;
     c.setAttribute('aria-pressed', g === 'where' ? mfDraft.where === v : mfDraft[g].has(v));
   });
-  $('#mbCount').textContent = `Filters · ${MACHINES.filter((x) => mMatch(mfDraft, x)).length} machines`;
+  const c = MACHINES.filter((x) => mMatch(mfDraft, x)).length;
+  $('#mbCount').textContent = `Filters · ${c} ${mKind}${c === 1 ? '' : 's'}`;
 }
 const mSheet = (open) => { const s = $('[data-screen="machines"]'); if (open) { mfDraft = mClone(mf); syncSheet(); } s.classList.toggle('mb-off', !open); };
 $('#mbSearch').addEventListener('input', renderMachines);
@@ -925,8 +928,8 @@ function machinesClick(t) {
   if (t.dataset.mf) { const g = t.dataset.mf, v = t.dataset.v; if (g === 'where') mfDraft.where = v; else mfDraft[g].has(v) ? mfDraft[g].delete(v) : mfDraft[g].add(v); syncSheet(); return true; }
   if (t.dataset.mq) { const g = t.dataset.mq, v = t.dataset.v; mf[g].has(v) ? mf[g].delete(v) : mf[g].add(v); renderMachines(); return true; }
   if ('msort' in t.dataset) { mSortAZ = !mSortAZ; $('#mbSortLbl').textContent = mSortAZ ? 'A–Z' : 'Sort'; renderMachines(); return true; }
-  if ('mcat' in t.dataset) { toast('Categories are not built yet'); return true; }
-  if ('mnone' in t.dataset) { toast('Only Smith Machine is built in this prototype'); return true; }
+  if (t.dataset.mkind) { mKind = t.dataset.mkind; renderMachines(); return true; }
+  if ('mnone' in t.dataset) { toast('Not built yet: try Smith Machine or Romanian Deadlifts'); return true; }
   if (t.classList.contains('rsave')) {
     const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on);
     t.querySelector('img').src = on ? 'assets/nfc/icon-save-on.svg' : 'assets/nfc/icon-save.svg';
