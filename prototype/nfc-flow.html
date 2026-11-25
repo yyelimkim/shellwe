@@ -304,6 +304,59 @@
   /* ---------- tag NFC, from inside the app (Figma 826:3795) ---------- */
   .s-tag .hint { left: 0; width: 390px; bottom: 44px; text-align: center; color: rgba(255,255,255,.5); font-size: 12px; line-height: 16px; }
 
+
+  /* ---------- rows with their own save button (Home "Switch it up", Machines list) ---------- */
+  .xrow { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; width: 100%; }
+  .xrow .main { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; height: 100%; }
+  .xrow .th { flex: none; width: 88px; height: 88px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; }
+  .xrow .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .xrow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .xrow .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .xrow .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .xrow .rsave { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; flex: none; }
+  .xrow .rsave img { width: 24px; height: 24px; }
+  .xrow.ln { border-bottom: 1px solid var(--line); }
+  .xrow.ln .th { width: 72px; height: 72px; }
+
+  /* home photo tiles + suggested banner (Figma 779:2112, photos from Unsplash for now) */
+  .hv-sug { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--surface-100); }
+  .hv-sug img { position: absolute; left: 17.67%; top: -31.69%; width: 112.98%; height: 140.51%; max-width: none; pointer-events: none; }
+  .hv-sug::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(242,242,242,0) 51.955%, var(--surface-100) 91.902%); }
+  .hv-sug > span, .hv-sug > b { position: relative; z-index: 1; }
+  .hv-tile.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
+  .hv-tile.photo .tx { z-index: 1; }
+  .hv-tile.photo .tx b { color: #fff; }
+  .hv-tile.photo .tx .label { color: rgba(255,255,255,.72); }
+
+  /* ---------- Machines browse (Figma 779:2236 · 728:393 · 728:476) ---------- */
+  .mb-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 100px; }
+  .mb-title { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 30px; line-height: 36px; }
+  .mb-tabs { display: none; gap: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 20px; }
+  .mb-tabs button { color: var(--ink-muted); }
+  .mb-tabs button[aria-selected="true"] { color: var(--ink); }
+  .mb-search { height: 44px; border-radius: 999px; background: var(--surface-100); display: flex; align-items: center; gap: 8px; padding-left: 16px; }
+  .mb-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: var(--ink); outline: none; }
+  .mb-search input::placeholder { color: var(--ink-muted); }
+  .mb-quick { display: none; gap: 8px; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  .mb-quick::-webkit-scrollbar { display: none; }
+  .filtered .mb-tabs, .filtered .mb-quick { display: flex; }
+  .chip.ls { border-color: var(--line-strong); flex: none; white-space: nowrap; }
+  .mb-empty { padding: 40px 0; text-align: center; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
+  .mb-bar { left: 85px; top: 700px; width: 220px; height: 44px; border-radius: 999px; background: var(--inverse); color: var(--on-inverse); display: flex; overflow: hidden; z-index: 3;
+            font-weight: 600; font-size: 15px; line-height: 20px; }
+  .mb-bar button { flex: 1; color: inherit; padding: 0 24px; text-align: left; }
+  .mb-bar button + button { text-align: right; }
+  .mb-sheet-wrap .scrim { z-index: 4; }
+  .mb-sheet { left: 0; bottom: 0; width: 390px; padding: 16px 16px 40px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; z-index: 5;
+              transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .mb-sheet .hd { display: flex; align-items: center; justify-content: space-between; font-weight: 600; }
+  .mb-sheet .hd b { font-size: 17px; line-height: 22px; }
+  .mb-sheet .hd button { font-size: 15px; line-height: 20px; }
+  .mb-sheet .hd [data-mreset] { color: var(--ink-muted); }
+  .mb-sheet .grp { display: flex; flex-direction: column; gap: 8px; }
+  .mb-off .scrim { opacity: 0; pointer-events: none; }
+  .mb-off .mb-sheet { transform: translateY(110%); }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -485,6 +538,36 @@
       <button class="abs" data-tagged style="left:0;top:90px;width:390px;height:560px" aria-label="Simulate tapping the Smith Machine sticker"></button>
     </section>
 
+
+    <!-- Machines browse (Figma 779:2236 default · 728:393 filtered · 728:476 filter sheet) -->
+    <section class="screen mb-off" data-screen="machines" aria-label="Machines">
+      <div class="abs h-scroll"><div class="abs time">9:41</div>
+        <div class="mb-col">
+          <h1 class="mb-title">Machines</h1>
+          <div class="mb-tabs" role="tablist"><button role="tab" aria-selected="true">All</button><button role="tab" aria-selected="false" data-mcat>Category</button></div>
+          <label class="mb-search"><img src="assets/nfc/icon-search.svg" alt="" width="24" height="24"><input id="mbSearch" type="search" placeholder="Search machines" autocomplete="off"></label>
+          <div class="mb-quick" id="mbQuick"></div>
+          <div id="mbList"></div>
+        </div>
+      </div>
+      <div class="abs mb-bar"><button data-mopen id="mbFilterLbl">Filter</button><button data-msort id="mbSortLbl">Sort</button></div>
+      <div class="mb-sheet-wrap">
+        <button class="abs scrim" data-mclose aria-label="Close filters"></button>
+        <div class="abs mb-sheet" role="dialog" aria-label="Filters">
+          <div class="hd"><button data-mreset>Reset</button><b id="mbCount">Filters</b><button data-mdone>Done</button></div>
+          <div class="grp"><p class="label">Muscle</p><div class="chips"><button class="chip ls" data-mf="muscle" data-v="Back" aria-pressed="false">Back</button><button class="chip ls" data-mf="muscle" data-v="Legs" aria-pressed="false">Legs</button><button class="chip ls" data-mf="muscle" data-v="Chest" aria-pressed="false">Chest</button><button class="chip ls" data-mf="muscle" data-v="Shoulders" aria-pressed="false">Shoulders</button><button class="chip ls" data-mf="muscle" data-v="Glutes" aria-pressed="false">Glutes</button><button class="chip ls" data-mf="muscle" data-v="Abs" aria-pressed="false">Abs</button></div></div>
+          <div class="grp"><p class="label">Push / Pull</p><div class="chips"><button class="chip ls" data-mf="pp" data-v="Push" aria-pressed="false">Push</button><button class="chip ls" data-mf="pp" data-v="Pull" aria-pressed="false">Pull</button></div></div>
+          <div class="grp"><p class="label">Level</p><div class="chips"><button class="chip ls" data-mf="level" data-v="Beginner" aria-pressed="false">Beginner</button><button class="chip ls" data-mf="level" data-v="Intermediate" aria-pressed="false">Intermediate</button></div></div>
+          <div class="grp"><p class="label">Where</p><div class="chips"><button class="chip ls" data-mf="where" data-v="At my gym" aria-pressed="true">At my gym</button><button class="chip ls" data-mf="where" data-v="Everywhere" aria-pressed="false">Everywhere</button></div></div>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button aria-current="page" data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-on.svg" alt="">Machines</button>
+        <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
+      </nav>
+    </section>
+
     <!-- Home (Figma 779:2112) -->
     <section class="screen" data-screen="home" aria-label="Home">
       <div class="abs h-scroll"><div class="abs time">9:41</div>
@@ -498,23 +581,23 @@
         <div class="hv-col">
           <div class="hv-sec" style="gap:9px"><h1 class="hv-hello">Shello, Yelim!</h1><button class="hv-ask label">Ask anything</button></div>
           <div class="hv-sec"><p class="h-title">Suggested</p>
-            <button class="hv-sug" data-go="routine"><span class="label">From your routine</span><b>Monday: Pull Day</b></button></div>
+            <button class="hv-sug" data-go="routine"><img src="assets/nfc/card-rdl.jpg" alt=""><span class="label">From your routine</span><b>Monday: Pull Day</b></button></div>
           <div class="hv-sec">
             <div class="h-row"><p class="h-title">Recently saved</p><button class="label" data-go="saved">View all</button></div>
             <div class="hv-shelf">
-              <button class="hv-tile" data-go="exercise"><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
-              <button class="hv-tile" data-go="exercise"><span class="tx"><span class="label">Glutes</span><b>Romanian Deadlifts</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="assets/nfc/home-legpress.png" alt=""><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Glutes</span><b>Romanian Deadlifts</b></span></button>
             </div>
           </div>
-          <div class="hv-sec hv-rows" style="gap:7px"><p class="h-title">Switch it up</p>
-            <div><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Face Pulls</b><span>Back · Pull · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Leg Extensions</b><span>Legs · Push · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button></div>
-            <button class="label" style="text-align:left">View all</button>
+          <div class="hv-sec" style="gap:7px"><p class="h-title">Switch it up</p>
+            <div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Face Pulls</b><span>Back · Pull · Beginner</span></span></button><button class="rsave" aria-label="Save Face Pulls" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span></button><button class="rsave" aria-label="Save Seated Row" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Leg Extensions</b><span>Legs · Push · Beginner</span></span></button><button class="rsave" aria-label="Save Leg Extensions" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div></div>
+            <button class="label" style="text-align:left" data-go="machines">View all</button>
           </div>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
         <button aria-current="page" data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-on.svg" alt="">Home</button>
-        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
         <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
       </nav>
     </section>
@@ -544,7 +627,7 @@
       </div>
       <nav class="abs tabbar" aria-label="Main">
         <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
-        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
         <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
       </nav>
     </section>
@@ -557,13 +640,13 @@
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="saved">Saved</button><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
         <div class="empty" id="savedEmpty">
           <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="118" height="123"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
-          <button class="btn outline" data-go="machine">Browse machines</button>
+          <button class="btn outline" data-go="machines">Browse machines</button>
         </div>
         <div id="savedList" hidden><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-save-row.svg" alt=""></button></div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
         <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
-        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
         <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
       </nav>
     </section>
@@ -615,7 +698,7 @@
     <a href="#home">Home</a>
     <a href="#tag">Tag NFC (from Home)</a>
     <h2>3 · Machine browse</h2>
-    <div class="note">Not built yet</div>
+    <a href="#machines">Machines</a>
     <h2>4 · Library</h2>
     <a href="#library">Routines + week</a>
     <a href="#saved">Saved</a>
@@ -708,7 +791,7 @@ function route() {
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
   } else if (name === 'tag') {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
-  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine', 'get-app'].includes(name)) {
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -759,9 +842,65 @@ function syncSave() {
   });
 }
 
+
+// ---------------------------------------------------------------- machines browse
+const MACHINES = [{"n": "Lat Pulldown", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Seated Row", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Smith Machine", "m": ["Back", "Legs", "Chest", "Glutes"], "pp": "Both", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "go": "machine"}, {"n": "Assisted Pull-up", "m": ["Back"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "go": null}, {"n": "Leg Extension", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Chest Press", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Shoulder Press", "m": ["Shoulders"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Hip Thrust", "m": ["Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop", "go": null}, {"n": "Ab Crunch", "m": ["Abs"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=200&q=70&auto=format&fit=crop", "go": null}];
+const mf = { muscle: new Set(), pp: new Set(), level: new Set(), where: 'At my gym' };
+let mfDraft = null, mSortAZ = false;
+const mMeta = (x) => x.n === 'Smith Machine' ? 'Full body · 3 exercises' : `${x.m[0]} · ${x.pp} · ${x.lv}`;
+const mMatch = (f, x) => (!f.muscle.size || x.m.some((v) => f.muscle.has(v)))
+  && (!f.pp.size || x.pp === 'Both' || f.pp.has(x.pp)) && (!f.level.size || f.level.has(x.lv));
+const mCount = (f) => f.muscle.size + f.pp.size + f.level.size;
+const mClone = (f) => ({ muscle: new Set(f.muscle), pp: new Set(f.pp), level: new Set(f.level), where: f.where });
+function renderMachines() {
+  const q = $('#mbSearch').value.trim().toLowerCase();
+  let list = MACHINES.filter((x) => mMatch(mf, x) && (!q || x.n.toLowerCase().includes(q)));
+  if (mSortAZ) list = [...list].sort((a, b) => a.n.localeCompare(b.n));
+  $('#mbList').innerHTML = list.length ? list.map((x) =>
+    `<div class="xrow ln"><button class="main" ${x.go ? `data-go="${x.go}"` : 'data-mnone'}><span class="th"><img src="${x.img}" alt="" loading="lazy"></span>` +
+    `<span class="tx"><b>${x.n}</b><span>${mMeta(x)}</span></span></button>` +
+    `<button class="rsave" aria-label="Save ${x.n}" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div>`).join('')
+    : '<p class="mb-empty">No machines match these filters.</p>';
+  const n = mCount(mf);
+  $('[data-screen="machines"]').classList.toggle('filtered', n > 0);
+  $('#mbFilterLbl').textContent = n ? `Filter ${n}` : 'Filter';
+  // quick row: what is on first, then the rest
+  const all = [['muscle', 'Back'], ['pp', 'Pull'], ['muscle', 'Legs'], ['muscle', 'Chest'], ['pp', 'Push'], ['muscle', 'Shoulders'], ['muscle', 'Glutes'], ['muscle', 'Abs']];
+  const on = all.filter(([g, v]) => mf[g].has(v)), off = all.filter(([g, v]) => !mf[g].has(v));
+  $('#mbQuick').innerHTML = [...on, ...off].map(([g, v]) => `<button class="chip ls" data-mq="${g}" data-v="${v}" aria-pressed="${mf[g].has(v)}">${v}</button>`).join('');
+}
+function syncSheet() {
+  $$('.mb-sheet [data-mf]').forEach((c) => {
+    const g = c.dataset.mf, v = c.dataset.v;
+    c.setAttribute('aria-pressed', g === 'where' ? mfDraft.where === v : mfDraft[g].has(v));
+  });
+  $('#mbCount').textContent = `Filters · ${MACHINES.filter((x) => mMatch(mfDraft, x)).length} machines`;
+}
+const mSheet = (open) => { const s = $('[data-screen="machines"]'); if (open) { mfDraft = mClone(mf); syncSheet(); } s.classList.toggle('mb-off', !open); };
+$('#mbSearch').addEventListener('input', renderMachines);
+renderMachines();
+function machinesClick(t) {
+  if ('mopen' in t.dataset) { mSheet(true); return true; }
+  if ('mclose' in t.dataset) { mSheet(false); return true; }
+  if ('mdone' in t.dataset) { Object.assign(mf, mClone(mfDraft)); mSheet(false); renderMachines(); return true; }
+  if ('mreset' in t.dataset) { mfDraft = { muscle: new Set(), pp: new Set(), level: new Set(), where: 'At my gym' }; syncSheet(); return true; }
+  if (t.dataset.mf) { const g = t.dataset.mf, v = t.dataset.v; if (g === 'where') mfDraft.where = v; else mfDraft[g].has(v) ? mfDraft[g].delete(v) : mfDraft[g].add(v); syncSheet(); return true; }
+  if (t.dataset.mq) { const g = t.dataset.mq, v = t.dataset.v; mf[g].has(v) ? mf[g].delete(v) : mf[g].add(v); renderMachines(); return true; }
+  if ('msort' in t.dataset) { mSortAZ = !mSortAZ; $('#mbSortLbl').textContent = mSortAZ ? 'A–Z' : 'Sort'; renderMachines(); return true; }
+  if ('mcat' in t.dataset) { toast('Categories are not built yet'); return true; }
+  if ('mnone' in t.dataset) { toast('Only Smith Machine is built in this prototype'); return true; }
+  if (t.classList.contains('rsave')) {
+    const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on);
+    t.querySelector('img').src = on ? 'assets/nfc/icon-save-on.svg' : 'assets/nfc/icon-save.svg';
+    toast(on ? 'Saved to your library' : 'Removed from your library'); return true;
+  }
+  return false;
+}
+
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (machinesClick(t)) return;
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
