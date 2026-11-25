@@ -206,7 +206,7 @@
 
 
   /* ---------- library (Figma 729:435, 729:551) and routine (734:978) ---------- */
-  .lib-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
+  .lib-col { position: absolute; left: 16px; top: 115px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
   .lib-title { font-weight: 600; font-size: 30px; line-height: 36px; }
   .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
   .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); padding-bottom: 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
@@ -333,7 +333,7 @@
   .hv-tile.photo .tx .label { color: rgba(255,255,255,.72); }
 
   /* ---------- Machines browse (Figma 779:2236 · 728:393 · 728:476) ---------- */
-  .mb-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 100px; }
+  .mb-col { position: absolute; left: 16px; top: 115px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 100px; }
   .mb-title { font-weight: 600; font-size: 30px; line-height: 36px; }   /* Host Grotesk, like "Your library" */
   .mb-tabs { display: none; gap: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 20px; }
   .mb-tabs button { color: var(--ink-muted); }
@@ -345,20 +345,22 @@
   .mb-quick::-webkit-scrollbar { display: none; }
   .filtered .mb-quick { display: flex; }
   .chip.ls { border-color: var(--line-strong); flex: none; white-space: nowrap; }
-  .mb-meta { display: flex; align-items: center; justify-content: space-between; height: 20px; }
+  .mb-meta { display: flex; align-items: center; justify-content: flex-end; height: 20px; }
   .mb-meta .n { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .mb-loc { position: relative; }
   .mb-loc > button { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
   .mb-menu { position: absolute; left: 0; top: 28px; z-index: 6; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
              box-shadow: 0 10px 30px rgba(0,0,0,.14), 0 0 0 1px var(--line); display: none; flex-direction: column; }
   .mb-menu.on { display: flex; }
+  .mb-menu.r { left: auto; right: 0; }
   .mb-menu button { text-align: left; padding: 10px 12px; border-radius: 8px; font-size: 15px; line-height: 20px; }
   .mb-menu button[aria-checked="true"] { font-weight: 600; background: var(--surface-100); }
   .mb-empty { padding: 40px 0; text-align: center; color: var(--ink-muted); font-size: 15px; line-height: 22px; }
-  .mb-bar { left: 85px; top: 700px; width: 220px; height: 44px; border-radius: 999px; background: var(--inverse); color: var(--on-inverse); display: flex; overflow: hidden; z-index: 3;
+  .mb-bar { left: 55px; top: 700px; width: 280px; align-items: center; height: 44px; border-radius: 999px; background: var(--inverse); color: var(--on-inverse); display: flex; overflow: hidden; z-index: 3;
             font-weight: 600; font-size: 15px; line-height: 20px; }
   .mb-bar button { flex: 1; color: inherit; padding: 0 24px; text-align: left; }
-  .mb-bar button + button { text-align: right; }
+  .mb-bar button + button, .mb-bar .n + button { text-align: right; }
+  .mb-bar .n { flex: none; font-weight: 400; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.6); }
   .mb-sheet-wrap .scrim { z-index: 4; }
   .mb-sheet { left: 0; bottom: 0; width: 390px; padding: 16px 16px 40px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; z-index: 5;
               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
@@ -555,20 +557,22 @@
     <!-- Machines browse (Figma 779:2236 default · 728:393 filtered · 728:476 filter sheet) -->
     <section class="screen mb-off" data-screen="machines" aria-label="Machines">
       <div class="abs h-scroll"><div class="abs time">9:41</div>
+        <div class="hv-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+          <div class="mb-loc"><button class="hv-gym" data-mloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="mbLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button><div class="mb-menu r" id="mbMenu" role="menu"><button role="menuitemradio" data-mwhere="At my gym">ECC GYM</button><button role="menuitemradio" data-mwhere="Everywhere">All locations</button></div></div>
+        </div>
         <div class="mb-col">
           <h1 class="mb-title">Machines</h1>
           <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-mkind="machine">Machines</button><button role="tab" aria-selected="false" data-mkind="workout">Workouts</button></div>
           <label class="mb-search"><img src="assets/nfc/icon-search.svg" alt="" width="24" height="24"><input id="mbSearch" type="search" placeholder="Search machines" autocomplete="off"></label>
-          <div class="mb-meta">
-            <div class="mb-loc"><button data-mloc aria-haspopup="menu"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="mbLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
-              <div class="mb-menu" id="mbMenu" role="menu"><button role="menuitemradio" data-mwhere="At my gym">ECC GYM</button><button role="menuitemradio" data-mwhere="Everywhere">All locations</button></div></div>
-            <span class="n" id="mbTotal"></span>
-          </div>
           <div class="mb-quick" id="mbQuick"></div>
           <div id="mbList"></div>
         </div>
       </div>
-      <div class="abs mb-bar"><button data-mopen id="mbFilterLbl">Filter</button><button data-msort id="mbSortLbl">Sort</button></div>
+      <div class="abs mb-bar"><button data-mopen id="mbFilterLbl">Filter</button><span class="n" id="mbTotal"></span><button data-msort id="mbSortLbl">Sort</button></div>
       <div class="mb-sheet-wrap">
         <button class="abs scrim" data-mclose aria-label="Close filters"></button>
         <div class="abs mb-sheet" role="dialog" aria-label="Filters">
@@ -628,6 +632,13 @@
     <!-- Library · Routines (Figma 729:435) -->
     <section class="screen" data-screen="library" aria-label="Your library">
       <div class="abs time">9:41</div>
+      <div class="hv-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+        </div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="saved">Saved</button></div>
@@ -657,6 +668,13 @@
     <!-- Library · Saved, empty (Figma 729:551) -->
     <section class="screen" data-screen="saved" aria-label="Saved">
       <div class="abs time">9:41</div>
+      <div class="hv-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+        </div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
         <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="true" data-go="saved">Saved</button></div>
