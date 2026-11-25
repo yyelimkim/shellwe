@@ -47,9 +47,9 @@
   .screen.on { display: block; }
   .abs { position: absolute; }
   .time { left: 32px; top: 14px; font-weight: 600; font-size: 15px; line-height: 22px; }
-  .hit { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; }
+  .hit { position: absolute; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; }
   .hit img { width: 24px; height: 24px; display: block; }
-  .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; }
+  .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; pointer-events: none; }   /* never blocks the back and save buttons */
   .label { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
   .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
   .btn.primary { background: var(--inverse); color: var(--on-inverse); }
@@ -243,6 +243,24 @@
   .er .th { display: block; width: 88px; height: 88px; border-radius: var(--radius-md); flex: none; }
   .er .more { width: 24px; height: 24px; flex: none; }
 
+
+  /* ---------- get the app (web guest taps Turn on logging) ---------- */
+  .s-app { background: linear-gradient(#ffffff, #eeeeec); }
+  .s-app .close { left: 340px; top: 42px; }
+  .s-app h1 { position: absolute; left: 0; width: 390px; top: 132px; text-align: center; font-family: "Riant Display", var(--font); font-weight: 700; font-size: 38px; line-height: 42px; letter-spacing: -0.01em; }
+  .s-app .icon { left: 103px; top: 300px; width: 184px; height: 184px; border-radius: 42px; background: var(--accent); display: grid; place-items: center;
+                 box-shadow: 0 18px 40px rgba(0,0,0,.14), inset 0 0 0 1px rgba(0,0,0,.04); }
+  .s-app .icon img { width: 112px; height: auto; }
+  .s-app .hx { position: absolute; width: 120px; height: 104px; opacity: .55; }
+  .s-app .hx svg { width: 100%; height: 100%; display: block; }
+  .s-app .name { left: 0; width: 390px; top: 512px; text-align: center; font-weight: 500; font-size: 20px; line-height: 26px; }
+  .s-app .why { left: 48px; width: 294px; top: 548px; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .s-app .stores { left: 0; width: 390px; top: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .store { width: 200px; height: 56px; border-radius: 12px; background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .store small { font-size: 10px; line-height: 12px; opacity: .85; }
+  .store b { font-weight: 600; font-size: 20px; line-height: 24px; letter-spacing: -0.01em; }
+  .s-app .later { left: 0; width: 390px; top: 784px; text-align: center; font-weight: 600; font-size: 15px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -391,6 +409,24 @@
       </div>
     </section>
 
+
+    <!-- Get the app: a web guest tapped Turn on logging (logging lives in the app) -->
+    <section class="screen s-app" data-screen="get-app" aria-label="Get the Shellwe app">
+      <div class="abs time">9:41</div>
+      <button class="hit close" data-go="after-guest" aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt="" style="filter:invert(1)"></button>
+      <h1>Every set, saved.<br>Get the app.</h1>
+      <span class="hx" style="left:-46px;top:330px;transform:rotate(-12deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
+      <span class="hx" style="left:318px;top:404px;width:92px;height:80px;transform:rotate(16deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
+      <div class="abs icon"><img src="assets/nfc/logomark-ink.svg" alt=""></div>
+      <p class="abs name">Shellwe</p>
+      <p class="abs why">Log your weights, see last time on every machine, and keep your routines.</p>
+      <div class="abs stores">
+        <button class="store" data-store aria-label="Download on the App Store"><small>Download on the</small><b>App Store</b></button>
+        <button class="store" data-store aria-label="Get it on Google Play"><small>Get it on</small><b>Google Play</b></button>
+      </div>
+      <button class="abs later" data-go="after-guest">Not now</button>
+    </section>
+
     <!-- Home (Figma 779:2112, rough layout) -->
     <section class="screen" data-screen="home" aria-label="Home">
       <div class="abs h-scroll"><div class="abs time">9:41</div><div class="h-col">
@@ -509,6 +545,7 @@
     <a href="#story/1">Story</a>
     <a href="#end">End card</a>
     <a href="#after-guest">After guide · guest (web)</a>
+    <a href="#get-app">Get the app · guest turns on logging</a>
     <a href="#after-in">After guide · return user (app)</a>
     <h2>2 · Home</h2>
     <a href="#home">Home</a>
@@ -598,7 +635,7 @@ function route() {
     state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
   } else if (name === 'after-guest') {
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
-  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine'].includes(name)) show(name);
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine', 'get-app'].includes(name)) show(name);
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
   $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
@@ -656,7 +693,8 @@ document.addEventListener('click', (e) => {
   if ('exit' in t.dataset) { go(state.signedIn ? 'after-in' : 'after-guest'); return; }
   if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
   if ('sheetClose' in t.dataset) { $('[data-screen="after-guest"]').classList.add('sheet-off'); return; }
-  if ('logon' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Logging is on'); go('after-in'); return; }
+  if ('logon' in t.dataset) { go('get-app'); return; }
+  if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('after-in'); return; }
   if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
   if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
   if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
