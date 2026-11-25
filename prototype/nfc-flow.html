@@ -198,6 +198,50 @@
   .tabbar button[aria-current] { color: var(--ink); }
   .tabbar img { width: 24px; height: 24px; }
 
+
+  /* ---------- library (Figma 729:435, 729:551) and routine (734:978) ---------- */
+  .lib-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
+  .lib-title { font-weight: 600; font-size: 30px; line-height: 36px; }
+  .tabs { display: flex; gap: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  .tabs button[aria-selected="true"] { color: var(--ink); }
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-head p { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .sec-head button { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .lib-col .sec-head { height: 60px; }
+  .week { display: flex; gap: 6px; }
+  .day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .day .dn { padding: 0 4px; border-radius: 999px; }
+  .day.today .dn { background: var(--accent); color: var(--on-accent); }
+  .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
+  .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
+  .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
+  .art2 { display: block; position: relative; width: 88px; height: 88px; border-radius: 8px; overflow: hidden; flex: none; }
+  .art2 i { position: absolute; width: 43px; height: 43px; background: var(--surface-200); }
+  .art2 i:nth-child(1) { left: 0; top: 0; } .art2 i:nth-child(2) { left: 45px; top: 0; } .art2 i:nth-child(3) { left: 0; top: 45px; } .art2 i:nth-child(4) { left: 45px; top: 45px; }
+  .ph { background: linear-gradient(to top right, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+                    linear-gradient(to top left, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)), var(--model-ground) !important; }
+  .rt .tx, .er .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .rt .tx b, .er .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .rt .tx span, .er .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .play { width: 44px; height: 44px; border-radius: 22px; background: var(--inverse); display: grid; place-items: center; flex: none; }
+  .play img { width: 24px; height: 24px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 49px; padding-top: 123px; }
+  .empty .msg { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .empty .msg b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .empty .msg span { width: 260px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .btn.outline { width: auto; background: var(--bg); border: 1px solid var(--surface-200); color: var(--ink); }
+  .r-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .r-scroll::-webkit-scrollbar { display: none; }
+  .r-hero { width: 396px; height: 501px; margin-left: -6px; background: var(--model-ground); overflow: hidden; }
+  .r-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .r-body { width: 358px; margin: 24px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+  .r-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .r-top h1 { font-weight: 600; font-size: 30px; line-height: 36px; margin-bottom: 7px; }
+  .er { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; width: 100%; }
+  .er .th { display: block; width: 88px; height: 88px; border-radius: var(--radius-md); flex: none; }
+  .er .more { width: 24px; height: 24px; flex: none; }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -354,12 +398,12 @@
           <button class="h-gym" aria-label="Change gym"><span><img src="assets/nfc/home-pin.svg" alt="" width="16" height="16">Northside Fitness</span><img src="assets/nfc/home-chevron.svg" alt="" width="10" height="5"></button>
         </div>
         <p class="h-title">Suggested</p>
-        <button class="h-card"><span class="label">Monday</span><b>Pull Day</b></button>
+        <button class="h-card" data-go="routine"><span class="label">Monday</span><b>Pull Day</b></button>
         <button class="h-ask label">What do you want to work on today?</button>
-        <div class="h-row"><p class="h-title">Saved</p><button class="label">View all</button></div>
+        <div class="h-row"><p class="h-title">Saved</p><button class="label" data-go="saved">View all</button></div>
         <div class="h-shelf">
           <button class="h-tile" data-go="exercise"><span class="tx"><b>Romanian Deadlifts</b><span class="label">Glutes</span></span></button>
-          <button class="h-tile" data-go="machine"><span class="tx"><b>Pull Day</b><span class="label">Quads</span></span></button>
+          <button class="h-tile" data-go="routine"><span class="tx"><b>Pull Day</b><span class="label">Quads</span></span></button>
         </div>
         <p class="h-title">Recently scanned</p>
         <div>
@@ -371,32 +415,114 @@
       <nav class="abs tabbar" aria-label="Main">
         <button aria-current="page"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
         <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
-        <button><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+        <button data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
       </nav>
+    </section>
+
+
+    <!-- Library · Routines (Figma 729:435) -->
+    <section class="screen" data-screen="library" aria-label="Your library">
+      <div class="abs time">9:41</div>
+      <div class="lib-col">
+        <h1 class="lib-title">Your library</h1>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="saved">Saved</button></div>
+        <div class="sec-head"><p>This week</p><button>Edit plan</button></div>
+        <div class="week">
+          <div class="day"><span class="label dn">Mon</span><span class="slot set">Push</span></div>
+          <div class="day"><span class="label dn">Tue</span><button class="slot" aria-label="Plan Tuesday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
+          <div class="day today"><span class="label dn">Wed</span><button class="slot set" data-go="routine">Pull</button></div>
+          <div class="day"><span class="label dn">Thu</span><button class="slot" aria-label="Plan Thursday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
+          <div class="day"><span class="label dn">Fri</span><span class="slot set">Legs</span></div>
+          <div class="day"><span class="label dn">Sat</span><button class="slot" aria-label="Plan Saturday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
+          <div class="day"><span class="label dn">Sun</span><button class="slot" aria-label="Plan Sunday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
+        </div>
+        <div class="sec-head"><p>Routines</p><button>New routine</button></div>
+        <div>
+          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i class="ph"></i><i class="ph"></i><i class="ph"></i><i></i></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="play" data-start aria-label="Start Pull day"><img src="assets/nfc/icon-play-white.svg" alt=""></button></div>
+          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i class="ph"></i><i></i><i></i><i></i></span><span class="tx"><b>Leg day</b><span>2 exercises · 20 min</span></span></button><button class="play" data-start aria-label="Start Leg day"><img src="assets/nfc/icon-play-white.svg" alt=""></button></div>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
+        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
+        <button aria-current="page" data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Library · Saved, empty (Figma 729:551) -->
+    <section class="screen" data-screen="saved" aria-label="Saved">
+      <div class="abs time">9:41</div>
+      <div class="lib-col">
+        <h1 class="lib-title">Your library</h1>
+        <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="true" data-go="saved">Saved</button></div>
+        <div class="empty" id="savedEmpty">
+          <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="122" height="126"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
+          <button class="btn outline" data-go="machine">Browse machines</button>
+        </div>
+        <div id="savedList" hidden><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-save-row.svg" alt=""></button></div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
+        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
+        <button aria-current="page" data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Routine (Figma 734:978) -->
+    <section class="screen" data-screen="routine" aria-label="Pull Day">
+      <div class="abs r-scroll">
+        <div class="r-hero"><img src="assets/nfc/routine-hero.jpg" alt=""></div>
+        <div class="r-body">
+          <div class="r-top"><div><h1>Pull Day</h1><p class="caption" style="font-size:13px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
+            <button data-start aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg" alt="" width="40" height="40"></button></div>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Lat Pulldown</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Assisted Pull-up</b><span>Back · Pull · Intermediate</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
+          <div class="sec-head" style="margin-top:14px"><p>Switch it up</p></div>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Cable Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Chest-supported Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
+          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Straight-arm Pulldown</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
+        </div>
+      </div>
+      <div class="abs time" style="color:#fff">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="library" aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
+      <button class="hit" style="left:338px;top:36px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""></button>
     </section>
 
     <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
     <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><u>View</u></div>
   </div></div>
 
-  <nav class="panel" aria-label="NFC Flow">
-    <h1>NFC Flow</h1>
+  <nav class="panel" aria-label="Prototype sections">
+    <h1>Shellwe</h1>
     <div class="note">Tap the Smith Machine sticker and follow the guide.</div>
     <button class="tap" data-go="scan">Tap the sticker</button>
-    <h2>Screens in order</h2>
-    <a href="#scan">1 · On scan</a>
-    <a href="#machine">2 · Machine page</a>
-    <a href="#exercise">3 · Exercise page</a>
-    <a href="#load">4 · Loading</a>
-    <a href="#story/1">5 · Story</a>
-    <a href="#end">6 · End card</a>
-    <a href="#after-in">7 · After guide · signed in</a>
-    <a href="#after-guest">8 · After guide · guest</a>
-    <h2>Also</h2>
-    <a href="#home">Home (rough)</a>
-    <h2>Who is tapping</h2>
-    <label><input type="checkbox" id="signedIn"> Signed in to Shellwe</label>
-    <div class="note">Exit guide opens the signed-in or guest version.</div>
+    <h2>1 · NFC Flow</h2>
+    <label><input type="checkbox" id="signedIn"> Return user (app)</label>
+    <div class="note">Off: a guest on the web. On: a return user in the app.</div>
+    <a href="#scan">On scan</a>
+    <a href="#machine">Machine page</a>
+    <a href="#exercise">Exercise page</a>
+    <a href="#load">Loading</a>
+    <a href="#story/1">Story</a>
+    <a href="#end">End card</a>
+    <a href="#after-guest">After guide · guest (web)</a>
+    <a href="#after-in">After guide · return user (app)</a>
+    <h2>2 · Home</h2>
+    <a href="#home">Home</a>
+    <h2>3 · Machine browse</h2>
+    <div class="note">Not built yet</div>
+    <h2>4 · Library</h2>
+    <a href="#library">Routines + week</a>
+    <a href="#saved">Saved</a>
+    <a href="#routine">Routine · Pull Day</a>
+    <h2>5 · Profile</h2>
+    <div class="note">Not built yet</div>
+    <h2>6 · Personal routine planner</h2>
+    <div class="note">Inside Library. Not built yet</div>
+    <h2>7 · Staff page</h2>
+    <div class="note">Not built yet</div>
   </nav>
 </div>
 
@@ -471,7 +597,8 @@ function route() {
     state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
   } else if (name === 'after-guest') {
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
-  } else if (['machine', 'exercise', 'end', 'after-in', 'home'].includes(name)) show(name);
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine'].includes(name)) show(name);
+  else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
   $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
   syncSave();
