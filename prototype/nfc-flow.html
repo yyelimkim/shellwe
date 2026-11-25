@@ -272,6 +272,9 @@
   .start-b { left: 16px; top: 760px; display: none; gap: 5px; }
   .start-b img { width: 16px; height: 16px; margin-left: 4px; }
   .mv-b .start-b { display: flex; }
+  .start-b { transition: background .15s, color .15s; }
+  .start-b:disabled { background: var(--surface-100); color: var(--ink-muted); cursor: default; }
+  .start-b:disabled img { filter: invert(.6); }   /* white arrow -> muted grey */
 
 
   /* tab glyphs (Figma 808:701): native sizes, never squashed */
@@ -348,10 +351,10 @@
       <h1 class="abs h1-q">Which exercise are you doing?</h1>
       <div class="abs cards">
         <button class="card" data-card="squat" aria-pressed="false"><img src="assets/nfc/card-squat.jpg" alt="" style="left:12.57%;top:-31.68%;width:105.75%;height:131.52%"><span class="name">Squats</span><span class="label mus">Quads</span></button>
-        <button class="card" data-card="rdl" aria-pressed="true"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
+        <button class="card" data-card="rdl" aria-pressed="false"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
         <button class="card" data-card="bench" aria-pressed="false"><img src="assets/nfc/card-bench.jpg" alt="" style="left:-2.47%;top:-54.34%;width:146.15%;height:181.77%"><span class="name">Bench Press</span><span class="label mus">Chest, shoulders</span></button>
       </div>
-      <button class="abs btn primary start-b" data-start>Start guide<img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button>
+      <button class="abs btn primary start-b" data-start disabled>Start guide<img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button>
     </section>
 
     <!-- 3 · Exercise page (Figma 727:25) -->
@@ -705,7 +708,10 @@ function route() {
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
   } else if (name === 'tag') {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
-  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine', 'get-app'].includes(name)) show(name);
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine', 'get-app'].includes(name)) {
+    if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
+    show(name);
+  }
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
   $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
@@ -758,7 +764,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
-    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); return;
+    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
   }
   if ('tagged' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('story/1'); return; }   // in-app tag: return user, straight into the guide
   if (t.dataset.go) { go(t.dataset.go); return; }
@@ -775,7 +781,7 @@ document.addEventListener('click', (e) => {
   if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
 });
 $('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
-const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); else if (!$('.card[aria-pressed="true"]')) $('[data-card="rdl"]').setAttribute('aria-pressed', 'true'); };
+const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
 $('#machineB').addEventListener('change', syncMachineB); syncMachineB();
 // hold to pause the clip
 let holdTimer;
