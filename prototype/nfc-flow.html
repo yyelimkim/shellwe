@@ -69,13 +69,14 @@
     background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,.38) 100%), rgba(0,0,0,.66); }
   .s-scan .time { color: #fff; }
   .s-scan .ring { left: 99px; top: 334px; width: 194px; height: 175px; }
-  .s-scan .mark { left: 177px; top: 409px; width: 37px; height: 33px; opacity: 0; }
+  .s-scan .mark { left: 177px; top: 409px; width: 37px; height: 33px; }
   .s-scan .nm { left: 0; width: 390px; top: 683px; text-align: center; color: #fff; font-weight: 500; font-size: 26.34px; line-height: 32.93px; }
   .s-scan .sub { left: 0; width: 390px; top: 726px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
-  .s-scan.play .ring { animation: ring 1.5s cubic-bezier(.3,.7,.2,1) both; }
-  .s-scan.play .mark { animation: mark .45s ease-out 1.05s both; }
-  @keyframes ring { from { transform: rotate(-30deg) scale(1.75); opacity: .5; } 60% { opacity: 1; } to { transform: none; } }
-  @keyframes mark { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+  /* Figma 819:1875 ↔ 819:1863: the ring pulses between big-and-tilted and small-and-upright, turning, until the page has loaded */
+  .s-scan.spinning .ring { animation: ring 1.3s ease-in-out infinite alternate; }
+  .s-scan.spinning .mark { animation: mark 1.3s ease-in-out infinite alternate; }
+  @keyframes ring { from { transform: rotate(-30deg) scale(1.55); opacity: .7; } to { transform: rotate(0deg) scale(1); opacity: 1; } }
+  @keyframes mark { from { transform: scale(1.08); } to { transform: scale(1); } }
 
   /* ---------- 2 · machine page, several exercises (Figma 819:1820) ---------- */
   .hist { left: 16px; top: 92px; width: 358px; height: 62px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 16px; padding: 0 16px; text-align: left; }
@@ -274,7 +275,7 @@
   .toast.on { transform: none; }
   .toast u { font-weight: 600; }
   @media (prefers-reduced-motion: reduce) {
-    .s-scan.play .ring, .s-scan.play .mark { animation: none; opacity: 1; }
+    .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
   }
 </style>
@@ -625,9 +626,15 @@ function route() {
   const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || 'scan';
   const [name, n] = raw.split('/');
   if (name === 'scan') {
-    const s = $('[data-screen="scan"]'); s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
+    const s = $('[data-screen="scan"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning');
     show('scan');
-    if (!CAPTURE) scanTimer = setTimeout(() => go('machine'), 2300);
+    if (!CAPTURE) {
+      const imgs = $$('[data-screen="machine"] img');
+      const loaded = Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+      const minTime = new Promise((r) => setTimeout(r, 2600));   // one full pulse in and out
+      const token = scanTimer = setTimeout(() => {}, 0);
+      Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go('machine'); });
+    }
   } else if (name === 'load') {
     if (CAPTURE) { show('exercise'); $('#loader').classList.add('on', 'still'); }
     else { needsLoad = true; go('story/1'); return; }
