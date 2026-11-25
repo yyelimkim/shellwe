@@ -708,7 +708,7 @@
         </div>
       </div>
       <div class="abs time" style="color:#fff">9:41</div>
-      <button class="hit" style="left:6px;top:42px" data-go="library" aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
+      <button class="hit" style="left:6px;top:42px" data-rback aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
       <button class="hit" style="left:338px;top:36px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""></button>
     </section>
 
@@ -832,6 +832,7 @@ function route() {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
     if (name === 'end') syncEnd();
+    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -855,7 +856,7 @@ function syncEnd() {
   $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
   if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
   else if (state.pl < PLAYLIST.length - 1) { b.dataset.plnext = ''; b.innerHTML = `Next: ${PLAYLIST[state.pl + 1]}<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`; }
-  else { b.dataset.go = 'routine'; b.textContent = 'Finish Pull Day'; }
+  else { b.dataset.go = state.routineFrom || 'library'; b.textContent = 'Finish Pull Day'; }
 }
 
 // ---------------------------------------------------------------- story
@@ -969,7 +970,8 @@ document.addEventListener('click', (e) => {
   if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
   if ('plstart' in t.dataset) { state.pl = 0; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if ('plnext' in t.dataset) { state.pl++; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
-  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go('routine'); return; }
+  if ('rback' in t.dataset) { go(state.routineFrom || 'library'); return; }
+  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go(state.routineFrom || 'library'); return; }   // leaving Pull Day: back where it was opened
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
