@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFC Flow</title>
+<link rel="icon" href="../assets/brand/shellwe-logomark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Shellwe tokens (design system / Figma variables) */
+  :root {
+    --bg: #ffffff; --ink: #111111; --ink-muted: #646464; --ink-subtle: #9e9e9e; --surface-100: #f7f7f7; --surface-200: #f2f2f2;
+    --line: #e3e3e3; --line-strong: #8a8a8a; --model-ground: #f2f2f2;
+    --stage: #222222; --on-stage: #f2f2f2; --on-stage-muted: #a3a3a3; --inverse: #111111; --on-inverse: #ffffff;
+    --accent: #e5f476; --on-accent: #111111;
+    --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-pill: 999px;
+    --font: "Host Grotesk", system-ui, -apple-system, sans-serif;
+    --page: #e9e9e9; --panel-ink: #333;
+  }
+  @media (prefers-color-scheme: dark) { :root { --page: #161616; --panel-ink: #ccc; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  p, h1, h2 { margin: 0; }
+
+  /* ---------- device frame: iPhone 390 x 844, scaled to fit ---------- */
+  .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .device { width: 390px; height: 844px; position: relative; flex: none; transform-origin: center; }
+  .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
+
+  /* ---------- panel (desktop only) ---------- */
+  .panel { width: 240px; color: var(--panel-ink); font-size: 13px; line-height: 18px; flex: none; }
+  .panel h1 { font-size: 20px; line-height: 26px; font-weight: 600; margin-bottom: 4px; }
+  .panel h2 { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin: 18px 0 6px; opacity: .6; font-weight: 600; }
+  .panel a { display: block; color: inherit; text-decoration: none; padding: 4px 8px; border-radius: 8px; }
+  .panel a:hover { background: rgba(127,127,127,.15); }
+  .panel a[aria-current="page"] { background: var(--ink); color: #fff; }
+  .panel label { display: flex; gap: 8px; align-items: center; padding: 4px 8px; cursor: pointer; }
+  .panel .tap { margin: 4px 8px 0; padding: 6px 12px; border-radius: 99px; background: var(--accent); color: #111; font-weight: 600; font-size: 12px; }
+  .panel .note { padding: 0 8px; opacity: .7; }
+
+  /* ---------- shared ---------- */
+  .screen { position: absolute; inset: 0; display: none; overflow: hidden; color: var(--ink); background: var(--bg); }
+  .screen.on { display: block; }
+  .abs { position: absolute; }
+  .time { left: 32px; top: 14px; font-weight: 600; font-size: 15px; line-height: 22px; }
+  .hit { position: absolute; width: 44px; height: 44px; display: grid; place-items: center; }
+  .hit img { width: 24px; height: 24px; display: block; }
+  .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; }
+  .label { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
+  .btn.primary { background: var(--inverse); color: var(--on-inverse); }
+  .btn.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); }
+  .btn.stage { background: var(--on-stage); color: var(--stage); }
+  .btn.tap { background: var(--accent); color: var(--on-accent); }
+  .btn:active, .card:active { transform: scale(.98); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 36px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 20px; }
+  .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+
+  /* ---------- 1 · on scan (Figma 819:1875 → 819:1863) ---------- */
+  .s-scan { background: #000; }
+  .s-scan .art { left: 0; top: 0; width: 390px; height: 844px; object-fit: cover; }
+  .s-scan .dim { left: 0; top: 0; width: 390px; height: 844px;
+    background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,.38) 100%), rgba(0,0,0,.66); }
+  .s-scan .time { color: #fff; }
+  .s-scan .ring { left: 99px; top: 334px; width: 194px; height: 175px; }
+  .s-scan .mark { left: 177px; top: 409px; width: 37px; height: 33px; opacity: 0; }
+  .s-scan .nm { left: 0; width: 390px; top: 683px; text-align: center; color: #fff; font-weight: 500; font-size: 26.34px; line-height: 32.93px; }
+  .s-scan .sub { left: 0; width: 390px; top: 726px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
+  .s-scan.play .ring { animation: ring 1.5s cubic-bezier(.3,.7,.2,1) both; }
+  .s-scan.play .mark { animation: mark .45s ease-out 1.05s both; }
+  @keyframes ring { from { transform: rotate(-30deg) scale(1.75); opacity: .5; } 60% { opacity: 1; } to { transform: none; } }
+  @keyframes mark { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+  /* ---------- 2 · machine page, several exercises (Figma 819:1820) ---------- */
+  .hist { left: 16px; top: 92px; width: 358px; height: 62px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 16px; padding: 0 16px; text-align: left; }
+  .hist .t { flex: 1; font-weight: 500; font-size: 15px; line-height: 20px; }
+  .h1-q { left: 16px; top: 190px; font-weight: 500; font-size: 20px; line-height: 30px; }
+  .cards { left: 16px; top: 233px; width: 358px; display: flex; flex-direction: column; gap: 12px; }
+  .card { position: relative; height: 162px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff;
+          display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 16px; text-align: left; }
+  .card img { position: absolute; max-width: none; pointer-events: none; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(242,242,242,0) 51.955%, var(--surface-100) 91.902%); }
+  .card .name, .card .mus { position: relative; z-index: 1; }
+  .card .name { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .card .mus { padding-top: 4px; }
+
+  /* ---------- 3 · exercise page (Figma 727:25) and after-guide versions (823:2562, 822:1997) ---------- */
+  .hero { position: relative; width: 358px; height: 397px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff; }
+  .hero img.pic { position: absolute; left: -21.79%; top: 13.57%; width: 143.58%; height: 72.87%; max-width: none; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,247,247,0) 61.839%, #f7f7f7); }
+  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 23px; height: 23px; z-index: 1; }
+  .xname { font-weight: 600; font-size: 24px; line-height: 30px; }
+  .facts { display: flex; flex-direction: column; gap: 6px; }
+  .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
+  .fact img { flex: none; }
+  .h-sec { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .x-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .x-scroll::-webkit-scrollbar { display: none; }
+  .x-body { position: relative; height: 1136px; }
+  .x-stack { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 19px; }
+  .x-blocks { display: flex; flex-direction: column; gap: 40px; }
+  .x-head { display: flex; flex-direction: column; gap: 14px; }
+  .x-focus { display: flex; flex-direction: column; gap: 8px; }
+  .lastline { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--surface-100); }
+  .lastline .a { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .lastline .b { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .setlog { display: flex; flex-direction: column; gap: 12px; }
+  .setrows { display: flex; flex-direction: column; gap: 8px; }
+  .setrow { display: flex; gap: 8px; align-items: center; }
+  .setrow .n { width: 40px; font-weight: 600; font-size: 15px; line-height: 22px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .setrow input { width: 126px; height: 44px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 0 12px; font: 600 17px/22px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .setrow input::placeholder { color: var(--ink-subtle); }
+  .setrow .chk { width: 42px; height: 42px; border-radius: 22px; border: 1px solid var(--line-strong); display: grid; place-items: center; }
+  .setrow .chk[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); }
+  .setrow .chk img { width: 24px; height: 24px; }
+  .sethead { display: flex; gap: 8px; } .sethead span:nth-child(1) { width: 40px; } .sethead span:nth-child(2), .sethead span:nth-child(3) { width: 126px; }
+  .scrim { left: 0; top: 0; width: 390px; height: 844px; background: var(--ink); opacity: .4; transition: opacity .25s; }
+  .sheet { left: 0; top: 579px; width: 390px; padding: 12px 16px 40px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+  .sheet .txt { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .sheet .tt { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .sheet .bd { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .sheet-off .scrim { opacity: 0; pointer-events: none; }
+  .sheet-off .sheet { transform: translateY(110%); }
+
+  /* ---------- 5 · story (Figma 822:1957) ---------- */
+  .s-story { background: #000; color: #fff; }
+  .s-story .clip { left: -2px; top: 0; width: 392px; height: 723px; border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
+  .s-story .clip video, .s-story .clip img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .s-story .top { left: 0; top: 0; width: 390px; height: 140px; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0)); }
+  .s-story .time { color: #fff; }
+  .progress { left: 16px; top: 52px; width: 358px; height: 3px; display: flex; gap: 4px; }
+  .progress i { flex: 1; height: 3px; border-radius: var(--radius-pill); background: rgba(255,255,255,.35); overflow: hidden; position: relative; }
+  .progress i.done { background: #fff; }
+  .progress i.now b { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: #fff; animation: fill var(--dur, 4s) linear forwards; }
+  @keyframes fill { to { width: 100%; } }
+  .count { left: 16px; top: 72px; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
+  .s-story .fade { left: 0; top: 556px; width: 390px; height: 288px; background: linear-gradient(to bottom, rgba(34,34,34,0) 2.4%, #222 32.387%); }
+  .s-story .cap { left: 16px; top: 635px; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.6); }
+  .s-story .ex { left: 16px; top: 653px; width: 320px; font-weight: 500; font-size: 20px; line-height: 30px; }
+  .tapzones { position: absolute; left: 0; top: 90px; width: 390px; height: 754px; display: flex; }
+  .tapzones button { flex: 130; } .tapzones button:last-child { flex: 260; }
+  .tip { left: 116px; top: 695px; width: 258px; height: 114px; border-radius: 17px; border: .5px solid #4a4a4a; background: linear-gradient(#232323, #262626);
+         padding: 12px 15px; text-align: left; display: flex; align-items: center; transition: opacity .2s, transform .2s; transform-origin: left bottom; }
+  .tip span { width: 223px; font-size: 16px; line-height: 22px; color: #fff; }
+  .tip img { position: absolute; left: 238.5px; top: 90.5px; width: 5px; height: 10px; transform: rotate(180deg); }
+  .tip-hidden .tip { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .mascot { left: 12px; top: 695px; width: 111px; height: 115px; z-index: 2; }
+  .mascot img { width: 111px; height: 114.6px; display: block; }
+
+  /* ---------- 6 · end card (Figma 727:176) ---------- */
+  .s-end { background: var(--stage); color: var(--on-stage); }
+  .s-end .time { color: var(--on-stage); }
+  .s-end .progress i { background: var(--on-stage); }
+  .s-end .count { color: var(--on-stage); }
+  .s-end .bg { left: -91px; top: 0; width: 572px; height: 678px; opacity: .24; overflow: hidden; }
+  .s-end .bg img { position: absolute; left: 0; top: -11.29%; width: 100%; height: 134.29%; max-width: none; }
+  .s-end .fade { left: 0; top: 564px; width: 390px; height: 280px; background: linear-gradient(to bottom, rgba(34,34,34,0) 2.428%, #222 44.185%); }
+  .s-end .done { left: 16px; top: 333px; width: 358px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
+  .s-end .done h1 { font-weight: 600; font-size: 30px; line-height: 36px; }
+  .s-end .done p { font-size: 15px; line-height: 22px; color: #fff; }
+  .s-end .cap { left: 16px; top: 635px; font-size: 13px; line-height: 18px; color: #fff; }
+  .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
+  .s-end .acts { left: 16px; top: 697px; display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---------- home (Figma 779:2112, rough) ---------- */
+  .h-scroll { left: 0; top: 0; width: 390px; height: 768px; overflow-y: auto; scrollbar-width: none; }
+  .h-scroll::-webkit-scrollbar { display: none; }
+  .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+  .h-top { display: flex; justify-content: space-between; align-items: center; }
+  .h-gym { display: flex; align-items: center; gap: 5px; }
+  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .h-title { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .h-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .h-card { height: 154px; border-radius: 20px; background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
+  .h-card b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h-ask { height: 60px; border-radius: var(--radius-md); background: var(--model-ground); padding: 0 18px; text-align: left; }
+  .h-shelf { display: flex; gap: 5.3px; margin-right: -16px; overflow-x: auto; scrollbar-width: none; }
+  .h-shelf::-webkit-scrollbar { display: none; }
+  .h-tile { flex: none; width: 211px; height: 156px; border-radius: 20px; background: var(--model-ground); position: relative; overflow: hidden; text-align: left; }
+  .h-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .h-tile .tx { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .h-tile .tx b { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .h-rowx { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
+  .h-rowx .th { width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; flex: none; }
+  .h-rowx .th img { width: 100%; height: 100%; object-fit: cover; }
+  .h-rowx .tx { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .h-rowx .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h-rowx .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .tabbar { left: 0; top: 768px; width: 390px; height: 76px; padding-bottom: 20px; border-top: 1px solid var(--line); background: var(--bg); display: flex; }
+  .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; line-height: 14px; color: var(--ink-muted); }
+  .tabbar button[aria-current] { color: var(--ink); }
+  .tabbar img { width: 24px; height: 24px; }
+
+  /* ---------- loader + toast ---------- */
+  .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+  .loader.on { opacity: 1; pointer-events: auto; }
+  .loader .time { color: var(--on-stage); }
+  .loader svg { position: absolute; inset: 0; }
+  .loader use { opacity: 0; }
+  .loader.still use { opacity: 1; }
+  .toast { position: absolute; left: 16px; width: 358px; bottom: 28px; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+           padding: 14px 16px; border-radius: var(--radius-md); background: var(--inverse); color: var(--on-inverse); font-size: 15px; line-height: 20px;
+           transform: translateY(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .toast.on { transform: none; }
+  .toast u { font-weight: 600; }
+  @media (prefers-reduced-motion: reduce) {
+    .s-scan.play .ring, .s-scan.play .mark { animation: none; opacity: 1; }
+    .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="device" id="device"><div class="phone" id="phone">
+
+    <!-- 1 · On scan (Figma 819:1875 → 819:1863): the hex ring settles and the logomark appears -->
+    <section class="screen s-scan" data-screen="scan" aria-label="Opening the guide">
+      <img class="abs art" src="assets/nfc/smith-render.png" alt="">
+      <div class="abs dim"></div>
+      <div class="abs time">9:41</div>
+      <img class="abs ring" src="assets/nfc/hex-ring.svg" alt="">
+      <img class="abs mark" src="assets/nfc/logomark-white.svg" alt="">
+      <p class="abs nm">Smith Machine</p>
+      <p class="abs sub">Opening guide…</p>
+    </section>
+
+    <!-- 2 · Machine page, several exercises (Figma 819:1820) -->
+    <section class="screen" data-screen="machine" aria-label="Smith Machine">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Smith Machine</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <button class="abs hist" data-go="exercise" aria-label="Last time: Romanian Deadlifts, glutes">
+        <img src="assets/nfc/icon-history.svg" alt="" width="19" height="19">
+        <span class="t">Romanian Deadlifts · Glutes</span>
+        <img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24">
+      </button>
+      <h1 class="abs h1-q">Which exercise are you doing?</h1>
+      <div class="abs cards">
+        <button class="card" data-go="exercise"><img src="assets/nfc/card-squat.jpg" alt="" style="left:12.57%;top:-31.68%;width:105.75%;height:131.52%"><span class="name">Squats</span><span class="label mus">Quads</span></button>
+        <button class="card" data-go="exercise"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
+        <button class="card" data-go="exercise"><img src="assets/nfc/card-bench.jpg" alt="" style="left:-2.47%;top:-54.34%;width:146.15%;height:181.77%"><span class="name">Bench Press</span><span class="label mus">Chest, shoulders</span></button>
+      </div>
+    </section>
+
+    <!-- 3 · Exercise page (Figma 727:25) -->
+    <section class="screen" data-screen="exercise" aria-label="Romanian Deadlifts">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Romanian Deadlifts</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <div class="abs hero" style="left:16px;top:95px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
+      <p class="abs xname" style="left:16px;top:511px">Romanian Deadlifts</p>
+      <div class="abs facts" style="left:16px;top:555px">
+        <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+        <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div>
+      </div>
+      <div class="abs" style="left:16px;top:648px;width:358px;display:flex;flex-direction:column;gap:8px">
+        <p class="h-sec">Choose your focus</p>
+        <div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div>
+      </div>
+      <button class="abs btn primary" style="left:16px;top:760px" data-start>Start guide</button>
+    </section>
+
+    <!-- 5 · Story (Figma 822:1957) -->
+    <section class="screen s-story" data-screen="story" aria-label="Guide" aria-roledescription="story"><div id="storyBody" style="position:absolute;inset:0"></div></section>
+
+    <!-- 6 · End card (Figma 727:176) -->
+    <section class="screen s-end" data-screen="end" aria-label="Guide done">
+      <div class="abs bg"><img src="assets/nfc/smith-render.png" alt=""></div>
+      <div class="abs time">9:41</div>
+      <div class="abs progress"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="abs count">05 / 05</p>
+      <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt=""></button>
+      <div class="abs fade"></div>
+      <div class="abs done"><h1>Shell Yeah!</h1><p>Now you know how to do Romanian Deadlifts</p></div>
+      <p class="abs cap">Smith Machine</p>
+      <p class="abs ex">Romanian Deadlifts</p>
+      <div class="abs acts">
+        <button class="btn stage" data-again>Watch again</button>
+        <button class="btn tap" data-exit>Exit guide</button>
+      </div>
+    </section>
+
+    <!-- 7 · After the guide, signed in (Figma 823:2562): the set log -->
+    <section class="screen" data-screen="after-in" aria-label="Romanian Deadlifts, signed in">
+      <div class="abs x-scroll"><div class="x-body">
+        <div class="abs time">9:41</div>
+        <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+        <p class="abs title-bar">Romanian Deadlifts</p>
+        <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+        <div class="x-stack">
+          <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
+          <div class="x-blocks">
+            <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
+              <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+              <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div></div></div>
+            <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
+            <div class="setlog" style="gap:16px">
+              <p class="h-sec">Set log</p>
+              <div class="setlog">
+                <div class="lastline"><span class="a">Last time · Nov 18</span><span class="b">3 × 10 · 40 kg</span></div>
+                <div class="setrows">
+                  <div class="sethead label"><span>Set</span><span>Kg</span><span>Reps</span></div>
+                  <div class="setrow"><span class="n">01</span><input id="s1k" inputmode="decimal" value="40" aria-label="Set 1 kg"><input id="s1r" inputmode="numeric" value="10" aria-label="Set 1 reps"><button class="chk" aria-pressed="true" aria-label="Set 1 done"><img src="assets/nfc/icon-check-on.svg" alt=""></button></div>
+                  <div class="setrow"><span class="n">02</span><input id="s2k" inputmode="decimal" placeholder="40" aria-label="Set 2 kg"><input id="s2r" inputmode="numeric" placeholder="10" aria-label="Set 2 reps"><button class="chk" aria-pressed="false" aria-label="Set 2 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
+                  <div class="setrow"><span class="n">03</span><input id="s3k" inputmode="decimal" placeholder="40" aria-label="Set 3 kg"><input id="s3r" inputmode="numeric" placeholder="10" aria-label="Set 3 reps"><button class="chk" aria-pressed="false" aria-label="Set 3 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="abs btn primary" style="left:16px;top:1054px" data-start>Start guide</button>
+      </div></div>
+    </section>
+
+    <!-- 8 · After the guide, guest on the web (Figma 822:1997): offer to remember weights -->
+    <section class="screen" data-screen="after-guest" aria-label="Romanian Deadlifts, guest">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="machine" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Romanian Deadlifts</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <div class="x-stack">
+        <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
+        <div class="x-blocks">
+          <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
+            <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+            <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div></div></div>
+          <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
+        </div>
+      </div>
+      <button class="abs btn primary" style="left:16px;top:749px" data-start>Start guide</button>
+      <div class="abs scrim" data-sheet-close></div>
+      <div class="abs sheet" role="dialog" aria-labelledby="sheetT">
+        <span class="grab"></span>
+        <div class="txt"><p class="tt" id="sheetT">Remember your weights?</p><p class="bd">Next time you tap this machine, you’ll see what you lifted and can log today’s sets in one tap.</p></div>
+        <button class="btn primary" data-logon>Turn on logging</button>
+        <button class="btn secondary" data-sheet-close>Not now</button>
+      </div>
+    </section>
+
+    <!-- Home (Figma 779:2112, rough layout) -->
+    <section class="screen" data-screen="home" aria-label="Home">
+      <div class="abs h-scroll"><div class="abs time">9:41</div><div class="h-col">
+        <div class="h-top">
+          <button aria-label="Profile"><img src="assets/nfc/home-avatar.svg" alt="" width="41" height="41"></button>
+          <button class="h-gym" aria-label="Change gym"><span><img src="assets/nfc/home-pin.svg" alt="" width="16" height="16">Northside Fitness</span><img src="assets/nfc/home-chevron.svg" alt="" width="10" height="5"></button>
+        </div>
+        <p class="h-title">Suggested</p>
+        <button class="h-card"><span class="label">Monday</span><b>Pull Day</b></button>
+        <button class="h-ask label">What do you want to work on today?</button>
+        <div class="h-row"><p class="h-title">Saved</p><button class="label">View all</button></div>
+        <div class="h-shelf">
+          <button class="h-tile" data-go="exercise"><span class="tx"><b>Romanian Deadlifts</b><span class="label">Glutes</span></span></button>
+          <button class="h-tile" data-go="machine"><span class="tx"><b>Pull Day</b><span class="label">Quads</span></span></button>
+        </div>
+        <p class="h-title">Recently scanned</p>
+        <div>
+          <button class="h-rowx" data-go="machine" style="width:100%"><span class="th"><img src="assets/nfc/card-squat.jpg" alt=""></span><span class="tx"><b>Smith Machine</b><span>3 exercises</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
+          <button class="h-rowx" style="width:100%"><span class="th"></span><span class="tx"><b>Lat Pulldown</b><span>Back · Pull · Beginner</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
+          <button class="h-rowx" style="width:100%"><span class="th"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
+        </div>
+      </div></div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button aria-current="page"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
+        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
+        <button><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
+    <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><u>View</u></div>
+  </div></div>
+
+  <nav class="panel" aria-label="NFC Flow">
+    <h1>NFC Flow</h1>
+    <div class="note">Tap the Smith Machine sticker and follow the guide.</div>
+    <button class="tap" data-go="scan">Tap the sticker</button>
+    <h2>Screens in order</h2>
+    <a href="#scan">1 · On scan</a>
+    <a href="#machine">2 · Machine page</a>
+    <a href="#exercise">3 · Exercise page</a>
+    <a href="#load">4 · Loading</a>
+    <a href="#story/1">5 · Story</a>
+    <a href="#end">6 · End card</a>
+    <a href="#after-in">7 · After guide · signed in</a>
+    <a href="#after-guest">8 · After guide · guest</a>
+    <h2>Also</h2>
+    <a href="#home">Home (rough)</a>
+    <h2>Who is tapping</h2>
+    <label><input type="checkbox" id="signedIn"> Signed in to Shellwe</label>
+    <div class="note">Exit guide opens the signed-in or guest version.</div>
+  </nav>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const STEPS = [
+  { tip: 'Set the bar at mid-thigh. Feet hip-width apart, knees soft.', clip: 'assets/rdl/step-1', dur: 5.9 },
+  { tip: 'Pull your shoulders back and down before you start.', clip: 'assets/rdl/step-2', dur: 4.0 },
+  { tip: 'Push your hips back with a flat back. Keep your neck in line.', clip: 'assets/rdl/step-3', dur: 5.96 },
+  { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3 },
+  { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49 },
+];
+const state = { step: 0, tipHidden: false, saved: false, signedIn: false };
+const CAPTURE = new URLSearchParams(location.search).has('capture');
+
+// ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
+const HEX = (() => {
+  // the hexes in the design (51), with its empty spots (top-left corners inside the Union, which sits at 0, 25)
+  const cells = [[-1,180],[-1,240],[0,719],[50,91],[50,150],[50,210],[50,269],[101,179],[101,239],[101,298],[102,485],
+    [152,90],[152,149],[152,209],[152,268],[203,1],[203,60],[203,120],[203,179],[203,239],[203,298],[203,358],[203,417],
+    [254,30],[254,89],[254,149],[254,208],[254,268],[254,327],[254,387],[254,446],[266,634],[305,0],[305,59],[305,119],
+    [305,178],[305,238],[305,297],[317,603],[317,662],[356,29],[356,88],[356,148],[407,58],[407,117],[407,177],[407,236],
+    [458,28],[458,87],[458,147],[458,206],
+    // a little more fill, on the same grid, leaving the design's empty spots open
+    [-1,299],[50,328],[101,120],[101,358],[152,328],[152,387],[203,477],[305,357],[305,416],[356,208],[356,268],
+    [356,327],[407,296],[458,266],[152,515],[368,632]];
+  const gx = -17.37 - 430.13, gy = 773.78 + 48.72, gl = gx * gx + gy * gy;
+  return cells.map(([x, uy]) => {
+    const t = Math.min(1, Math.max(0, ((x + 30.5 - 430.13) * gx + (uy + 27.3 + 48.72) * gy) / gl));
+    return { x, y: uy + 25, cx: x + 30.5, cy: uy + 25 + 27.3, alpha: 0.2 * (1 - t) };
+  });
+})();
+$('#loader svg').innerHTML = `<defs><path id="hx" d="M41.77 0C44.93 0 47.85 1.69 49.44 4.42L60.08 22.86C61.66 25.59 61.66 28.97 60.08 31.7L49.44 50.14C47.85 52.87 44.93 54.56 41.77 54.56H20.49C17.33 54.56 14.41 52.87 12.83 50.14L2.19 31.7C0.61 28.97 0.61 25.59 2.19 22.86L12.83 4.42C14.41 1.69 17.33 0 20.49 0H41.77Z"/></defs>`
+  + HEX.map((h) => `<use href="#hx" x="${h.x}" y="${h.y.toFixed(2)}" fill="#fff" fill-opacity="${h.alpha.toFixed(3)}"/>`).join('');
+let loading = [], loadTimers = [];
+function load(swap) {
+  const el = $('#loader'), hexes = $$('use', el);
+  loading.forEach((a) => a.cancel()); loadTimers.forEach(clearTimeout);
+  el.classList.add('on');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const START = 120, SWEEP = 520, EACH = 720;
+  loading = still ? [] : hexes.map((u, i) => {
+    const h = HEX[i], lead = 70 * Math.exp(-(((h.cx - 260) / 130) ** 2));
+    return u.animate([{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }],
+      { duration: EACH, delay: START + (h.cy / 844) * SWEEP - lead, easing: 'ease-in-out', fill: 'both' });
+  });
+  loadTimers = [
+    setTimeout(swap, 160),                                     // switch screens once the stage covers the old one
+    setTimeout(() => el.classList.remove('on'), still ? 260 : START + SWEEP + EACH - 200),
+  ];
+}
+
+// ---------------------------------------------------------------- routing: #scan, #machine, #exercise, #load, #story/<n>, #end, #after-in, #after-guest, #home
+let needsLoad = false, scanTimer;
+function show(id) {
+  const cur = $('.screen.on')?.dataset.screen;
+  const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
+  if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); } else swap();
+}
+function route() {
+  clearTimeout(scanTimer);
+  const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || 'scan';
+  const [name, n] = raw.split('/');
+  if (name === 'scan') {
+    const s = $('[data-screen="scan"]'); s.classList.remove('play'); void s.offsetWidth; s.classList.add('play');
+    show('scan');
+    if (!CAPTURE) scanTimer = setTimeout(() => go('machine'), 2300);
+  } else if (name === 'load') {
+    if (CAPTURE) { show('exercise'); $('#loader').classList.add('on', 'still'); }
+    else { needsLoad = true; go('story/1'); return; }
+  } else if (name === 'story') {
+    state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
+  } else if (name === 'after-guest') {
+    $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home'].includes(name)) show(name);
+  else show('scan');
+  $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
+  syncSave();
+}
+const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
+addEventListener('hashchange', route);
+
+// ---------------------------------------------------------------- story
+function renderStory() {
+  const i = state.step, s = STEPS[i], n = STEPS.length;
+  const body = $('#storyBody');
+  body.className = state.tipHidden ? 'tip-hidden' : '';
+  body.innerHTML = `
+    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay muted loop playsinline aria-label="Step ${i + 1} clip"></video>`}</div>
+    <div class="abs top"></div>
+    <div class="abs time">9:41</div>
+    <div class="abs progress" style="--dur:${s.dur}s">${STEPS.map((_, k) => k < i ? '<i class="done"></i>' : k === i ? '<i class="now"><b></b></i>' : '<i></i>').join('')}</div>
+    <p class="abs count">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</p>
+    <div class="abs fade"></div>
+    <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
+    <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
+    <p class="abs cap">Smith Machine, Dumbbell</p>
+    <p class="abs ex">Romanian Deadlifts</p>
+    <button class="hit save" style="left:335px;top:639px" aria-label="Save" aria-pressed="${state.saved}"><img src="assets/nfc/icon-save-light.svg" alt=""></button>
+    <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/mascot.png" alt=""></button>
+    <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
+}
+function step(d) {
+  const next = state.step + d;
+  if (next < 0) return;
+  if (next >= STEPS.length) return go('end');
+  go('story/' + (next + 1));
+}
+
+// ---------------------------------------------------------------- save + toast
+let toastTimer;
+function toast(t) { $('#toastText').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 2200); }
+function syncSave() { $$('.save').forEach((b) => { b.setAttribute('aria-pressed', state.saved); b.style.opacity = state.saved ? 1 : ''; b.querySelector('img').style.filter = state.saved ? 'none' : ''; }); }
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.go) { go(t.dataset.go); return; }
+  if ('start' in t.dataset) { state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if (t.dataset.step) { step(+t.dataset.step); return; }
+  if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
+  if ('exit' in t.dataset) { go(state.signedIn ? 'after-in' : 'after-guest'); return; }
+  if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
+  if ('sheetClose' in t.dataset) { $('[data-screen="after-guest"]').classList.add('sheet-off'); return; }
+  if ('logon' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Logging is on'); go('after-in'); return; }
+  if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
+  if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
+  if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
+});
+$('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
+// hold to pause the clip
+let holdTimer;
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('.tapzones')) holdTimer = setTimeout(() => { $('#storyBody video')?.pause(); $$('#storyBody .progress b').forEach((b) => b.style.animationPlayState = 'paused'); }, 220); });
+document.addEventListener('pointerup', () => { clearTimeout(holdTimer); const v = $('#storyBody video'); if (v?.paused) { v.play(); $$('#storyBody .progress b').forEach((b) => b.style.animationPlayState = ''); } });
+document.addEventListener('keydown', (e) => {
+  if (!$('[data-screen="story"]').classList.contains('on')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft') step(-1);
+});
+
+// ---------------------------------------------------------------- fit 390 x 844 to the window
+function fit() {
+  const small = innerWidth <= 500;
+  const s = small ? Math.min(innerWidth / 390, innerHeight / 844) : Math.min(1, (innerHeight - 48) / 844);
+  $('#device').style.transform = `scale(${s})`;
+  $('#device').style.margin = small ? '0' : `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px`;
+}
+if (CAPTURE) {
+  document.documentElement.classList.add('capture');
+  const st = document.createElement('style'); st.textContent = '.capture,.capture body{background:#fff}.capture .stage-wrap{position:static;display:block}.capture .panel{display:none}.capture .phone{border-radius:0;box-shadow:none}.capture .loader{transition:none}';
+  document.head.appendChild(st);
+  const cs = document.createElement('script'); cs.src = 'https://mcp.figma.com/mcp/html-to-design/capture.js'; cs.async = true; document.head.appendChild(cs);
+} else { addEventListener('resize', fit); fit(); }
+route();
+</script>
+</body>
+</html>
