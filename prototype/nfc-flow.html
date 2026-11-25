@@ -208,9 +208,9 @@
   /* ---------- library (Figma 729:435, 729:551) and routine (734:978) ---------- */
   .lib-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
   .lib-title { font-weight: 600; font-size: 30px; line-height: 36px; }
-  .tabs { display: flex; gap: 24px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
-  .tabs button[aria-selected="true"] { color: var(--ink); }
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+  .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); padding-bottom: 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }   /* stroke-section */
   .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
   .sec-head p { font-weight: 600; font-size: 20px; line-height: 26px; }
   .sec-head button { font-weight: 600; font-size: 15px; line-height: 20px; }
