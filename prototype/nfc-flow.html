@@ -173,6 +173,7 @@
   .s-end .cap { left: 16px; top: 635px; font-size: 13px; line-height: 18px; color: #fff; }
   .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
   .s-end .acts { left: 16px; top: 697px; display: flex; flex-direction: column; gap: 8px; }
+  #endMain img { width: 16px; height: 16px; margin-left: 6px; filter: invert(1); }
 
   /* ---------- home (Figma 779:2112, rough) ---------- */
   .h-scroll { left: 0; top: 0; width: 390px; height: 768px; overflow-y: auto; scrollbar-width: none; }
@@ -223,6 +224,7 @@
   .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; width: 100%; }
   .art2 { display: block; position: relative; width: 88px; height: 88px; border-radius: 8px; overflow: hidden; flex: none; }
   .art2 i { position: absolute; width: 43px; height: 43px; background: var(--surface-200); }
+  .art2 i img, .art2.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .art2 i:nth-child(1) { left: 0; top: 0; } .art2 i:nth-child(2) { left: 45px; top: 0; } .art2 i:nth-child(3) { left: 0; top: 45px; } .art2 i:nth-child(4) { left: 45px; top: 45px; }
   .ph { background: linear-gradient(to top right, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
                     linear-gradient(to top left, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)), var(--model-ground) !important; }
@@ -230,7 +232,7 @@
   .rt .tx b, .er .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
   .rt .tx span, .er .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .play { width: 44px; height: 44px; border-radius: 22px; background: var(--inverse); display: grid; place-items: center; flex: none; }
-  .play img { width: 24px; height: 24px; }
+  .play img { width: 20px; height: 20px; }
   .empty { display: flex; flex-direction: column; align-items: center; gap: 49px; padding-top: 123px; }
   .empty .msg { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
   .empty .msg b { font-weight: 600; font-size: 17px; line-height: 22px; }
@@ -445,7 +447,7 @@
       <p class="abs ex">Romanian Deadlifts</p>
       <div class="abs acts">
         <button class="btn stage" data-again>Watch again</button>
-        <button class="btn tap" data-exit>Exit guide</button>
+        <button class="btn tap" id="endMain" data-exit>Exit guide</button>
       </div>
     </section>
 
@@ -621,8 +623,8 @@
         </div>
         <div class="sec-head"><p>Routines</p><button>New routine</button></div>
         <div>
-          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i class="ph"></i><i class="ph"></i><i class="ph"></i><i></i></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="play" data-start aria-label="Start Pull day"><img src="assets/nfc/icon-play-white.svg" alt=""></button></div>
-          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i class="ph"></i><i></i><i></i><i></i></span><span class="tx"><b>Leg day</b><span>2 exercises · 20 min</span></span></button><button class="play" data-start aria-label="Start Leg day"><img src="assets/nfc/icon-play-white.svg" alt=""></button></div>
+          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="play" data-plstart aria-label="Start Pull day"><img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button></div>
+          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i><img src="assets/nfc/home-legpress.png" alt=""></i><i><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=120&q=70&auto=format&fit=crop" alt=""></i><i><img src="assets/nfc/card-squat.jpg" alt=""></i><i><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=120&q=70&auto=format&fit=crop" alt=""></i></span><span class="tx"><b>Leg day</b><span>4 exercises · 30 min</span></span></button><button class="play" data-start aria-label="Start Leg day"><img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button></div>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -657,7 +659,7 @@
         <div class="r-hero"><img src="assets/nfc/routine-hero.jpg" alt=""></div>
         <div class="r-body">
           <div class="r-top"><div><h1>Pull Day</h1><p class="caption" style="font-size:13px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
-            <button data-start aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg" alt="" width="40" height="40"></button></div>
+            <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-arrow-circle.svg" alt="" width="40" height="40"></button></div>
           <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Lat Pulldown</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
           <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
           <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Assisted Pull-up</b><span>Back · Pull · Intermediate</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
@@ -792,6 +794,7 @@ function route() {
   } else if (name === 'tag') {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
+    if (name === 'end') syncEnd();
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -802,6 +805,21 @@ function route() {
 }
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
 addEventListener('hashchange', route);
+
+
+// ---------------------------------------------------------------- routine playlist (Pull Day): guides play one after another
+const PLAYLIST = ['Lat Pulldown', 'Seated Row', 'Assisted Pull-up', 'Romanian Deadlifts'];
+const plName = () => state.pl == null ? 'Romanian Deadlifts' : PLAYLIST[state.pl];
+const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `Pull Day · ${state.pl + 1} of ${PLAYLIST.length}`;
+function syncEnd() {
+  const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go;
+  $('.s-end .done p').textContent = `Now you know how to do ${plName()}`;
+  $('.s-end .ex').textContent = plName();
+  $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
+  if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
+  else if (state.pl < PLAYLIST.length - 1) { b.dataset.plnext = ''; b.innerHTML = `Next: ${PLAYLIST[state.pl + 1]}<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`; }
+  else { b.dataset.go = 'routine'; b.textContent = 'Finish Pull Day'; }
+}
 
 // ---------------------------------------------------------------- story
 function renderStory() {
@@ -817,8 +835,8 @@ function renderStory() {
     <div class="abs fade"></div>
     <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
     <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
-    <p class="abs cap">Smith Machine, Dumbbell</p>
-    <p class="abs ex">Romanian Deadlifts</p>
+    <p class="abs cap">${plCap()}</p>
+    <p class="abs ex">${plName()}</p>
     <button class="hit save" style="left:335px;top:639px" aria-label="Save" aria-pressed="${state.saved}"><img src="assets/nfc/icon-save-light.svg" alt=""></button>
     <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/mascot.png" alt=""></button>
     <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
@@ -901,13 +919,16 @@ function machinesClick(t) {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (machinesClick(t)) return;
+  if ('plstart' in t.dataset) { state.pl = 0; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if ('plnext' in t.dataset) { state.pl++; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go('routine'); return; }
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
   }
-  if ('tagged' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('story/1'); return; }   // in-app tag: return user, straight into the guide
+  if ('tagged' in t.dataset) { state.pl = null; state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('story/1'); return; }   // in-app tag: return user, straight into the guide
   if (t.dataset.go) { go(t.dataset.go); return; }
-  if ('start' in t.dataset) { state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
   if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
   if ('exit' in t.dataset) { go(state.signedIn ? 'after-in' : 'after-guest'); return; }
