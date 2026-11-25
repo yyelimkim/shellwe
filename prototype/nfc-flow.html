@@ -272,6 +272,34 @@
   .start-b img { width: 16px; height: 16px; margin-left: 4px; }
   .mv-b .start-b { display: flex; }
 
+
+  /* tab glyphs (Figma 808:701): native sizes, never squashed */
+  .tabbar .tg { width: auto; height: auto; }
+  .tabbar .tg-home { width: 17px; height: 17px; }
+  .tabbar .tg-machines { width: 20px; height: 13.2px; margin: 2px 0; }
+  .tabbar .tg-library { width: 18px; height: 17.9px; }
+
+  /* ---------- home v3 (Figma 779:2112) ---------- */
+  .hv-top { position: absolute; left: 16px; top: 50px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .hv-top .l { display: flex; align-items: center; gap: 11px; }
+  .hv-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
+  .hv-gym { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  .hv-col { position: absolute; left: 16px; top: 115px; width: 358px; display: flex; flex-direction: column; gap: 40px; padding-bottom: 32px; }
+  .hv-hello { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 30px; line-height: 36px; }
+  .hv-ask { height: 62px; width: 100%; border-radius: var(--radius-md); background: var(--surface-100); padding: 0 18px; text-align: left; }
+  .hv-sec { display: flex; flex-direction: column; gap: 14px; }
+  .hv-sug { height: 154px; border-radius: 20px; background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; gap: 1px; }
+  .hv-sug b, .hv-tile b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .hv-shelf { display: flex; gap: 8px; margin-right: -16px; overflow-x: auto; scrollbar-width: none; }
+  .hv-shelf::-webkit-scrollbar { display: none; }
+  .hv-tile { flex: none; position: relative; width: 211px; height: 194px; border-radius: 20px; background: var(--model-ground); text-align: left; overflow: hidden; }
+  .hv-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hv-tile .tx { position: absolute; left: 13px; top: 141px; display: flex; flex-direction: column; gap: 2.65px; }
+  .hv-rows { display: flex; flex-direction: column; gap: 7px; }
+
+  /* ---------- tag NFC, from inside the app (Figma 826:3795) ---------- */
+  .s-tag .hint { left: 0; width: 390px; bottom: 44px; text-align: center; color: rgba(255,255,255,.5); font-size: 12px; line-height: 16px; }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -425,7 +453,7 @@
     <!-- Get the app: a web guest tapped Turn on logging (logging lives in the app) -->
     <section class="screen s-app" data-screen="get-app" aria-label="Get the Shellwe app">
       <div class="abs time">9:41</div>
-      <button class="hit close" data-go="after-guest" aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt="" style="filter:invert(1)"></button>
+      <button class="hit close" data-go="exercise" aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt="" style="filter:invert(1)"></button>
       <h1>Every set, saved.<br>Get the app.</h1>
       <span class="hx" style="left:-46px;top:330px;transform:rotate(-12deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
       <span class="hx" style="left:318px;top:404px;width:92px;height:80px;transform:rotate(16deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
@@ -436,35 +464,55 @@
         <button class="store" data-store aria-label="Download on the App Store"><small>Download on the</small><b>App Store</b></button>
         <button class="store" data-store aria-label="Get it on Google Play"><small>Get it on</small><b>Google Play</b></button>
       </div>
-      <button class="abs later" data-go="after-guest">Not now</button>
+      <button class="abs later" data-go="exercise">Not now</button>
     </section>
 
-    <!-- Home (Figma 779:2112, rough layout) -->
+
+    <!-- Tag NFC from inside the app (Figma 826:3795): the ring pulses until a sticker is read -->
+    <section class="screen s-scan s-tag" data-screen="tag" aria-label="Tag an NFC sticker">
+      <img class="abs art" src="assets/nfc/smith-render.png" alt="">
+      <div class="abs dim"></div>
+      <div class="abs time">9:41</div>
+      <img class="abs ring" src="assets/nfc/hex-ring.svg" alt="">
+      <img class="abs mark" src="assets/nfc/logomark-white.svg" alt="">
+      <button class="hit" style="left:340px;top:42px" data-go="home" aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
+      <p class="abs nm" style="top:676px">Tag NFC</p>
+      <p class="abs sub" style="top:716px">Hold the top of your phone to the sticker on a machine</p>
+      <button class="abs" data-tagged style="left:0;top:90px;width:390px;height:560px" aria-label="Simulate tapping the Smith Machine sticker"></button>
+      <p class="abs hint">Prototype: tap the screen to read the Smith Machine sticker</p>
+    </section>
+
+    <!-- Home (Figma 779:2112) -->
     <section class="screen" data-screen="home" aria-label="Home">
-      <div class="abs h-scroll"><div class="abs time">9:41</div><div class="h-col">
-        <div class="h-top">
-          <button aria-label="Profile"><img src="assets/nfc/home-avatar.svg" alt="" width="41" height="41"></button>
-          <button class="h-gym" aria-label="Change gym"><span><img src="assets/nfc/home-pin.svg" alt="" width="16" height="16">Northside Fitness</span><img src="assets/nfc/home-chevron.svg" alt="" width="10" height="5"></button>
+      <div class="abs h-scroll"><div class="abs time">9:41</div>
+        <div class="hv-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
         </div>
-        <p class="h-title">Suggested</p>
-        <button class="h-card" data-go="routine"><span class="label">Monday</span><b>Pull Day</b></button>
-        <button class="h-ask label">What do you want to work on today?</button>
-        <div class="h-row"><p class="h-title">Saved</p><button class="label" data-go="saved">View all</button></div>
-        <div class="h-shelf">
-          <button class="h-tile" data-go="exercise"><span class="tx"><b>Romanian Deadlifts</b><span class="label">Glutes</span></span></button>
-          <button class="h-tile" data-go="routine"><span class="tx"><b>Pull Day</b><span class="label">Quads</span></span></button>
+        <div class="hv-col">
+          <div class="hv-sec" style="gap:9px"><h1 class="hv-hello">Shello, Yelim!</h1><button class="hv-ask label">Ask anything</button></div>
+          <div class="hv-sec"><p class="h-title">Suggested</p>
+            <button class="hv-sug" data-go="routine"><span class="label">From your routine</span><b>Monday: Pull Day</b></button></div>
+          <div class="hv-sec">
+            <div class="h-row"><p class="h-title">Recently saved</p><button class="label" data-go="saved">View all</button></div>
+            <div class="hv-shelf">
+              <button class="hv-tile" data-go="exercise"><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
+              <button class="hv-tile" data-go="exercise"><span class="tx"><span class="label">Glutes</span><b>Romanian Deadlifts</b></span></button>
+            </div>
+          </div>
+          <div class="hv-sec hv-rows" style="gap:7px"><p class="h-title">Switch it up</p>
+            <div><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Face Pulls</b><span>Back · Pull · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Leg Extensions</b><span>Legs · Push · Beginner</span></span><span class="hit save" style="position:static;margin:-10px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></span></button></div>
+            <button class="label" style="text-align:left">View all</button>
+          </div>
         </div>
-        <p class="h-title">Recently scanned</p>
-        <div>
-          <button class="h-rowx" data-go="machine" style="width:100%"><span class="th"><img src="assets/nfc/card-squat.jpg" alt=""></span><span class="tx"><b>Smith Machine</b><span>3 exercises</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
-          <button class="h-rowx" style="width:100%"><span class="th"></span><span class="tx"><b>Lat Pulldown</b><span>Back · Pull · Beginner</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
-          <button class="h-rowx" style="width:100%"><span class="th"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><img src="assets/nfc/icon-save-row.svg" alt="" width="24" height="24"></button>
-        </div>
-      </div></div>
+      </div>
       <nav class="abs tabbar" aria-label="Main">
-        <button aria-current="page"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
-        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
-        <button data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+        <button aria-current="page" data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-on.svg" alt="">Home</button>
+        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
       </nav>
     </section>
 
@@ -492,9 +540,9 @@
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
-        <button data-go="home"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
-        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
-        <button aria-current="page" data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
       </nav>
     </section>
 
@@ -511,9 +559,9 @@
         <div id="savedList" hidden><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-save-row.svg" alt=""></button></div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
-        <button data-go="home"><img src="assets/nfc/tab-home.svg" alt="">Home</button>
-        <button data-go="machine"><img src="assets/nfc/tab-search.svg" alt="">Machines</button>
-        <button aria-current="page" data-go="library"><img src="assets/nfc/tab-library.svg" alt="">Library</button>
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button data-go="machine"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Machines</button>
+        <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
       </nav>
     </section>
 
@@ -562,6 +610,7 @@
     <a href="#after-in">After guide · return user (app)</a>
     <h2>2 · Home</h2>
     <a href="#home">Home</a>
+    <a href="#tag">Tag NFC (from Home)</a>
     <h2>3 · Machine browse</h2>
     <div class="note">Not built yet</div>
     <h2>4 · Library</h2>
@@ -643,7 +692,7 @@ function route() {
     if (!CAPTURE) {
       const imgs = $$('[data-screen="machine"] img');
       const loaded = Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
-      const minTime = new Promise((r) => setTimeout(r, 2600));   // one full pulse in and out
+      const minTime = new Promise((r) => setTimeout(r, 1000));   // move on after about a second
       const token = scanTimer = setTimeout(() => {}, 0);
       Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go('machine'); });
     }
@@ -654,6 +703,8 @@ function route() {
     state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
   } else if (name === 'after-guest') {
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
+  } else if (name === 'tag') {
+    const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'library', 'routine', 'get-app'].includes(name)) show(name);
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
@@ -709,6 +760,7 @@ document.addEventListener('click', (e) => {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); return;
   }
+  if ('tagged' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; go('scan'); return; }   // in-app tag: return user
   if (t.dataset.go) { go(t.dataset.go); return; }
   if ('start' in t.dataset) { state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
@@ -717,7 +769,7 @@ document.addEventListener('click', (e) => {
   if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
   if ('sheetClose' in t.dataset) { $('[data-screen="after-guest"]').classList.add('sheet-off'); return; }
   if ('logon' in t.dataset) { go('get-app'); return; }
-  if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('after-in'); return; }
+  if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('exercise'); return; }
   if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
   if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
   if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
