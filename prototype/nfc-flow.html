@@ -235,8 +235,8 @@
   .play img { width: 20px; height: 20px; }
   .empty { display: flex; flex-direction: column; align-items: center; gap: 49px; padding-top: 123px; }
   .empty .msg { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
-  .empty .msg b { font-weight: 600; font-size: 17px; line-height: 22px; }
-  .empty .msg span { width: 260px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .empty .msg b { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 20px; line-height: 26px; }   /* Title 2 */
+  .empty .msg span { width: 300px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }   /* Body */
   .btn.outline { width: auto; background: var(--bg); border: 1px solid var(--surface-200); color: var(--ink); }
   .r-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
   .r-scroll::-webkit-scrollbar { display: none; }
@@ -655,7 +655,7 @@
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="saved">Saved</button><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="library">Week</button></div>
         <div class="empty" id="savedEmpty">
           <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="118" height="123"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
-          <button class="btn outline" data-go="machines">Browse machines</button>
+          <button class="btn secondary" data-go="machines">Browse machines</button>
         </div>
         <div id="savedList" hidden><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-save-row.svg" alt=""></button></div>
       </div>
