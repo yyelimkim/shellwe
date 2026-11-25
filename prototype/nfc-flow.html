@@ -264,6 +264,14 @@
   .store b { font-weight: 600; font-size: 20px; line-height: 24px; letter-spacing: -0.01em; }
   .s-app .later { left: 0; width: 390px; top: 784px; text-align: center; font-weight: 600; font-size: 15px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
 
+
+  /* machine page, version B (Figma 819:1820 rev): tap selects, Start guide starts the selected exercise */
+  .card[aria-pressed="true"] { border-color: #2e2e2e; }
+  .card { transition: border-color .15s; }
+  .start-b { left: 16px; top: 760px; display: none; gap: 5px; }
+  .start-b img { width: 16px; height: 16px; margin-left: 4px; }
+  .mv-b .start-b { display: flex; }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -310,10 +318,11 @@
       </button>
       <h1 class="abs h1-q">Which exercise are you doing?</h1>
       <div class="abs cards">
-        <button class="card" data-go="exercise"><img src="assets/nfc/card-squat.jpg" alt="" style="left:12.57%;top:-31.68%;width:105.75%;height:131.52%"><span class="name">Squats</span><span class="label mus">Quads</span></button>
-        <button class="card" data-go="exercise"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
-        <button class="card" data-go="exercise"><img src="assets/nfc/card-bench.jpg" alt="" style="left:-2.47%;top:-54.34%;width:146.15%;height:181.77%"><span class="name">Bench Press</span><span class="label mus">Chest, shoulders</span></button>
+        <button class="card" data-card="squat" aria-pressed="false"><img src="assets/nfc/card-squat.jpg" alt="" style="left:12.57%;top:-31.68%;width:105.75%;height:131.52%"><span class="name">Squats</span><span class="label mus">Quads</span></button>
+        <button class="card" data-card="rdl" aria-pressed="true"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
+        <button class="card" data-card="bench" aria-pressed="false"><img src="assets/nfc/card-bench.jpg" alt="" style="left:-2.47%;top:-54.34%;width:146.15%;height:181.77%"><span class="name">Bench Press</span><span class="label mus">Chest, shoulders</span></button>
       </div>
+      <button class="abs btn primary start-b" data-start>Start guide<img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button>
     </section>
 
     <!-- 3 · Exercise page (Figma 727:25) -->
@@ -540,6 +549,7 @@
     <button class="tap" data-go="scan">Tap the sticker</button>
     <h2>1 · NFC Flow</h2>
     <label><input type="checkbox" id="signedIn"> Return user (app)</label>
+    <label><input type="checkbox" id="machineB" checked> Machine page B: select, then Start guide</label>
     <div class="note">Off: a guest on the web. On: a return user in the app.</div>
     <a href="#scan">On scan</a>
     <a href="#machine">Machine page</a>
@@ -695,6 +705,10 @@ function syncSave() {
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.card) {
+    if (!$('#machineB').checked) { go('exercise'); return; }
+    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); return;
+  }
   if (t.dataset.go) { go(t.dataset.go); return; }
   if ('start' in t.dataset) { state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
@@ -709,6 +723,8 @@ document.addEventListener('click', (e) => {
   if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
 });
 $('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
+const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); else if (!$('.card[aria-pressed="true"]')) $('[data-card="rdl"]').setAttribute('aria-pressed', 'true'); };
+$('#machineB').addEventListener('change', syncMachineB); syncMachineB();
 // hold to pause the clip
 let holdTimer;
 document.addEventListener('pointerdown', (e) => { if (e.target.closest('.tapzones')) holdTimer = setTimeout(() => { $('#storyBody video')?.pause(); $$('#storyBody .progress b').forEach((b) => b.style.animationPlayState = 'paused'); }, 220); });
