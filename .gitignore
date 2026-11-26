@@ -1,1 +1,4 @@
 .DS_Store
+
+# Third-party reference screenshots (kept locally, not committed)
+reference/**/*.png
