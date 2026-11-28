@@ -266,7 +266,8 @@
   .er { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; width: 100%; }
   .er .th { display: block; width: 88px; height: 88px; border-radius: 8px; flex: none; overflow: hidden; background: var(--model-ground); }
   .er .more { width: 24px; height: 24px; flex: none; }
-  .rt-playing #rtRows .er .more { width: 18px; height: 18px; margin: 0 3px; }   /* dropdown chevrons are the small size */
+  .rt-playing #rtRows .er .more { display: none; }   /* no chevrons while playing */
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .tx { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }   /* name and muscles side by side */
 
 
   /* ---------- get the app (web guest taps Turn on logging) ---------- */
@@ -498,7 +499,7 @@
   #rtRows .er .th video.fg { left: 50%; width: 124px; margin-left: -62px; object-fit: cover;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
   #rtRows .er { transition: height .45s cubic-bezier(.2,.8,.2,1); }
-  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er { flex-wrap: wrap; height: 292px; align-content: flex-start; row-gap: 12px; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er { flex-wrap: wrap; height: 280px; align-content: flex-start; row-gap: 12px; }
   .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th { width: 100%; height: 220px; border-radius: 14px; background: #21252a; }
   .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th video { opacity: 1; }
   .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th:has(video) > img { opacity: 0; }
@@ -1325,7 +1326,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
     renderRoutine(); ROUT.playing = wasPlaying; ROUT.cur = cur; ROUT.done = done; syncPlaylist(); toast(`${n} added to ${PL_NAME}`); return; }
-  if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i === ROUT.cur) ROUT.folded = !ROUT.folded; else { ROUT.cur = i; ROUT.folded = false; } syncPlaylist(!ROUT.folded); return; }
+  if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i !== ROUT.cur) { ROUT.cur = i; ROUT.folded = false; syncPlaylist(true); } return; }
   if (homeClick(t)) return;
   if (browseClick(t)) return;
   if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
