@@ -421,7 +421,7 @@
   .h2-top .l { display: flex; align-items: center; gap: 14px; }
   .h2-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
   .h2-hello { position: absolute; left: 16px; top: 191px; display: flex; flex-direction: column; gap: 7px; width: 160px; }
-  .h2-hello p { font-weight: 400; font-size: 14px; line-height: 18px; color: var(--ink); }   /* small date, one size up, ink */
+  .h2-hello p { font-weight: 400; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }   /* small date, one size up, ink, one line */
   .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
   .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
   .h2-sec { display: flex; flex-direction: column; gap: 12px; }
@@ -759,7 +759,7 @@
     <!-- Home Ver2 (Figma Shell We 1:3030; header states 12:1802 legs · 12:1366 push · 12:1840 pull · 12:1685 glutes · 12:1746 abs · 12:1985 rest) -->
     <section class="screen" data-screen="home" aria-label="Home">
       <div class="abs h-scroll" id="h2Scroll">
-        <div class="h2-hero"><img id="h2Art" src="assets/nfc/hero-legs.png" alt=""></div>
+        <div class="h2-hero"><img id="h2Art" src="assets/nfc/hero-legs.png?v=2x" alt=""></div>
         <div class="abs time">9:41</div>
         <div class="h2-top">
           <div class="l">
@@ -1224,7 +1224,7 @@ function renderWeek() {
 function renderHome() {
   const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
   const key = WEEK[HOME.today] || 'rest', d = HOME_DAYS[key];
-  $('#h2Art').src = 'assets/nfc/' + d.art;
+  $('#h2Art').src = 'assets/nfc/' + d.art + '?v=2x';
   $('#h2Date').textContent = `${long}, November ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
   const nx = nextPlanned(HOME.today), nxd = nx && HOME_DAYS[WEEK[nx[0]]];
@@ -1303,7 +1303,7 @@ function renderRoutine() {
   const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
   const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []).concat(ROUT.extra[ROUT.key] || []);
   const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
-  $('#rtHero').src = ROUT.key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + d.art;
+  $('#rtHero').src = ROUT.key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + d.art + '?v=2x';
   $('#rtTitle').textContent = d.name;
   $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
   $('#rtMeta').textContent = `${names.length} exercises`;
