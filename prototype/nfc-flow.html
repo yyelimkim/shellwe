@@ -476,7 +476,7 @@
   .pl-row.done .pl-mk { background: var(--ink); box-shadow: none; }   /* logged: filled */
   .rt-playing .pl-row.done > .er { opacity: .5; }
   .pl-open { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
-  .rt-playing .pl-row.cur .pl-open { max-height: 330px; opacity: 1; }
+  .rt-playing .pl-row.cur:not(.folded) .pl-open { max-height: 330px; opacity: 1; }
   .pl-media { position: relative; height: 220px; border-radius: 14px; overflow: hidden; margin-top: 2px; background: #21252a; }
   .pl-media video, .pl-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pl-media video { position: relative; object-fit: contain; background: transparent; }   /* whole portrait clip in the frame */
@@ -1255,12 +1255,13 @@ renderWeek(); renderHome();
 
 
 // ---------------------------------------------------------------- routine page: whichever routine was opened (Home, Library, week plan)
-const ROUT = { key: 'pull', playing: false, cur: 0, done: new Set(), imgs: [] };
+const ROUT = { key: 'pull', playing: false, cur: 0, folded: false, done: new Set(), imgs: [] };
 function syncPlaylist(scroll) {
   const scr = $('[data-screen="routine"]'); scr.classList.toggle('rt-playing', ROUT.playing);
   $('[data-plstart] img').src = ROUT.playing ? 'assets/nfc/icon-pause-circle.svg' : 'assets/nfc/icon-play-circle.svg';
   $$('#rtRows .pl-row').forEach((r, i) => {
-    r.classList.toggle('cur', i === ROUT.cur); r.classList.toggle('done', ROUT.done.has(i));
+    r.classList.toggle('cur', i === ROUT.cur); r.classList.toggle('done', ROUT.done.has(i)); r.classList.toggle('folded', i === ROUT.cur && ROUT.folded);
+    r.querySelector('.more').src = !ROUT.playing ? 'assets/nfc/icon-more.svg' : (i === ROUT.cur && !ROUT.folded ? 'assets/nfc/icon-chevron-up-ink.svg' : 'assets/nfc/icon-chevron-down-ink.svg');
     r.querySelector('.pl-mk').setAttribute('aria-label', ROUT.done.has(i) ? 'Logged' : i === ROUT.cur ? 'Current' : 'Up next');
     r.querySelectorAll('video').forEach((v) => { if (ROUT.playing && i === ROUT.cur) v.play().catch(() => {}); else v.pause(); });
   });
@@ -1291,7 +1292,7 @@ function renderRoutine() {
     return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
       `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
       `<div class="pl-open"><div class="pl-media">${media}<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button></div>` +
-      `<div class="pl-acts"><button class="btn outline" data-plmachine>Machine</button><button class="btn primary" data-pllog>Log sets</button></div></div></div>`; }).join('');
+      `<div class="pl-acts"><button class="btn outline" data-plpage>View exercise</button><button class="btn primary" data-pllog>Log sets</button></div></div></div>`; }).join('');
   syncPlaylist();
   const used = new Set(names);
   $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map(brRow).join('');
@@ -1301,13 +1302,13 @@ function renderRoutine() {
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i === ROUT.cur) ROUT.folded = !ROUT.folded; else { ROUT.cur = i; ROUT.folded = false; } syncPlaylist(!ROUT.folded); return; }
   if (homeClick(t)) return;
   if (browseClick(t)) return;
   if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
   if ('plstart' in t.dataset) { ROUT.playing = !ROUT.playing; if (ROUT.playing && ROUT.done.has(ROUT.cur)) { const n = PLAYLIST.findIndex((_, i) => !ROUT.done.has(i)); ROUT.cur = n < 0 ? 0 : n; } syncPlaylist(true); return; }
-  if (t.dataset.plsel && ROUT.playing) { ROUT.cur = +t.dataset.plsel; syncPlaylist(true); return; }
   if ('plfull' in t.dataset) { state.pl = ROUT.cur; state.tipHidden = false; go('story/1'); return; }   // full screen = the story guide
-  if ('plmachine' in t.dataset) { if (PLAYLIST[ROUT.cur] === 'Romanian Deadlifts' || PLAYLIST[ROUT.cur] === 'Squats' || PLAYLIST[ROUT.cur] === 'Bench Press') go('machine'); else toast('Machine page not built yet: try Romanian Deadlifts'); return; }
+  if ('plpage' in t.dataset) { if (PLAYLIST[ROUT.cur] === 'Romanian Deadlifts') go('exercise'); else toast(`${PLAYLIST[ROUT.cur]}: exercise page not built yet (try Romanian Deadlifts)`); return; }
   if ('pllog' in t.dataset) { openLog(); return; }
   if ('logclose' in t.dataset) { $('.log-wrap').classList.add('log-off'); return; }
   if ('logok' in t.dataset) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-white.svg' : 'assets/nfc/icon-check-grey.svg'; return; }
