@@ -60,6 +60,10 @@
   .hit img { width: 24px; height: 24px; display: block; }
   .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; pointer-events: none; }   /* never blocks the back and save buttons */
   .label { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .link { font-weight: 600; font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
+  button.h-title { text-align: left; }
+  .rt-lime .hit img { filter: invert(1); }
+  .rt-lime > .time { color: var(--ink) !important; }
   .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
   .btn.primary { background: var(--inverse); color: var(--on-inverse); }
   .btn.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); }
@@ -256,7 +260,7 @@
   .r-top { display: flex; justify-content: space-between; align-items: flex-start; }
   .r-top h1 { font-weight: 600; font-size: 30px; line-height: 36px; margin-bottom: 7px; }
   .er { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; width: 100%; }
-  .er .th { display: block; width: 88px; height: 88px; border-radius: var(--radius-md); flex: none; }
+  .er .th { display: block; width: 88px; height: 88px; border-radius: 8px; flex: none; overflow: hidden; background: var(--model-ground); }
   .er .more { width: 24px; height: 24px; flex: none; }
 
 
@@ -418,7 +422,7 @@
   .h2-card .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .h2-card b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
   .h2-card span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
-  .h2-more { display: flex; align-items: center; justify-content: space-between; padding-left: 39px; height: 24px; }
+  .h2-more { display: flex; align-items: center; justify-content: space-between; padding-left: 39px; height: 24px; text-align: left; }
   .h2-more img { width: 18px; height: 18px; transform: rotate(180deg); }
   .h2-rest { border-radius: 16px; background: var(--surface-100); padding: 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
   .h2-rest b { font-weight: 600; font-size: 17px; line-height: 22px; }
@@ -646,7 +650,7 @@
             <div class="br-tiles" id="brTiles"></div>
             <button class="br-feat" id="brFeat"></button>
             <div class="br-sec">
-              <div class="h-row"><p class="h-title" id="brListTitle">Popular machines at your gym</p><button class="label" data-brall aria-expanded="false">View all</button></div>
+              <div class="h-row"><p class="h-title" id="brListTitle">Popular machines at your gym</p><button class="link" data-brall aria-expanded="false">View all</button></div>
               <div class="meta" id="brAllMeta" hidden><span class="label" id="brCount"></span><button class="label br-sort" data-brsort><span id="brSortLbl">Most relevant</span><img src="assets/nfc/br-sort-chevron.svg" alt=""></button></div>
               <div class="br-rows" id="brRows"></div>
             </div>
@@ -696,7 +700,7 @@
         <div class="h2-col">
           <div class="h2-sec" id="h2Today"></div>
           <div class="h2-sec">
-            <div class="h-row"><p class="h-title">Recently saved</p><button class="label" data-go="saved">View all</button></div>
+            <div class="h-row"><p class="h-title">Recently saved</p><button class="link" data-go="saved">View all</button></div>
             <div class="hv-shelf">
               <button class="hv-tile photo" data-go="exercise"><img src="assets/nfc/home-legpress.png" alt=""><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
               <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Glutes</span><b>Romanian Deadlifts</b></span></button>
@@ -706,7 +710,7 @@
             </div>
           </div>
           <div class="h2-sec">
-            <div class="h-row"><p class="h-title">Switch it up</p><button class="label" data-go="machines">View all</button></div>
+            <div class="h-row"><p class="h-title">Switch it up</p><button class="link" data-go="machines">View all</button></div>
             <div class="br-rows" id="h2Switch"></div>
           </div>
         </div>
@@ -747,8 +751,8 @@
         <div class="week" id="week"></div>
         <div class="sec-head"><p>Routines</p><button>New routine</button></div>
         <div>
-          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine" aria-label="Open Pull day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
-          <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i><img src="assets/nfc/home-legpress.png" alt=""></i><i><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=120&q=70&auto=format&fit=crop" alt=""></i><i><img src="assets/nfc/card-squat.jpg" alt=""></i><i><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=120&q=70&auto=format&fit=crop" alt=""></i></span><span class="tx"><b>Leg day</b><span>4 exercises · 30 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine" aria-label="Open Leg day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
+          <div class="rt"><button data-go="routine/pull" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/pull" aria-label="Open Pull day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
+          <div class="rt"><button data-go="routine/legs" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i><img src="assets/nfc/home-legpress.png" alt=""></i><i><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=120&q=70&auto=format&fit=crop" alt=""></i><i><img src="assets/nfc/card-squat.jpg" alt=""></i><i><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=120&q=70&auto=format&fit=crop" alt=""></i></span><span class="tx"><b>Leg day</b><span>4 exercises · 30 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/legs" aria-label="Open Leg day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -787,18 +791,13 @@
     <!-- Routine (Figma 734:978) -->
     <section class="screen" data-screen="routine" aria-label="Pull Day">
       <div class="abs r-scroll">
-        <div class="r-hero"><img src="assets/nfc/routine-hero.jpg" alt=""></div>
+        <div class="r-hero"><img id="rtHero" src="assets/nfc/routine-hero.jpg" alt=""></div>
         <div class="r-body">
-          <div class="r-top"><div><h1>Pull Day</h1><p class="caption" style="font-size:13px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
+          <div class="r-top"><div><h1 id="rtTitle">Pull Day</h1><p class="caption" id="rtMeta" style="font-size:13px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
             <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg" alt="" width="40" height="40"></button></div>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Lat Pulldown</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Assisted Pull-up</b><span>Back · Pull · Intermediate</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>
+          <div id="rtRows"></div>
           <div class="sec-head" style="margin-top:14px"><p>Switch it up</p></div>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Cable Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Chest-supported Row</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
-          <button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Straight-arm Pulldown</b><span>Back · Pull · Beginner</span></span><img class="more" src="assets/nfc/icon-bookmark-add.svg" alt=""></button>
+          <div class="br-rows" id="rtSwitch"></div>
         </div>
       </div>
       <div class="abs time" style="color:#fff">9:41</div>
@@ -963,7 +962,7 @@ function route() {
     if (name === 'machines' && BR.find && !BR.q) { BR.find = false; renderBrowse(); }
     if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; renderWeek(); } renderHome(); }
     if (name === 'end') syncEnd();
-    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; }
+    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; if (n && HOME_DAYS[n]) ROUT.key = n; renderRoutine(); }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -977,9 +976,9 @@ addEventListener('hashchange', route);
 
 
 // ---------------------------------------------------------------- routine playlist (Pull Day): guides play one after another
-const PLAYLIST = ['Lat Pulldown', 'Seated Row', 'Assisted Pull-up', 'Romanian Deadlifts'];
+let PLAYLIST = ['Lat Pulldown', 'Seated Row', 'Assisted Pull-up', 'Romanian Deadlifts'], PL_NAME = 'Pull Day';
 const plName = () => state.pl == null ? 'Romanian Deadlifts' : PLAYLIST[state.pl];
-const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `Pull Day · ${state.pl + 1} of ${PLAYLIST.length}`;
+const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `${PL_NAME} · ${state.pl + 1} of ${PLAYLIST.length}`;
 function syncEnd() {
   const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go;
   $('.s-end .done p').textContent = `Now you know how to do ${plName()}`;
@@ -987,7 +986,7 @@ function syncEnd() {
   $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
   if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
   else if (state.pl < PLAYLIST.length - 1) { b.dataset.plnext = ''; b.innerHTML = `Next: ${PLAYLIST[state.pl + 1]}<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`; }
-  else { b.dataset.go = state.routineFrom || 'library'; b.textContent = 'Finish Pull Day'; }
+  else { b.dataset.go = state.routineFrom || 'library'; b.textContent = `Finish ${PL_NAME}`; }
 }
 
 // ---------------------------------------------------------------- story
@@ -1145,7 +1144,7 @@ function renderWeek() {
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long]) => {
     const r = WEEK[k], today = k === HOME.today ? ' today' : '';
     const slot = r
-      ? `<button class="slot set" ${HOME.editing ? `data-wk="${k}"` : 'data-go="routine"'} aria-label="${long}: ${SLOT_LABEL[r]}">${SLOT_LABEL[r]}</button>`
+      ? `<button class="slot set" ${HOME.editing ? `data-wk="${k}"` : `data-go="routine/${r}"`} aria-label="${long}: ${SLOT_LABEL[r]}">${SLOT_LABEL[r]}</button>`
       : `<button class="slot" data-wk="${k}" aria-label="Plan ${long}"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button>`;
     return `<div class="day${today}"><span class="label dn">${short}</span>${slot}</div>`;
   }).join('');
@@ -1160,12 +1159,12 @@ function renderHome() {
   $('#h2Today').innerHTML = key === 'rest'
     ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
-      (nx ? `<button class="h2-rest" data-go="routine"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 machines · ~35 min</span></button>`
+      (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 machines · ~35 min</span></button>`
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Library</span></button>`)
-    : `<div class="h-row"><p class="h-title">${d.name}</p><span class="sub">From your routine</span></div>` +
+    : `<div class="h-row"><button class="h-title" data-go="routine/${key}">${d.name}</button><button class="link" data-go="routine/${key}">From your routine</button></div>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
-      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
-      `</div></div><button class="h2-more label" data-go="routine"><span>+1 more · ${d.more}</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
+      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
+      `</div></div><button class="h2-more link" data-go="routine/${key}"><span>+1 more · View all</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
   const used = new Set(d.items.map((x) => x[0]));
   const alts = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3);
   $('#h2Switch').innerHTML = alts.map(brRow).join('');
@@ -1202,6 +1201,27 @@ renderWeek(); renderHome();
     h.replaceWith(d);
   });
 })();
+
+
+// ---------------------------------------------------------------- routine page: whichever routine was opened (Home, Library, week plan)
+const ROUT = { key: 'pull' };
+function renderRoutine() {
+  const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
+  const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []);
+  const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
+  $('#rtHero').src = ROUT.key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + d.art;
+  $('#rtTitle').textContent = d.name;
+  $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
+  $('#rtMeta').textContent = `${names.length} workouts · ~${names.length * 8} min`;
+  $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
+  $('#rtRows').innerHTML = names.map((n) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
+    const img = item ? item[2] : (w ? w.img : '');
+    return `<button class="er" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
+      `<span class="tx"><b>${n}</b><span>${w ? w.meta : item[1]}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>`; }).join('');
+  const used = new Set(names);
+  $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map(brRow).join('');
+  PLAYLIST = names; PL_NAME = d.name;
+}
 
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
