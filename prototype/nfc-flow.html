@@ -7,7 +7,7 @@
 <link rel="icon" href="../assets/brand/shellwe-logomark.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   /* Shellwe tokens (design system / Figma variables) */
   :root {
@@ -418,9 +418,9 @@
   .h2-top { position: absolute; left: 16px; top: 46px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
   .h2-top .l { display: flex; align-items: center; gap: 14px; }
   .h2-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
-  .h2-hello { position: absolute; left: 16px; top: 186px; display: flex; flex-direction: column; gap: 6px; width: 200px; }
-  .h2-hello p { font-weight: 500; font-size: 15px; line-height: 20px; color: var(--ink); }   /* Body, ink: ~15:1 on the lime header */
-  .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
+  .h2-hello { position: absolute; left: 16px; top: 132px; display: flex; flex-direction: column; gap: 12px; width: 230px; }
+  .h2-hello p { font-weight: 300; font-size: 22px; line-height: 26px; color: var(--ink); }   /* light, two lines: weekday / date */
+  .h2-hello h1 { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 40px; line-height: 40px; color: var(--ink); }
   .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
   .h2-sec { display: flex; flex-direction: column; gap: 12px; }
   .h2-sec .sub { font-size: 13px; line-height: 17px; color: var(--ink-muted); }
@@ -1201,7 +1201,7 @@ function renderHome() {
   const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
   const key = WEEK[HOME.today] || 'rest', d = HOME_DAYS[key];
   $('#h2Art').src = 'assets/nfc/' + d.art;
-  $('#h2Date').textContent = `${long}, November ${date}`;
+  $('#h2Date').innerHTML = `${long}<br>November ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
   const nx = nextPlanned(HOME.today), nxd = nx && HOME_DAYS[WEEK[nx[0]]];
   $('#h2Today').innerHTML = key === 'rest'
