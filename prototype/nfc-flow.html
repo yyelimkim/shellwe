@@ -476,7 +476,7 @@
   .pl-row.done .pl-mk { background: var(--ink); box-shadow: none; }   /* logged: filled */
   .rt-playing .pl-row.done > .er { opacity: .5; }
   .pl-open { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
-  .rt-playing .pl-row.cur:not(.folded) .pl-open { max-height: 330px; opacity: 1; }
+  .rt-playing .pl-row.cur:not(.folded) .pl-open { max-height: 80px; opacity: 1; }
   .pl-media { position: relative; height: 220px; border-radius: 14px; overflow: hidden; margin-top: 2px; background: #21252a; }
   .pl-media video, .pl-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pl-media video { position: relative; object-fit: contain; background: transparent; }   /* whole portrait clip in the frame */
@@ -485,9 +485,24 @@
   .pl-full { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
   .pl-full img { width: 20px; height: 20px; }
   .pl-now { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; line-height: 18px; }
-  .pl-acts { display: flex; gap: 8px; margin: 10px 0 12px; }
+  .pl-acts { display: flex; gap: 8px; margin: 0 0 12px; }
   .pl-acts .btn { flex: 1; width: auto; height: 48px; padding: 0 16px; gap: 6px; }
   .pl-next img { width: 18px; height: 18px; }
+
+  /* the current row's thumbnail grows into the guide clip */
+  #rtRows .er .th { position: relative; transition: width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1), border-radius .45s; }
+  #rtRows .er .th > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+  #rtRows .er .th video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s .15s; }
+  #rtRows .er .th video.bg { object-fit: cover; filter: blur(18px) brightness(.8); transform: scale(1.25); }
+  #rtRows .er .th video.fg { left: 50%; width: 124px; margin-left: -62px; object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  #rtRows .er { transition: height .45s cubic-bezier(.2,.8,.2,1); }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er { flex-wrap: wrap; height: 292px; align-content: flex-start; row-gap: 12px; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th { width: 100%; height: 220px; border-radius: 14px; background: #21252a; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th video { opacity: 1; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th:has(video) > img { opacity: 0; }
+  .pl-row > .pl-full { position: absolute; right: 10px; top: 22px; z-index: 2; opacity: 0; pointer-events: none; transition: opacity .3s .2s; }
+  .rt-playing .pl-row.cur:not(.folded) > .pl-full { opacity: 1; pointer-events: auto; }
   /* quick log sheet */
   .log-wrap .scrim { z-index: 8; }
   .log-sheet { left: 0; bottom: 0; width: 390px; z-index: 9; padding: 12px 16px 28px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
@@ -1291,10 +1306,11 @@ function renderRoutine() {
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
   $('#rtRows').innerHTML = names.map((n, i) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
     const img = item ? item[2] : (w ? w.img : ''); ROUT.imgs[i] = img;
-    const media = n === 'Romanian Deadlifts' ? `<video class="bg" src="assets/rdl/step-1.mp4" muted loop playsinline aria-hidden="true"></video><video src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : `<img src="${img}" alt="">`;
-    return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
+    const clip = n === 'Romanian Deadlifts' ? `<video class="bg" src="assets/rdl/step-1.mp4" muted loop playsinline aria-hidden="true"></video><video class="fg" src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : '';
+    return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="">${clip}</span>` +
       `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
-      `<div class="pl-open"><div class="pl-media">${media}<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button></div>` +
+      `<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button>` +
+      `<div class="pl-open">` +
       `<div class="pl-acts"><button class="btn primary pl-next" data-plnext2></button></div></div></div>`; }).join('');
   syncPlaylist();
   const used = new Set(names);
