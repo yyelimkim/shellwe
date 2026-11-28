@@ -879,9 +879,9 @@
     <div class="note">Tap the Smith Machine sticker and follow the guide.</div>
     <button class="tap" data-go="scan">Tap the sticker</button>
     <h2>1 · NFC Flow</h2>
-    <label><input type="checkbox" id="signedIn"> Return user (app)</label>
+    <label><input type="checkbox" id="signedIn" checked> Return user (app) · logging on</label>
     <label><input type="checkbox" id="machineB" checked> Machine page B: select, then Start guide</label>
-    <div class="note">Off: a guest on the web. On: a return user in the app.</div>
+    <div class="note">On (default): a return user in the app, with logging on. Off: a guest on the web.</div>
     <a href="#scan">On scan</a>
     <a href="#machine">Machine page</a>
     <a href="#exercise">Exercise page</a>
@@ -929,7 +929,7 @@ const STEPS = [
   { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3 },
   { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49 },
 ];
-const state = { step: 0, tipHidden: false, saved: false, signedIn: false };
+const state = { step: 0, tipHidden: false, saved: false, signedIn: true };   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
