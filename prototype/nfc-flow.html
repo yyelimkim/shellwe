@@ -1167,7 +1167,7 @@ function renderHome() {
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
       (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 machines · ~35 min</span></button>`
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Library</span></button>`)
-    : `<div class="h-row"><button class="h-title" data-go="routine/${key}">${d.name}</button><button class="link" data-go="routine/${key}">From your routine</button></div>` +
+    : `<div class="h-row"><button class="h-title" data-go="routine/${key}">${d.name}</button><button class="link" data-go="routine/${key}">Open routine</button></div>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
       d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
       `</div></div><button class="h2-more link" data-go="routine/${key}"><span>+1 more · View all</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
