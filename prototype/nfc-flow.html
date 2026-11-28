@@ -730,7 +730,7 @@
             <div class="br-tiles" id="brTiles"></div>
             <button class="br-feat" id="brFeat"></button>
             <div class="br-sec">
-              <div class="h-row"><p class="h-title" id="brListTitle">Popular machines at your gym</p><button class="link" data-brall aria-expanded="false">View all</button></div>
+              <div class="h-row"><p class="h-title" id="brListTitle">Popular at your gym</p><button class="link" data-brall aria-expanded="false">View all</button></div>
               <div class="meta" id="brAllMeta" hidden><span class="label" id="brCount"></span><button class="label br-sort" data-brsort><span id="brSortLbl">Most relevant</span><img src="assets/nfc/br-sort-chevron.svg" alt=""></button></div>
               <div class="br-rows" id="brRows"></div>
             </div>
@@ -1131,7 +1131,7 @@ function renderBrowse() {
     ? '<span class="tx"><span class="label">New at ECC GYM</span><b>Adductor Machine</b></span>'
     : '<img src="assets/nfc/card-rdl.jpg" alt=""><span class="tx"><span class="label">Try this week</span><b>Romanian Deadlifts</b></span>';
   $('#brFeat').dataset.go = k === 'machine' ? '' : 'exercise';
-  $('#brListTitle').textContent = BR.all ? (k === 'machine' ? 'All machines' : 'All workouts') : `Popular ${plural} at your gym`;
+  $('#brListTitle').textContent = BR.all ? (k === 'machine' ? 'All machines' : 'All workouts') : 'Popular at your gym';
   $('[data-brall]').textContent = BR.all ? 'Show less' : 'View all'; $('#brAllMeta').hidden = !BR.all;
   $('#brCount').textContent = `${pool.length} ${noun(k, pool.length)}` + (BR.loc === 'gym' ? ' at ECC GYM' : '');
   $('#brSortLbl').textContent = SORTS[BR.sort];
