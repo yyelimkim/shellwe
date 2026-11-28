@@ -372,9 +372,9 @@
   .br-clear[hidden] { display: none; }
   #brHome { display: flex; flex-direction: column; gap: 36px; margin-top: 16px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
-  .br-tiles { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 16px; margin-bottom: -12px; }   /* round icons, 4 + 4 */
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 16px; }   /* 4 + 4, outer circles flush with the 16px gutter */
   .br-tiles::-webkit-scrollbar { display: none; }
-  .br-cat { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  .br-cat { width: 60px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .br-cat .ic { width: 60px; height: 60px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
   .br-cat .ic img { width: 24px; height: 24px; }
   .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
