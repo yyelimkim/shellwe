@@ -386,6 +386,55 @@
   .cat-chips .chip img { width: 10.5px; height: 5.5px; }
   .cat-empty { padding: 32px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
 
+
+  /* ---------- Home Ver2 (Figma Shell We 1:3030) ---------- */
+  .h2-hero { position: absolute; left: 0; top: 0; width: 390px; height: 300px; background: var(--accent); overflow: hidden; }
+  .h2-hero img { width: 390px; height: 300px; display: block; }
+  .h2-top { position: absolute; left: 16px; top: 46px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .h2-top .l { display: flex; align-items: center; gap: 14px; }
+  .h2-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
+  .h2-hello { position: absolute; left: 16px; top: 191px; display: flex; flex-direction: column; gap: 7px; width: 160px; }
+  .h2-hello p { font-size: 13px; line-height: 17px; color: var(--ink-muted); }
+  .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
+  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
+  .h2-sec { display: flex; flex-direction: column; gap: 12px; }
+  .h2-sec .sub { font-size: 13px; line-height: 17px; color: var(--ink-muted); }
+  .h2-tl { display: flex; justify-content: space-between; align-items: center; }
+  .h2-tl > img { width: 18px; height: 234px; flex: none; }
+  .h2-cards { display: flex; flex-direction: column; gap: 8px; width: 322px; }
+  .h2-card { height: 96px; border-radius: 16px; background: var(--surface-100); display: flex; align-items: center; gap: 12px; padding: 0 7px; text-align: left; }
+  .h2-card .th { width: 110px; height: 82px; border-radius: 10px; background: var(--surface-200); overflow: hidden; flex: none; }
+  .h2-card .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .h2-card b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h2-card span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .h2-more { display: flex; align-items: center; justify-content: space-between; padding-left: 39px; height: 24px; }
+  .h2-more img { width: 18px; height: 18px; transform: rotate(180deg); }
+  .h2-rest { border-radius: 16px; background: var(--surface-100); padding: 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+  .h2-rest b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h2-rest span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .h2-ai { left: 300px; top: 688px; width: 79px; height: 73px; z-index: 4; }
+  .h2-ai img { width: 79px; height: 73px; display: block; }
+  /* ask sheet: the hexagon is Shellwe's helper chat */
+  .ask-wrap .scrim { z-index: 8; }
+  .ask-sheet { left: 0; bottom: 0; width: 390px; height: 560px; z-index: 9; padding: 12px 16px 28px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
+               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ask-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+  .ask-head { display: flex; align-items: center; gap: 12px; }
+  .ask-head img { width: 44px; height: auto; }
+  .ask-head b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
+  .ask-head span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .ask-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .ask-log p { max-width: 290px; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 22px; }
+  .ask-log .bot { background: var(--surface-100); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .ask-log .me { background: var(--inverse); color: var(--on-inverse); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .ask-sugg { display: flex; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .ask-sugg::-webkit-scrollbar { display: none; }
+  .ask-sugg .chip { flex: none; white-space: nowrap; }
+  .ask-in { padding-left: 18px; }
+  .ask-send { width: 36px; height: 36px; border-radius: 50%; background: var(--inverse); color: var(--on-inverse); font-weight: 600; font-size: 16px; flex: none; }
+  .ask-off .scrim { opacity: 0; pointer-events: none; }
+  .ask-off .ask-sheet { transform: translateY(110%); }
+
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
   .loader.on { opacity: 1; pointer-events: auto; }
@@ -620,21 +669,22 @@
       </nav>
     </section>
 
-    <!-- Home (Figma 779:2112) -->    <!-- Home (Figma 779:2112) -->
+    <!-- Home Ver2 (Figma Shell We 1:3030; header states 12:1802 legs · 12:1366 push · 12:1840 pull · 12:1685 glutes · 12:1746 abs · 12:1985 rest) -->
     <section class="screen" data-screen="home" aria-label="Home">
-      <div class="abs h-scroll"><div class="abs time">9:41</div>
-        <div class="hv-top">
+      <div class="abs h-scroll" id="h2Scroll">
+        <div class="h2-hero"><img id="h2Art" src="assets/nfc/hero-legs.png" alt=""></div>
+        <div class="abs time">9:41</div>
+        <div class="h2-top">
           <div class="l">
-            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
+            <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
           <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
         </div>
-        <div class="hv-col">
-          <div class="hv-sec" style="gap:9px"><h1 class="hv-hello">Shello, Yelim!</h1><button class="hv-ask label">Ask anything</button></div>
-          <div class="hv-sec"><p class="h-title">Suggested</p>
-            <button class="hv-sug" data-go="routine"><img src="assets/nfc/card-rdl.jpg" alt=""><span class="label">From your routine</span><b>Monday: Pull Day</b></button></div>
-          <div class="hv-sec">
+        <div class="h2-hello"><p id="h2Date">Monday, November 23</p><h1 id="h2Title">Ready for<br>Leg Day?</h1></div>
+        <div class="h2-col">
+          <div class="h2-sec" id="h2Today"></div>
+          <div class="h2-sec">
             <div class="h-row"><p class="h-title">Recently saved</p><button class="label" data-go="saved">View all</button></div>
             <div class="hv-shelf">
               <button class="hv-tile photo" data-go="exercise"><img src="assets/nfc/home-legpress.png" alt=""><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
@@ -644,11 +694,21 @@
               <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Glutes</span><b>Hip Thrust</b></span></button>
             </div>
           </div>
-          <div class="hv-sec" style="gap:7px"><p class="h-title">Switch it up</p>
-            <div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Face Pulls</b><span>Back · Pull · Beginner</span></span></button><button class="rsave" aria-label="Save Face Pulls" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Seated Row</b><span>Back · Pull · Beginner</span></span></button><button class="rsave" aria-label="Save Seated Row" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Leg Extensions</b><span>Legs · Push · Beginner</span></span></button><button class="rsave" aria-label="Save Leg Extensions" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div></div>
-            <div id="hvMore" hidden><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Chest Press</b><span>Chest · Push · Beginner</span></span></button><button class="rsave" aria-label="Save Chest Press" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Hip Thrust</b><span>Glutes · Push · Beginner</span></span></button><button class="rsave" aria-label="Save Hip Thrust" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div><div class="xrow"><button class="main" data-mnone><span class="th"><img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop" alt="" loading="lazy"></span><span class="tx"><b>Shoulder Press</b><span>Shoulders · Push · Intermediate</span></span></button><button class="rsave" aria-label="Save Shoulder Press" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div></div>
-            <button class="label hv-more" data-hvmore aria-expanded="false"><span>View more</span><img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+          <div class="h2-sec">
+            <div class="h-row"><p class="h-title">Switch it up</p><button class="label" data-go="machines">View all</button></div>
+            <div class="br-rows" id="h2Switch"></div>
           </div>
+        </div>
+      </div>
+      <button class="abs h2-ai" data-ask aria-label="Ask Shellwe a question"><img src="assets/nfc/home2-ai.svg" alt=""></button>
+      <div class="ask-wrap ask-off">
+        <button class="abs scrim" data-askclose aria-label="Close"></button>
+        <div class="abs ask-sheet" role="dialog" aria-label="Ask Shellwe">
+          <span class="grab"></span>
+          <div class="ask-head"><img src="assets/nfc/mascot.png" alt=""><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div></div>
+          <div class="ask-log" id="askLog"><p class="bot">Hi Yelim! What do you want to know?</p></div>
+          <div class="ask-sugg" id="askSugg"></div>
+          <label class="br-search ask-in"><input id="askInput" placeholder="Ask anything" autocomplete="off"><button class="ask-send" data-asksend aria-label="Send">↑</button></label>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -765,7 +825,12 @@
     <a href="#get-app">Get the app · guest turns on logging</a>
     <a href="#after-in">After guide · return user (app)</a>
     <h2>2 · Home</h2>
-    <a href="#home">Home</a>
+    <a href="#home/legs">Home · Leg Day</a>
+    <a href="#home/push">Home · Push Day</a>
+    <a href="#home/pull">Home · Pull Day</a>
+    <a href="#home/glutes">Home · Glute Day</a>
+    <a href="#home/abs">Home · Ab Day</a>
+    <a href="#home/rest">Home · Rest Day</a>
     <a href="#tag">Tag NFC (from Home)</a>
     <h2>3 · Browse (mid-fi)</h2>
     <a href="#machines">Browse</a>
@@ -871,6 +936,7 @@ function route() {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
     if (name === 'machines' && BR.find && !BR.q) { BR.find = false; renderBrowse(); }
+    if (name === 'home') { if (n && HOME_DAYS[n]) HOME.day = n; renderHome(); }
     if (name === 'end') syncEnd();
     if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
@@ -1030,9 +1096,47 @@ function browseClick(t) {
   return false;
 }
 
-// ---------------------------------------------------------------- events// ---------------------------------------------------------------- events
+// ---------------------------------------------------------------- events
+// ---------------------------------------------------------------- home ver2: today's routine changes the header
+const HOME_DAYS = {"legs": {"name": "Leg Day", "date": "Monday, November 23", "art": "hero-legs.png", "muscles": ["Legs", "Glutes"], "items": [["Leg Press", "Quads · 3 × 10", "assets/nfc/home-legpress.png"], ["Smith Chair Squat", "Legs · 3 × 10", "assets/nfc/card-squat.jpg"], ["Leg Extensions", "Quads · 3 × 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Hip Thrust"}, "push": {"name": "Push Day", "date": "Tuesday, November 24", "art": "hero-push.png", "muscles": ["Chest", "Shoulders"], "items": [["Chest Press", "Chest · 3 × 10", "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=240&q=70&auto=format&fit=crop"], ["Shoulder Press", "Shoulders · 3 × 10", "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=240&q=70&auto=format&fit=crop"], ["Tricep Pushdowns", "Arms · 3 × 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"]], "more": "Chest Fly"}, "pull": {"name": "Pull Day", "date": "Wednesday, November 25", "art": "hero-pull.png", "muscles": ["Back", "Arms"], "items": [["Lat Pulldown", "Back · 3 × 10", "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=240&q=70&auto=format&fit=crop"], ["Seated Row", "Back · 3 × 10", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Assisted Pull-up", "Back · 3 × 8", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Romanian Deadlifts"}, "glutes": {"name": "Glute Day", "date": "Thursday, November 26", "art": "hero-glutes.png", "muscles": ["Glutes", "Legs"], "items": [["Hip Thrust", "Glutes · 3 × 10", "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=240&q=70&auto=format&fit=crop"], ["Romanian Deadlifts", "Glutes · 3 × 10", "assets/nfc/card-rdl.jpg"], ["Adductor Machine", "Inner thighs · 3 × 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Back Extensions"}, "abs": {"name": "Ab Day", "date": "Friday, November 27", "art": "hero-abs.png", "muscles": ["Abs", "Back"], "items": [["Cable Crunch", "Abs · 3 × 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Ab Crunch Machine", "Abs · 3 × 12", "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=240&q=70&auto=format&fit=crop"], ["Back Extensions", "Lower back · 3 × 10", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Face Pulls"}, "rest": {"name": "Rest Day", "date": "Saturday, November 28", "art": "hero-rest.png", "muscles": ["Full body"], "items": [], "more": ""}};
+const HOME = { day: 'legs' };
+function renderHome() {
+  const d = HOME_DAYS[HOME.day];
+  $('#h2Art').src = 'assets/nfc/' + d.art;
+  $('#h2Date').textContent = d.date;
+  $('#h2Title').innerHTML = HOME.day === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
+  $('#h2Today').innerHTML = HOME.day === 'rest'
+    ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">Next: Leg Day, Monday</span></div>` +
+      `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
+      `<button class="h2-rest" data-go="routine"><b>Peek at Monday</b><span>Leg Day · 4 machines · ~35 min</span></button>`
+    : `<div class="h-row"><p class="h-title">${d.name}</p><span class="sub">From your routine</span></div>` +
+      `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
+      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
+      `</div></div><button class="h2-more label" data-go="routine"><span>+1 more · ${d.more}</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
+  const used = new Set(d.items.map((x) => x[0]));
+  const alts = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3);
+  $('#h2Switch').innerHTML = alts.map(brRow).join('');
+}
+const ASK = [
+  ['How heavy should I start?', 'Start light enough to do 12 slow reps with good form. If the last 2 feel easy, go up one plate next time.'],
+  ['Is the Leg Press free right now?', "I can't see the machines yet, but the Hack Squat area is usually quiet before 6 pm."],
+  ['What does the Smith Machine work?', 'Pretty much everything: squats for legs, bench press for chest, and Romanian deadlifts for glutes and hamstrings.'],
+];
+const askSay = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; $('#askLog').appendChild(p); $('#askLog').scrollTop = 1e6; };
+function askOpen(open) { $('.ask-wrap').classList.toggle('ask-off', !open); if (open) $('#askSugg').innerHTML = ASK.map(([q], i) => `<button class="chip" data-askq="${i}">${q}</button>`).join(''); }
+function homeClick(t) {
+  if ('ask' in t.dataset) { askOpen(true); return true; }
+  if ('askclose' in t.dataset) { askOpen(false); return true; }
+  if (t.dataset.askq) { const [q, a] = ASK[+t.dataset.askq]; askSay('me', q); setTimeout(() => askSay('bot', a), 450); return true; }
+  if ('asksend' in t.dataset) { const v = $('#askInput').value.trim(); if (!v) return true; $('#askInput').value = ''; askSay('me', v); setTimeout(() => askSay('bot', "Good question. In the full app I'll answer using the guides for the machines at your gym."), 450); return true; }
+  return false;
+}
+renderHome();
+
+// ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (homeClick(t)) return;
   if (browseClick(t)) return;
   if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
   if ('plstart' in t.dataset) { state.pl = 0; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
