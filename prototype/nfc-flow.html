@@ -1256,7 +1256,7 @@ renderWeek(); renderHome();
 
 
 // ---------------------------------------------------------------- routine page: whichever routine was opened (Home, Library, week plan)
-const ROUT = { key: 'pull', playing: false, cur: 0, folded: false, done: new Set(), imgs: [] };
+const ROUT = { key: 'pull', playing: false, cur: 0, folded: false, done: new Set(), imgs: [], extra: {} };
 function syncPlaylist(scroll) {
   const scr = $('[data-screen="routine"]'); scr.classList.toggle('rt-playing', ROUT.playing);
   $('[data-plstart] img').src = ROUT.playing ? 'assets/nfc/icon-pause-circle.svg' : 'assets/nfc/icon-play-circle.svg';
@@ -1281,7 +1281,7 @@ function openLog() {
 }
 function renderRoutine() {
   const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
-  const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []);
+  const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []).concat(ROUT.extra[ROUT.key] || []);
   const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
   $('#rtHero').src = ROUT.key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + d.art;
   $('#rtTitle').textContent = d.name;
@@ -1298,13 +1298,16 @@ function renderRoutine() {
       `<div class="pl-acts"><button class="btn primary pl-next" data-plnext2></button></div></div></div>`; }).join('');
   syncPlaylist();
   const used = new Set(names);
-  $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map(brRow).join('');
+  $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map((x) => brRow(x)
+    .replace(/<button class="rsave"[^>]*>.*?<\/button>/, `<button class="rsave" data-rtadd="${x.n}" aria-label="Add ${x.n} to ${d.name}"><img src="assets/nfc/icon-plus-ink.svg" alt=""></button>`)).join('');
   PLAYLIST = names; PL_NAME = d.name;
 }
 
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
+    renderRoutine(); ROUT.playing = wasPlaying; ROUT.cur = cur; ROUT.done = done; syncPlaylist(); toast(`${n} added to ${PL_NAME}`); return; }
   if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i === ROUT.cur) ROUT.folded = !ROUT.folded; else { ROUT.cur = i; ROUT.folded = false; } syncPlaylist(!ROUT.folded); return; }
   if (homeClick(t)) return;
   if (browseClick(t)) return;
