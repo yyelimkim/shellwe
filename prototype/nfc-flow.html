@@ -221,7 +221,9 @@
 
 
   /* ---------- library (Figma 729:435, 729:551) and routine (734:978) ---------- */
-  .lib-col { position: absolute; left: 16px; top: 115px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
+  .lib-head { position: absolute; left: 16px; top: 46px; display: flex; align-items: center; gap: 12px; }   /* profile circle + title, no NFC or gym here */
+  .lib-head button { width: 41px; height: 41px; flex: none; }
+  .lib-col { position: absolute; left: 16px; top: 104px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
   .lib-title { font-weight: 600; font-size: 30px; line-height: 36px; }
   .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
   .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); padding-bottom: 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
@@ -785,15 +787,11 @@
     <!-- Library · Routines (Figma 729:435) -->
     <section class="screen" data-screen="library" aria-label="Your library">
       <div class="abs time">9:41</div>
-      <div class="hv-top">
-          <div class="l">
-            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
-            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
-          </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
-        </div>
-      <div class="lib-col">
+      <div class="lib-head">
+        <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
         <h1 class="lib-title">Your library</h1>
+      </div>
+      <div class="lib-col">
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="saved">Saved</button></div>
         <div class="sec-head"><p>This week</p><button data-wkedit>Edit plan</button></div>
         <div class="week" id="week"></div>
@@ -813,15 +811,11 @@
     <!-- Library · Saved, empty (Figma 729:551) -->
     <section class="screen" data-screen="saved" aria-label="Saved">
       <div class="abs time">9:41</div>
-      <div class="hv-top">
-          <div class="l">
-            <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
-            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
-          </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
-        </div>
-      <div class="lib-col">
+      <div class="lib-head">
+        <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
         <h1 class="lib-title">Your library</h1>
+      </div>
+      <div class="lib-col">
         <div class="tabs" role="tablist"><button role="tab" aria-selected="false" data-go="library">Routines</button><button role="tab" aria-selected="true" data-go="saved">Saved</button></div>
         <div class="empty" id="savedEmpty">
           <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="118" height="123"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
