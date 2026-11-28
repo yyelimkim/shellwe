@@ -216,7 +216,7 @@
   .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
   .tabbar button[aria-current] { color: var(--ink); }
   .tabbar button { position: relative; }
-  .tabbar button[aria-current]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 56px; height: 2px; margin-left: -28px; background: var(--ink); }   /* stroke-section, like the page tabs */
+  .tabbar button[aria-current]::before { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--ink); }   /* spans the whole tab */
   .tabbar img { width: 24px; height: 24px; }
 
 
@@ -297,9 +297,9 @@
 
   /* tab glyphs (Figma 808:701): native sizes, never squashed */
   .tabbar .tg { width: auto; height: auto; }
-  .tabbar .tg-home { width: 17px; height: 17px; }
-  .tabbar .tg-machines { width: 20px; height: 13.2px; margin: 2px 0; }
-  .tabbar .tg-library { width: 18px; height: 17.9px; }
+  .tabbar .tg-home { width: 22px; height: 22px; }
+  .tabbar .tg-machines { width: 26px; height: 17.2px; margin: 2.4px 0; }
+  .tabbar .tg-library { width: 23px; height: 22.9px; }
 
   /* ---------- home v3 (Figma 779:2112) ---------- */
   .hv-top { position: absolute; left: 16px; top: 50px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
@@ -457,6 +457,46 @@
   .ask-send { width: 36px; height: 36px; border-radius: 50%; background: var(--inverse); color: var(--on-inverse); font-weight: 600; font-size: 16px; flex: none; }
   .ask-off .scrim { opacity: 0; pointer-events: none; }
   .ask-off .ask-sheet { transform: translateY(110%); }
+
+
+  /* routine playlist: play adds the progress rail; the current guide opens big under its row */
+  #rtRows { position: relative; display: flex; flex-direction: column; transition: padding-left .35s cubic-bezier(.2,.8,.2,1); }
+  .rt-playing #rtRows { padding-left: 34px; }
+  #rtRows::before { content: ""; position: absolute; left: 11px; top: 48px; bottom: 48px; width: 2px; background: repeating-linear-gradient(var(--line-strong) 0 5px, transparent 5px 9px);
+                    transform: scaleY(0); transform-origin: top; opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .2s; }
+  .rt-playing #rtRows::before { transform: none; opacity: 1; }
+  .pl-row { position: relative; }
+  .pl-mk { position: absolute; left: -34px; top: 36px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; z-index: 1;
+           font-weight: 600; font-size: 13px; line-height: 18px; background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink);
+           opacity: 0; transform: translateX(-8px); transition: opacity .3s .1s, transform .3s .1s; }
+  .rt-playing .pl-mk { opacity: 1; transform: none; }
+  .pl-row.cur .pl-mk { background: var(--accent); box-shadow: inset 0 0 0 2px var(--ink); }
+  .pl-row.done .pl-mk { background: var(--ink-subtle); box-shadow: none; color: #fff; }
+  .rt-playing .pl-row.done > .er { opacity: .5; }
+  .pl-open { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .rt-playing .pl-row.cur .pl-open { max-height: 300px; opacity: 1; }
+  .pl-media { position: relative; height: 186px; border-radius: 14px; overflow: hidden; background: var(--stage); margin-top: 2px; }
+  .pl-media video, .pl-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pl-full { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+  .pl-full img { width: 20px; height: 20px; }
+  .pl-now { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; line-height: 18px; }
+  .pl-acts { display: flex; gap: 8px; margin: 10px 0 12px; }
+  .pl-acts .btn { flex: 1; width: auto; height: 44px; padding: 0 12px; }
+  /* quick log sheet */
+  .log-wrap .scrim { z-index: 8; }
+  .log-sheet { left: 0; bottom: 0; width: 390px; z-index: 9; padding: 12px 16px 28px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
+               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .log-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); }
+  .log-sheet h2 { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .log-sheet .lt { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
+  .log-grid { display: grid; grid-template-columns: 40px 1fr 1fr 44px; gap: 8px; align-items: center; }
+  .log-grid input { height: 44px; border-radius: 12px; border: 0; background: var(--surface-100); padding: 0 14px; font: inherit; font-weight: 600; font-size: 17px; width: 100%; }
+  .log-grid .n { font-weight: 600; font-size: 15px; color: var(--ink-muted); }
+  .log-grid .ok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .log-grid .ok[aria-pressed="true"] { background: var(--inverse); box-shadow: none; }
+  .log-grid .ok img { width: 20px; height: 20px; }
+  .log-off .scrim { opacity: 0; pointer-events: none; }
+  .log-off .log-sheet { transform: translateY(110%); }
 
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
@@ -809,6 +849,7 @@
         </div>
       </div>
       <div class="abs time" style="color:#fff">9:41</div>
+      <div class="log-wrap log-off"><button class="abs scrim" data-logclose aria-label="Close"></button><div class="abs log-sheet" id="logSheet" role="dialog" aria-label="Log sets"></div></div>
       <button class="hit" style="left:6px;top:42px" data-rback aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
       <button class="hit" style="left:338px;top:36px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""></button>
     </section>
@@ -972,7 +1013,7 @@ function route() {
       $('#brTip').classList.add('fading'); setTimeout(() => { $('#brTip').hidden = true; }, 400); }, 4000);
     if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; renderWeek(); } renderHome(); }
     if (name === 'end') syncEnd();
-    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; if (n && HOME_DAYS[n]) ROUT.key = n; renderRoutine(); }
+    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; const fresh = n && HOME_DAYS[n] && n !== ROUT.key; if (n && HOME_DAYS[n]) ROUT.key = n; if (fresh || !$('#rtRows').children.length) { ROUT.playing = false; renderRoutine(); } else syncPlaylist(); }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -990,13 +1031,12 @@ let PLAYLIST = ['Lat Pulldown', 'Seated Row', 'Assisted Pull-up', 'Romanian Dead
 const plName = () => state.pl == null ? 'Romanian Deadlifts' : PLAYLIST[state.pl];
 const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `${PL_NAME} · ${state.pl + 1} of ${PLAYLIST.length}`;
 function syncEnd() {
-  const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go;
+  const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go; delete b.dataset.plback;
   $('.s-end .done p').textContent = `Now you know how to do ${plName()}`;
   $('.s-end .ex').textContent = plName();
   $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
   if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
-  else if (state.pl < PLAYLIST.length - 1) { b.dataset.plnext = ''; b.innerHTML = `Next: ${PLAYLIST[state.pl + 1]}<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`; }
-  else { b.dataset.go = state.routineFrom || 'library'; b.textContent = `Finish ${PL_NAME}`; }
+  else { b.dataset.plback = ''; delete b.dataset.go; b.textContent = 'Back to playlist'; }
 }
 
 // ---------------------------------------------------------------- story
@@ -1214,7 +1254,26 @@ renderWeek(); renderHome();
 
 
 // ---------------------------------------------------------------- routine page: whichever routine was opened (Home, Library, week plan)
-const ROUT = { key: 'pull' };
+const ROUT = { key: 'pull', playing: false, cur: 0, done: new Set(), imgs: [] };
+function syncPlaylist(scroll) {
+  const scr = $('[data-screen="routine"]'); scr.classList.toggle('rt-playing', ROUT.playing);
+  $('[data-plstart] img').src = ROUT.playing ? 'assets/nfc/icon-pause-circle.svg' : 'assets/nfc/icon-play-circle.svg';
+  $$('#rtRows .pl-row').forEach((r, i) => {
+    r.classList.toggle('cur', i === ROUT.cur); r.classList.toggle('done', ROUT.done.has(i));
+    r.querySelector('.pl-mk').innerHTML = ROUT.done.has(i) ? '<img src="assets/nfc/icon-check-white.svg" alt="" width="14" height="14">' : String(i + 1);
+    const v = r.querySelector('video'); if (v) { if (ROUT.playing && i === ROUT.cur) v.play().catch(() => {}); else v.pause(); }
+  });
+  if (scroll && ROUT.playing) { const row = $$('#rtRows .pl-row')[ROUT.cur]; const sc = $('[data-screen="routine"] .r-scroll'); setTimeout(() => sc.scrollTo({ top: sc.scrollTop + (row.getBoundingClientRect().top - sc.getBoundingClientRect().top) / (sc.getBoundingClientRect().height / sc.clientHeight) - 110, behavior: 'smooth' }), 80); }
+}
+function openLog() {
+  const n = PLAYLIST[ROUT.cur], last = (HOME_DAYS[ROUT.key].items.find((x) => x[0] === n) || [])[1] || '';
+  $('#logSheet').innerHTML = `<span class="grab"></span><h2>${n}</h2><p class="lt">Last time · 40 kg × 10</p>` +
+    `<div class="log-grid"><span class="label">Set</span><span class="label">kg</span><span class="label">Reps</span><span></span>` +
+    [1, 2, 3].map((k) => `<span class="n">0${k}</span><input inputmode="decimal" value="40" aria-label="Set ${k} kg"><input inputmode="numeric" value="10" aria-label="Set ${k} reps">` +
+      `<button class="ok" data-logok aria-pressed="false" aria-label="Set ${k} done"><img src="assets/nfc/icon-check-grey.svg" alt=""></button>`).join('') + `</div>` +
+    `<button class="btn primary" data-logsave>Save</button>`;
+  $('.log-wrap').classList.remove('log-off');
+}
 function renderRoutine() {
   const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
   const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []);
@@ -1224,10 +1283,15 @@ function renderRoutine() {
   $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
   $('#rtMeta').textContent = `${names.length} workouts · ~${names.length * 8} min`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
-  $('#rtRows').innerHTML = names.map((n) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
-    const img = item ? item[2] : (w ? w.img : '');
-    return `<button class="er" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
-      `<span class="tx"><b>${n}</b><span>${w ? w.meta : item[1]}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>`; }).join('');
+  ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
+  $('#rtRows').innerHTML = names.map((n, i) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
+    const img = item ? item[2] : (w ? w.img : ''); ROUT.imgs[i] = img;
+    const media = n === 'Romanian Deadlifts' ? `<video src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : `<img src="${img}" alt="">`;
+    return `<div class="pl-row" data-pli="${i}"><span class="pl-mk">${i + 1}</span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
+      `<span class="tx"><b>${n}</b><span>${w ? w.meta : item[1]}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
+      `<div class="pl-open"><div class="pl-media">${media}<span class="pl-now">Now playing</span><button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button></div>` +
+      `<div class="pl-acts"><button class="btn outline" data-plmachine>Machine</button><button class="btn primary" data-pllog>Log sets</button></div></div></div>`; }).join('');
+  syncPlaylist();
   const used = new Set(names);
   $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map(brRow).join('');
   PLAYLIST = names; PL_NAME = d.name;
@@ -1239,10 +1303,22 @@ document.addEventListener('click', (e) => {
   if (homeClick(t)) return;
   if (browseClick(t)) return;
   if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
-  if ('plstart' in t.dataset) { state.pl = 0; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
-  if ('plnext' in t.dataset) { state.pl++; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if ('plstart' in t.dataset) { ROUT.playing = !ROUT.playing; if (ROUT.playing && ROUT.done.has(ROUT.cur)) { const n = PLAYLIST.findIndex((_, i) => !ROUT.done.has(i)); ROUT.cur = n < 0 ? 0 : n; } syncPlaylist(true); return; }
+  if (t.dataset.plsel && ROUT.playing) { ROUT.cur = +t.dataset.plsel; syncPlaylist(true); return; }
+  if ('plfull' in t.dataset) { state.pl = ROUT.cur; state.tipHidden = false; go('story/1'); return; }   // full screen = the story guide
+  if ('plmachine' in t.dataset) { if (PLAYLIST[ROUT.cur] === 'Romanian Deadlifts' || PLAYLIST[ROUT.cur] === 'Squats' || PLAYLIST[ROUT.cur] === 'Bench Press') go('machine'); else toast('Machine page not built yet: try Romanian Deadlifts'); return; }
+  if ('pllog' in t.dataset) { openLog(); return; }
+  if ('logclose' in t.dataset) { $('.log-wrap').classList.add('log-off'); return; }
+  if ('logok' in t.dataset) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-white.svg' : 'assets/nfc/icon-check-grey.svg'; return; }
+  if ('logsave' in t.dataset) {
+    $('.log-wrap').classList.add('log-off'); const name = PLAYLIST[ROUT.cur]; ROUT.done.add(ROUT.cur);
+    const next = PLAYLIST.findIndex((_, i) => !ROUT.done.has(i));
+    if (next < 0) toast(`${PL_NAME} logged`); else { ROUT.cur = next; toast(`${name} saved · up next: ${PLAYLIST[next]}`); }
+    syncPlaylist(true); return; }
+  if ('plback' in t.dataset) { state.pl = null; go('routine'); return; }
+
   if ('rback' in t.dataset) { go(state.routineFrom || 'library'); return; }
-  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go(state.routineFrom || 'library'); return; }   // leaving Pull Day: back where it was opened
+  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go('routine'); return; }   // leaving a full-screen guide: back to the playlist
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
