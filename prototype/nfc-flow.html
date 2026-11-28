@@ -230,6 +230,7 @@
   .day.today .dn { background: var(--accent); color: var(--on-accent); }
   .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
   .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
+  .week.editing .slot { outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
   .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; text-align: left; width: 100%; }
   .art2 { display: block; position: relative; width: 88px; height: 88px; border-radius: 8px; overflow: hidden; flex: none; }
   .art2 i { position: absolute; width: 43px; height: 43px; background: var(--surface-200); }
@@ -742,16 +743,8 @@
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
         <div class="tabs" role="tablist"><button role="tab" aria-selected="true" data-go="library">Routines</button><button role="tab" aria-selected="false" data-go="saved">Saved</button></div>
-        <div class="sec-head"><p>This week</p><button>Edit plan</button></div>
-        <div class="week">
-          <div class="day"><span class="label dn">Mon</span><span class="slot set">Push</span></div>
-          <div class="day"><span class="label dn">Tue</span><button class="slot" aria-label="Plan Tuesday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
-          <div class="day today"><span class="label dn">Wed</span><button class="slot set" data-go="routine">Pull</button></div>
-          <div class="day"><span class="label dn">Thu</span><button class="slot" aria-label="Plan Thursday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
-          <div class="day"><span class="label dn">Fri</span><span class="slot set">Legs</span></div>
-          <div class="day"><span class="label dn">Sat</span><button class="slot" aria-label="Plan Saturday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
-          <div class="day"><span class="label dn">Sun</span><button class="slot" aria-label="Plan Sunday"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button></div>
-        </div>
+        <div class="sec-head"><p>This week</p><button data-wkedit>Edit plan</button></div>
+        <div class="week" id="week"></div>
         <div class="sec-head"><p>Routines</p><button>New routine</button></div>
         <div>
           <div class="rt"><button data-go="routine" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine" aria-label="Open Pull day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
@@ -835,12 +828,14 @@
     <a href="#get-app">Get the app · guest turns on logging</a>
     <a href="#after-in">After guide · return user (app)</a>
     <h2>2 · Home</h2>
-    <a href="#home/legs">Home · Leg Day</a>
-    <a href="#home/push">Home · Push Day</a>
-    <a href="#home/pull">Home · Pull Day</a>
-    <a href="#home/glutes">Home · Glute Day</a>
-    <a href="#home/abs">Home · Ab Day</a>
-    <a href="#home/rest">Home · Rest Day</a>
+    <div class="note">Home follows the week plan in Library. Pick today:</div>
+    <a href="#home/mon">Home · Monday 23 (Push)</a>
+    <a href="#home/tue">Home · Tuesday 24</a>
+    <a href="#home/wed">Home · Wednesday 25 (Pull)</a>
+    <a href="#home/thu">Home · Thursday 26</a>
+    <a href="#home/fri">Home · Friday 27 (Legs)</a>
+    <a href="#home/sat">Home · Saturday 28</a>
+    <a href="#home/sun">Home · Sunday 29</a>
     <a href="#tag">Tag NFC (from Home)</a>
     <h2>3 · Browse (mid-fi)</h2>
     <a href="#machines">Browse</a>
@@ -912,10 +907,30 @@ function load(swap) {
 
 // ---------------------------------------------------------------- routing: #scan, #machine, #exercise, #load, #story/<n>, #end, #after-in, #after-guest, #home
 let needsLoad = false, scanTimer;
+// sub pages slide: deeper pushes in from the right, back slides out to the right; tabs swap instantly
+const DEPTH = { home: 0, machines: 0, library: 0, saved: 0, 'browse-cat': 1, routine: 1, machine: 1, exercise: 2 };
+let sliding = null;
+function slide(from, to, dir, done) {
+  if (sliding) sliding.forEach((a) => a.finish());
+  const ease = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const top = dir > 0 ? to : from, under = dir > 0 ? from : to;
+  to.classList.add('on'); top.style.zIndex = 5; under.style.zIndex = 4;
+  const shade = (el, a, b) => el.animate([{ filter: `brightness(${a})` }, { filter: `brightness(${b})` }], ease);
+  const anims = dir > 0
+    ? [to.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], ease), from.animate([{ transform: 'none' }, { transform: 'translateX(-28%)' }], ease), shade(from, 1, .92)]
+    : [from.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], ease), to.animate([{ transform: 'translateX(-28%)' }, { transform: 'none' }], ease), shade(to, .92, 1)];
+  sliding = anims;
+  anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
+}
 function show(id) {
   const cur = $('.screen.on')?.dataset.screen;
   const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
-  if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); } else swap();
+  if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
+  const a = DEPTH[cur], b = DEPTH[id];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!CAPTURE && !reduce && cur && cur !== id && a != null && b != null && a !== b) {
+    slide($(`[data-screen="${cur}"]`), $(`[data-screen="${id}"]`), b > a ? 1 : -1, swap);
+  } else swap();
 }
 function route() {
   clearTimeout(scanTimer);
@@ -946,7 +961,7 @@ function route() {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
     if (name === 'machines' && BR.find && !BR.q) { BR.find = false; renderBrowse(); }
-    if (name === 'home') { if (n && HOME_DAYS[n]) HOME.day = n; renderHome(); }
+    if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; renderWeek(); } renderHome(); }
     if (name === 'end') syncEnd();
     if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
@@ -1113,16 +1128,40 @@ function browseClick(t) {
 // ---------------------------------------------------------------- events
 // ---------------------------------------------------------------- home ver2: today's routine changes the header
 const HOME_DAYS = {"legs": {"name": "Leg Day", "date": "Monday, November 23", "art": "hero-legs.png", "muscles": ["Legs", "Glutes"], "items": [["Leg Press", "Quads · 3 × 10", "assets/nfc/home-legpress.png"], ["Smith Chair Squat", "Legs · 3 × 10", "assets/nfc/card-squat.jpg"], ["Leg Extensions", "Quads · 3 × 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Hip Thrust"}, "push": {"name": "Push Day", "date": "Tuesday, November 24", "art": "hero-push.png", "muscles": ["Chest", "Shoulders"], "items": [["Chest Press", "Chest · 3 × 10", "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=240&q=70&auto=format&fit=crop"], ["Shoulder Press", "Shoulders · 3 × 10", "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=240&q=70&auto=format&fit=crop"], ["Tricep Pushdowns", "Arms · 3 × 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"]], "more": "Chest Fly"}, "pull": {"name": "Pull Day", "date": "Wednesday, November 25", "art": "hero-pull.png", "muscles": ["Back", "Arms"], "items": [["Lat Pulldown", "Back · 3 × 10", "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=240&q=70&auto=format&fit=crop"], ["Seated Row", "Back · 3 × 10", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Assisted Pull-up", "Back · 3 × 8", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Romanian Deadlifts"}, "glutes": {"name": "Glute Day", "date": "Thursday, November 26", "art": "hero-glutes.png", "muscles": ["Glutes", "Legs"], "items": [["Hip Thrust", "Glutes · 3 × 10", "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=240&q=70&auto=format&fit=crop"], ["Romanian Deadlifts", "Glutes · 3 × 10", "assets/nfc/card-rdl.jpg"], ["Adductor Machine", "Inner thighs · 3 × 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Back Extensions"}, "abs": {"name": "Ab Day", "date": "Friday, November 27", "art": "hero-abs.png", "muscles": ["Abs", "Back"], "items": [["Cable Crunch", "Abs · 3 × 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Ab Crunch Machine", "Abs · 3 × 12", "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=240&q=70&auto=format&fit=crop"], ["Back Extensions", "Lower back · 3 × 10", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Face Pulls"}, "rest": {"name": "Rest Day", "date": "Saturday, November 28", "art": "hero-rest.png", "muscles": ["Full body"], "items": [], "more": ""}};
-const HOME = { day: 'legs' };
+// the week plan in Library is the source of truth; Home shows today's slot (week of Mon 23 Nov 2026)
+const WEEKDAYS = [['mon', 'Mon', 'Monday', 23], ['tue', 'Tue', 'Tuesday', 24], ['wed', 'Wed', 'Wednesday', 25], ['thu', 'Thu', 'Thursday', 26], ['fri', 'Fri', 'Friday', 27], ['sat', 'Sat', 'Saturday', 28], ['sun', 'Sun', 'Sunday', 29]];
+const WEEK = { mon: 'push', tue: null, wed: 'pull', thu: null, fri: 'legs', sat: null, sun: null };
+const CYCLE = [null, 'push', 'pull', 'legs', 'glutes', 'abs'];
+const SLOT_LABEL = { push: 'Push', pull: 'Pull', legs: 'Legs', glutes: 'Glutes', abs: 'Abs' };
+const HOME = { today: 'wed', editing: false };
+function nextPlanned(from) {
+  const k = WEEKDAYS.findIndex((d) => d[0] === from);
+  for (let i = 1; i <= 7; i++) { const d = WEEKDAYS[(k + i) % 7]; if (WEEK[d[0]]) return d; }
+  return null;
+}
+function renderWeek() {
+  $('#week').classList.toggle('editing', HOME.editing);
+  $('[data-wkedit]').textContent = HOME.editing ? 'Done' : 'Edit plan';
+  $('#week').innerHTML = WEEKDAYS.map(([k, short, long]) => {
+    const r = WEEK[k], today = k === HOME.today ? ' today' : '';
+    const slot = r
+      ? `<button class="slot set" ${HOME.editing ? `data-wk="${k}"` : 'data-go="routine"'} aria-label="${long}: ${SLOT_LABEL[r]}">${SLOT_LABEL[r]}</button>`
+      : `<button class="slot" data-wk="${k}" aria-label="Plan ${long}"><img src="assets/nfc/icon-plus.svg" alt="" width="24" height="24"></button>`;
+    return `<div class="day${today}"><span class="label dn">${short}</span>${slot}</div>`;
+  }).join('');
+}
 function renderHome() {
-  const d = HOME_DAYS[HOME.day];
+  const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
+  const key = WEEK[HOME.today] || 'rest', d = HOME_DAYS[key];
   $('#h2Art').src = 'assets/nfc/' + d.art;
-  $('#h2Date').textContent = d.date;
-  $('#h2Title').innerHTML = HOME.day === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
-  $('#h2Today').innerHTML = HOME.day === 'rest'
-    ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">Next: Leg Day, Monday</span></div>` +
+  $('#h2Date').textContent = `${long}, November ${date}`;
+  $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
+  const nx = nextPlanned(HOME.today), nxd = nx && HOME_DAYS[WEEK[nx[0]]];
+  $('#h2Today').innerHTML = key === 'rest'
+    ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
-      `<button class="h2-rest" data-go="routine"><b>Peek at Monday</b><span>Leg Day · 4 machines · ~35 min</span></button>`
+      (nx ? `<button class="h2-rest" data-go="routine"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 machines · ~35 min</span></button>`
+          : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Library</span></button>`)
     : `<div class="h-row"><p class="h-title">${d.name}</p><span class="sub">From your routine</span></div>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
       d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
@@ -1139,13 +1178,16 @@ const ASK = [
 const askSay = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; $('#askLog').appendChild(p); $('#askLog').scrollTop = 1e6; };
 function askOpen(open) { $('.ask-wrap').classList.toggle('ask-off', !open); if (open) $('#askSugg').innerHTML = ASK.map(([q], i) => `<button class="chip" data-askq="${i}">${q}</button>`).join(''); }
 function homeClick(t) {
+  if ('wkedit' in t.dataset) { HOME.editing = !HOME.editing; renderWeek(); return true; }
+  if (t.dataset.wk) { const k = t.dataset.wk; WEEK[k] = CYCLE[(CYCLE.indexOf(WEEK[k]) + 1) % CYCLE.length]; renderWeek(); renderHome();
+    toast(WEEK[k] ? `${WEEKDAYS.find((w) => w[0] === k)[2]}: ${HOME_DAYS[WEEK[k]].name}` : `${WEEKDAYS.find((w) => w[0] === k)[2]}: rest`); return true; }
   if ('ask' in t.dataset) { askOpen(true); return true; }
   if ('askclose' in t.dataset) { askOpen(false); return true; }
   if (t.dataset.askq) { const [q, a] = ASK[+t.dataset.askq]; askSay('me', q); setTimeout(() => askSay('bot', a), 450); return true; }
   if ('asksend' in t.dataset) { const v = $('#askInput').value.trim(); if (!v) return true; $('#askInput').value = ''; askSay('me', v); setTimeout(() => askSay('bot', "Good question. In the full app I'll answer using the guides for the machines at your gym."), 450); return true; }
   return false;
 }
-renderHome();
+renderWeek(); renderHome();
 
 
 // ---------------------------------------------------------------- panel: each section collapses; open state is remembered
