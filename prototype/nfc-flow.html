@@ -1176,6 +1176,11 @@ const WEEKDAYS = [['mon', 'Mon', 'Monday', 23], ['tue', 'Tue', 'Tuesday', 24], [
 const WEEK = { mon: 'push', tue: null, wed: 'pull', thu: null, fri: 'legs', sat: null, sun: null };
 const CYCLE = [null, 'push', 'pull', 'legs', 'glutes', 'abs'];
 const SLOT_LABEL = { push: 'Push', pull: 'Pull', legs: 'Legs', glutes: 'Glutes', abs: 'Abs' };
+// the 1-2 muscles each exercise mainly works: the only meta shown in routines
+const TARGET = { 'Leg Press': 'Quads, glutes', 'Smith Chair Squat': 'Quads, glutes', 'Leg Extensions': 'Quads', 'Hip Thrust': 'Glutes, hamstrings',
+  'Chest Press': 'Chest, triceps', 'Shoulder Press': 'Shoulders, triceps', 'Tricep Pushdowns': 'Triceps', 'Chest Fly': 'Chest',
+  'Lat Pulldown': 'Lats, biceps', 'Seated Row': 'Mid back, biceps', 'Assisted Pull-up': 'Lats, biceps', 'Romanian Deadlifts': 'Glutes, hamstrings',
+  'Adductor Machine': 'Inner thighs', 'Back Extensions': 'Lower back, glutes', 'Cable Crunch': 'Abs', 'Ab Crunch Machine': 'Abs', 'Face Pulls': 'Rear shoulders, upper back' };
 const HOME = { today: 'wed', editing: false };
 function nextPlanned(from) {
   const k = WEEKDAYS.findIndex((d) => d[0] === from);
@@ -1207,7 +1212,7 @@ function renderHome() {
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Library</span></button>`)
     : `<div class="h-row"><button class="h-title" data-go="routine/${key}">${d.name}</button><button class="link" data-go="routine/${key}">Open routine</button></div>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
-      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${m}</span></span></button>`).join('') +
+      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${TARGET[n] || m}</span></span></button>`).join('') +
       `</div></div><button class="h2-more link" data-go="routine/${key}"><span>+1 more · View all</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
   const used = new Set(d.items.map((x) => x[0]));
   const alts = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3);
@@ -1282,7 +1287,7 @@ function renderRoutine() {
     const img = item ? item[2] : (w ? w.img : ''); ROUT.imgs[i] = img;
     const media = n === 'Romanian Deadlifts' ? `<video src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : `<img src="${img}" alt="">`;
     return `<div class="pl-row" data-pli="${i}"><span class="pl-mk">${i + 1}</span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
-      `<span class="tx"><b>${n}</b><span>${w ? w.meta : item[1]}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
+      `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
       `<div class="pl-open"><div class="pl-media">${media}<span class="pl-now">Now playing</span><button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button></div>` +
       `<div class="pl-acts"><button class="btn outline" data-plmachine>Machine</button><button class="btn primary" data-pllog>Log sets</button></div></div></div>`; }).join('');
   syncPlaylist();
