@@ -486,7 +486,8 @@
   .pl-full img { width: 20px; height: 20px; }
   .pl-now { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 13px; line-height: 18px; }
   .pl-acts { display: flex; gap: 8px; margin: 10px 0 12px; }
-  .pl-acts .btn { flex: 1; width: auto; height: 44px; padding: 0 12px; }
+  .pl-acts .btn { flex: 1; width: auto; height: 48px; padding: 0 16px; gap: 6px; }
+  .pl-next img { width: 18px; height: 18px; }
   /* quick log sheet */
   .log-wrap .scrim { z-index: 8; }
   .log-sheet { left: 0; bottom: 0; width: 390px; z-index: 9; padding: 12px 16px 28px; border-radius: 24px 24px 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
@@ -800,8 +801,8 @@
         <div class="week" id="week"></div>
         <div class="sec-head"><p>Routines</p><button>New routine</button></div>
         <div>
-          <div class="rt"><button data-go="routine/pull" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises · 35 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/pull" aria-label="Open Pull day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
-          <div class="rt"><button data-go="routine/legs" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i><img src="assets/nfc/home-legpress.png" alt=""></i><i><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=120&q=70&auto=format&fit=crop" alt=""></i><i><img src="assets/nfc/card-squat.jpg" alt=""></i><i><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=120&q=70&auto=format&fit=crop" alt=""></i></span><span class="tx"><b>Leg day</b><span>4 exercises · 30 min</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/legs" aria-label="Open Leg day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
+          <div class="rt"><button data-go="routine/pull" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2 cover"><img src="assets/nfc/routine-hero.jpg" alt=""></span><span class="tx"><b>Pull day</b><span>4 exercises</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/pull" aria-label="Open Pull day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
+          <div class="rt"><button data-go="routine/legs" style="display:flex;gap:12px;align-items:center;flex:1;text-align:left"><span class="art2"><i><img src="assets/nfc/home-legpress.png" alt=""></i><i><img src="https://images.unsplash.com/photo-1790094180933-c40f27936296?w=120&q=70&auto=format&fit=crop" alt=""></i><i><img src="assets/nfc/card-squat.jpg" alt=""></i><i><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=120&q=70&auto=format&fit=crop" alt=""></i></span><span class="tx"><b>Leg day</b><span>4 exercises</span></span></button><button class="hit" style="position:static;margin-right:-10px" data-go="routine/legs" aria-label="Open Leg day"><img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24"></button></div>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -1210,7 +1211,7 @@ function renderHome() {
   $('#h2Today').innerHTML = key === 'rest'
     ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
-      (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 machines · ~35 min</span></button>`
+      (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · 4 exercises</span></button>`
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Library</span></button>`)
     : `<div class="h-row"><button class="h-title" data-go="routine/${key}">${d.name}</button><button class="link" data-go="routine/${key}">Open routine</button></div>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
@@ -1261,8 +1262,10 @@ function syncPlaylist(scroll) {
   $('[data-plstart] img').src = ROUT.playing ? 'assets/nfc/icon-pause-circle.svg' : 'assets/nfc/icon-play-circle.svg';
   $$('#rtRows .pl-row').forEach((r, i) => {
     r.classList.toggle('cur', i === ROUT.cur); r.classList.toggle('done', ROUT.done.has(i)); r.classList.toggle('folded', i === ROUT.cur && ROUT.folded);
-    r.querySelector('.more').src = !ROUT.playing ? 'assets/nfc/icon-more.svg' : (i === ROUT.cur && !ROUT.folded ? 'assets/nfc/icon-chevron-up-ink.svg' : 'assets/nfc/icon-chevron-down-ink.svg');
+    r.querySelector('.more').src = !ROUT.playing ? 'assets/nfc/icon-chevron.svg' : (i === ROUT.cur && !ROUT.folded ? 'assets/nfc/icon-chevron-up-ink.svg' : 'assets/nfc/icon-chevron-down-ink.svg');
     r.querySelector('.pl-mk').setAttribute('aria-label', ROUT.done.has(i) ? 'Logged' : i === ROUT.cur ? 'Current' : 'Up next');
+    const nb = r.querySelector('.pl-next'); const last = PLAYLIST.every((_, k) => k === i || ROUT.done.has(k));
+    nb.innerHTML = last ? `Finish ${PL_NAME}` : `Next exercise<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`;
     r.querySelectorAll('video').forEach((v) => { if (ROUT.playing && i === ROUT.cur) v.play().catch(() => {}); else v.pause(); });
   });
   if (scroll && ROUT.playing) { const row = $$('#rtRows .pl-row')[ROUT.cur]; const sc = $('[data-screen="routine"] .r-scroll'); setTimeout(() => sc.scrollTo({ top: sc.scrollTop + (row.getBoundingClientRect().top - sc.getBoundingClientRect().top) / (sc.getBoundingClientRect().height / sc.clientHeight) - 110, behavior: 'smooth' }), 80); }
@@ -1283,7 +1286,7 @@ function renderRoutine() {
   $('#rtHero').src = ROUT.key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + d.art;
   $('#rtTitle').textContent = d.name;
   $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
-  $('#rtMeta').textContent = `${names.length} workouts · ~${names.length * 8} min`;
+  $('#rtMeta').textContent = `${names.length} exercises`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
   $('#rtRows').innerHTML = names.map((n, i) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
@@ -1292,7 +1295,7 @@ function renderRoutine() {
     return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit"></span>` +
       `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
       `<div class="pl-open"><div class="pl-media">${media}<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button></div>` +
-      `<div class="pl-acts"><button class="btn outline" data-plpage>View exercise</button><button class="btn primary" data-pllog>Log sets</button></div></div></div>`; }).join('');
+      `<div class="pl-acts"><button class="btn primary pl-next" data-plnext2></button></div></div></div>`; }).join('');
   syncPlaylist();
   const used = new Set(names);
   $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map(brRow).join('');
@@ -1310,6 +1313,8 @@ document.addEventListener('click', (e) => {
   if ('plfull' in t.dataset) { state.pl = ROUT.cur; state.tipHidden = false; go('story/1'); return; }   // full screen = the story guide
   if ('plpage' in t.dataset) { if (PLAYLIST[ROUT.cur] === 'Romanian Deadlifts') go('exercise'); else toast(`${PLAYLIST[ROUT.cur]}: exercise page not built yet (try Romanian Deadlifts)`); return; }
   if ('pllog' in t.dataset) { openLog(); return; }
+  if ('plnext2' in t.dataset) { ROUT.done.add(ROUT.cur); const next = PLAYLIST.findIndex((_, k) => !ROUT.done.has(k));
+    if (next < 0) { ROUT.playing = false; toast(`${PL_NAME} done`); syncPlaylist(); } else { ROUT.cur = next; ROUT.folded = false; syncPlaylist(true); } return; }
   if ('logclose' in t.dataset) { $('.log-wrap').classList.add('log-off'); return; }
   if ('logok' in t.dataset) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-white.svg' : 'assets/nfc/icon-check-grey.svg'; return; }
   if ('logsave' in t.dataset) {
