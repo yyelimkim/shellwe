@@ -466,9 +466,15 @@
   /* routine playlist: play adds the progress rail; the current guide opens big under its row */
   #rtRows { position: relative; display: flex; flex-direction: column; transition: padding-left .35s cubic-bezier(.2,.8,.2,1); }
   .rt-playing #rtRows { padding-left: 34px; }
-  #rtRows::before { content: ""; position: absolute; left: 8px; top: 48px; bottom: 48px; width: 2px; background: var(--line);   /* same rail as Home */
-                    transform: scaleY(0); transform-origin: top; opacity: 0; transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .2s; }
-  .rt-playing #rtRows::before { transform: none; opacity: 1; }
+  /* rail = one segment above and one below each dot, so it always meets the dots (no gaps) */
+  .pl-row::before, .pl-row::after { content: ""; position: absolute; left: -26px; width: 2px; background: var(--line); opacity: 0;
+                                    transition: opacity .3s, height .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1); }
+  .pl-row::before { top: 0; height: 48px; }
+  .pl-row::after { top: 48px; bottom: 0; }
+  .pl-row:first-child::before, .pl-row:last-child::after { display: none; }
+  .rt-playing .pl-row::before, .rt-playing .pl-row::after { opacity: 1; }
+  .rt-playing .pl-row.cur:not(.folded)::before { height: 23px; }
+  .rt-playing .pl-row.cur:not(.folded)::after { top: 23px; }
   .pl-row { position: relative; }
   .pl-mk { position: absolute; left: -34px; top: 39px; width: 18px; height: 18px; border-radius: 50%; z-index: 1; font-size: 0;
            background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink-subtle);   /* upcoming: light ring */
@@ -858,7 +864,7 @@
         <div class="r-hero"><img id="rtHero" src="assets/nfc/routine-hero.jpg" alt=""></div>
         <div class="r-body">
           <div class="r-top"><div><h1 id="rtTitle">Pull Day</h1><p class="caption" id="rtMeta" style="font-size:14px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
-            <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg" alt="" width="40" height="40"></button></div>
+            <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg" alt="" width="52" height="52"></button></div>
           <div id="rtRows"></div>
           <div class="sec-head" style="margin-top:14px"><p>Switch it up</p></div>
           <div class="br-rows" id="rtSwitch"></div>
