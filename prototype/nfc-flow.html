@@ -110,7 +110,7 @@
   .hero { position: relative; width: 358px; height: 397px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff; }
   .hero img.pic { position: absolute; left: -21.79%; top: 13.57%; width: 143.58%; height: 72.87%; max-width: none; }
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,247,247,0) 61.839%, #f7f7f7); }
-  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 21.17px; height: 17.36px; z-index: 1; }   /* native 21 x 17, never squashed */
+  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 22px; height: 22px; z-index: 1; }   /* Lucide volume-x */
   .xname { font-weight: 600; font-size: 24px; line-height: 30px; }
   .facts { display: flex; flex-direction: column; gap: 6px; }
   .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
@@ -355,7 +355,7 @@
             display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 600; font-size: 15px; line-height: 22px; color: var(--surface-100); }
   .br-tip .ptr { position: absolute; right: 44px; top: -7px; width: 17px; height: 8px; }
   .br-tip button { width: 24px; height: 24px; display: grid; place-items: center; margin-right: -6px; }
-  .br-tip button img { width: 13px; height: 13px; }
+  .br-tip button img { width: 16px; height: 16px; }
   .br-tip[hidden] { display: none; }
   .br-menu { position: absolute; right: 0; top: 30px; z-index: 7; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
              box-shadow: 0 10px 30px rgba(0,0,0,.14), 0 0 0 1px var(--line); display: none; flex-direction: column; }
@@ -368,13 +368,13 @@
   .br-search input::placeholder { color: var(--ink-muted); }
   .br-search input::-webkit-search-cancel-button { display: none; }
   .br-clear { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
-  .br-clear img { width: 12.5px; height: 12.5px; }
+  .br-clear img { width: 20px; height: 20px; }
   .br-clear[hidden] { display: none; }
   #brHome { display: flex; flex-direction: column; gap: 36px; margin-top: 16px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
-  .br-tiles { display: flex; gap: 6px; margin: 0 -16px -12px; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }   /* round icons in a sideways row */
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 1fr); row-gap: 16px; margin-bottom: -12px; }   /* round icons, 4 + 4 */
   .br-tiles::-webkit-scrollbar { display: none; }
-  .br-cat { flex: none; width: 68px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  .br-cat { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 13px; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .br-cat .ic { width: 60px; height: 60px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
   .br-cat .ic img { width: 24px; height: 24px; }
   .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
@@ -387,7 +387,7 @@
   .br-sec .meta { display: flex; justify-content: space-between; align-items: center; }
   .br-sec .meta[hidden] { display: none; }
   .br-sort { display: flex; align-items: center; gap: 5px; }
-  .br-sort img { width: 5.5px; height: 10.5px; transform: rotate(-90deg); margin-left: 2px; }
+  .br-sort img { width: 14px; height: 14px; }
   .br-rows { display: flex; flex-direction: column; gap: 8px; }
   #brFind { display: flex; flex-direction: column; }
   .br-say { display: flex; flex-direction: column; align-items: center; gap: 48px; padding-top: 100px; text-align: center; }
@@ -402,7 +402,7 @@
   .cat-chips { display: flex; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .cat-chips::-webkit-scrollbar { display: none; }
   .cat-chips .chip { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 9px; }
-  .cat-chips .chip img { width: 10.5px; height: 5.5px; }
+  .cat-chips .chip img { width: 16px; height: 16px; }
   .cat-empty { padding: 32px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
 
 
@@ -427,7 +427,7 @@
   .h2-card b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
   .h2-card span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .h2-more { display: flex; align-items: center; justify-content: space-between; padding-left: 39px; height: 24px; text-align: left; }
-  .h2-more img { width: 18px; height: 18px; transform: rotate(180deg); }
+  .h2-more img { width: 18px; height: 18px; }
   .h2-rest { border-radius: 16px; background: var(--surface-100); padding: 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
   .h2-rest b { font-weight: 600; font-size: 17px; line-height: 22px; }
   .h2-rest span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
@@ -516,7 +516,7 @@
       <div class="abs hero" style="left:16px;top:95px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
       <p class="abs xname" style="left:16px;top:511px">Romanian Deadlifts</p>
       <div class="abs facts" style="left:16px;top:555px">
-        <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+        <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="22" height="22">Smith Machine or Dumbbells</div>
         <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div>
       </div>
       <div class="abs" style="left:16px;top:648px;width:358px;display:flex;flex-direction:column;gap:8px">
@@ -557,7 +557,7 @@
           <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
           <div class="x-blocks">
             <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
-              <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+              <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="22" height="22">Smith Machine or Dumbbells</div>
               <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div></div></div>
             <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
             <div class="setlog" style="gap:16px">
@@ -588,7 +588,7 @@
         <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg" alt=""></div>
         <div class="x-blocks">
           <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
-            <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+            <div class="fact"><img src="assets/nfc/icon-dumbbell.svg" alt="" width="22" height="22">Smith Machine or Dumbbells</div>
             <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg" alt="" width="22" height="22">Beginner</div></div></div>
           <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
         </div>
@@ -643,7 +643,7 @@
           <div class="br-head">
             <h1 class="br-title">Browse</h1>
             <div class="br-loc">
-              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
               <div class="br-tip" id="brTip" role="status"><img class="ptr" src="assets/nfc/br-tip-pointer.svg" alt="">Filter by location<button data-brtipx aria-label="Dismiss"><img src="assets/nfc/br-tip-close.svg" alt=""></button></div>
               <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC GYM</button><button role="menuitemradio" data-brwhere="all">All locations</button></div>
             </div>
@@ -698,7 +698,7 @@
             <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
         <div class="h2-hello"><p id="h2Date">Monday, November 23</p><h1 id="h2Title">Ready for<br>Leg Day?</h1></div>
         <div class="h2-col">
@@ -746,7 +746,7 @@
             <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
@@ -774,7 +774,7 @@
             <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="41" height="41"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="10" height="5"></button>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
       <div class="lib-col">
         <h1 class="lib-title">Your library</h1>
