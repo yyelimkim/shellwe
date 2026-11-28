@@ -59,7 +59,7 @@
   .hit { position: absolute; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; }
   .hit img { width: 24px; height: 24px; display: block; }
   .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; pointer-events: none; }   /* never blocks the back and save buttons */
-  .label { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .label { font-weight: 600; font-size: 13px; line-height: 18px; letter-spacing: .01em; text-transform: uppercase; color: var(--ink-muted); }
   .link { font-weight: 600; font-size: 13px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
   button.h-title { text-align: left; }
   .rt-lime .hit img { filter: invert(1); }
@@ -125,7 +125,7 @@
   .x-focus { display: flex; flex-direction: column; gap: 8px; }
   .lastline { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--surface-100); }
   .lastline .a { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
-  .lastline .b { font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .lastline .b { font-weight: 600; font-size: 13px; line-height: 18px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
   .setlog { display: flex; flex-direction: column; gap: 12px; }
   .setrows { display: flex; flex-direction: column; gap: 8px; }
   .setrow { display: flex; gap: 8px; align-items: center; }
@@ -157,7 +157,7 @@
   .progress i.done { background: #fff; }
   .progress i.now b { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: #fff; animation: fill var(--dur, 4s) linear forwards; }
   @keyframes fill { to { width: 100%; } }
-  .count { left: 16px; top: 72px; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
+  .count { left: 16px; top: 72px; font-weight: 600; font-size: 13px; line-height: 18px; text-transform: uppercase; }
   .s-story .fade { left: 0; top: 500px; width: 390px; height: 344px; background: linear-gradient(to bottom, rgba(34,34,34,0) 12%, rgba(34,34,34,.35) 22%, #222 35%); }
   .s-story .cap { left: 16px; top: 635px; font-size: 13px; line-height: 18px; color: rgba(255,255,255,.6); }
   .s-story .ex { left: 16px; top: 653px; width: 320px; font-weight: 500; font-size: 20px; line-height: 30px; }
@@ -194,7 +194,7 @@
   .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
   .h-top { display: flex; justify-content: space-between; align-items: center; }
   .h-gym { display: flex; align-items: center; gap: 5px; }
-  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 13px; line-height: 18px; text-transform: uppercase; color: var(--ink-muted); }
   .h-title { font-weight: 600; font-size: 20px; line-height: 26px; }
   .h-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .h-card { height: 154px; border-radius: 20px; background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
@@ -213,7 +213,7 @@
   .h-rowx .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
   .h-rowx .tx span { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
   .tabbar { left: 0; top: 768px; width: 390px; height: 76px; padding-bottom: 20px; border-top: 1px solid var(--line); background: var(--bg); display: flex; }
-  .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; line-height: 14px; color: var(--ink-muted); }
+  .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
   .tabbar button[aria-current] { color: var(--ink); }
   .tabbar button { position: relative; }
   .tabbar button[aria-current]::before { content: ""; position: absolute; top: -1px; left: 50%; width: 56px; height: 2px; margin-left: -28px; background: var(--ink); }   /* stroke-section, like the page tabs */
@@ -234,7 +234,7 @@
   .day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .day .dn { padding: 0 4px; border-radius: 999px; }
   .day.today .dn { background: var(--accent); color: var(--on-accent); }
-  .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; }
+  .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 13px; line-height: 16px; text-transform: uppercase; }
   .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
   .week.editing .slot { outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
   .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; text-align: left; width: 100%; }
@@ -279,7 +279,7 @@
   .s-app .why { left: 48px; width: 294px; top: 548px; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .s-app .stores { left: 0; width: 390px; top: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
   .store { width: 200px; height: 56px; border-radius: 12px; background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .store small { font-size: 10px; line-height: 12px; opacity: .85; }
+  .store small { font-size: 12px; line-height: 14px; opacity: .9; }
   .store b { font-weight: 600; font-size: 20px; line-height: 24px; letter-spacing: -0.01em; }
   .s-app .later { left: 0; width: 390px; top: 784px; text-align: center; font-weight: 600; font-size: 15px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
 
@@ -323,7 +323,7 @@
   .hv-more[aria-expanded="true"] img { transform: rotate(180deg); }
 
   /* ---------- tag NFC, from inside the app (Figma 826:3795) ---------- */
-  .s-tag .hint { left: 0; width: 390px; bottom: 44px; text-align: center; color: rgba(255,255,255,.5); font-size: 12px; line-height: 16px; }
+  .s-tag .hint { left: 0; width: 390px; bottom: 44px; text-align: center; color: rgba(255,255,255,.75); font-size: 13px; line-height: 18px; }
 
 
   /* ---------- rows with their own save button (Home "Switch it up", Machines list) ---------- */
@@ -359,6 +359,8 @@
   .br-tip button { width: 24px; height: 24px; display: grid; place-items: center; margin-right: -6px; }
   .br-tip button img { width: 16px; height: 16px; }
   .br-tip[hidden] { display: none; }
+  .br-tip { transition: opacity .4s ease; }
+  .br-tip.fading { opacity: 0; }
   .br-menu { position: absolute; right: 0; top: 30px; z-index: 7; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
              box-shadow: 0 10px 30px rgba(0,0,0,.14), 0 0 0 1px var(--line); display: none; flex-direction: column; }
   .br-menu.on { display: flex; }
@@ -966,6 +968,8 @@ function route() {
     const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
   } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
     if (name === 'machines' && BR.find && !BR.q) { BR.find = false; renderBrowse(); }
+    if (name === 'machines' && !$('#brTip').hidden && !BR.tipTimer) BR.tipTimer = setTimeout(() => {   // the tip shows once, then fades by itself
+      $('#brTip').classList.add('fading'); setTimeout(() => { $('#brTip').hidden = true; }, 400); }, 4000);
     if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; renderWeek(); } renderHome(); }
     if (name === 'end') syncEnd();
     if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; if (n && HOME_DAYS[n]) ROUT.key = n; renderRoutine(); }
