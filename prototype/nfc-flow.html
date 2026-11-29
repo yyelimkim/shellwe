@@ -666,10 +666,33 @@
   .pick-head { position: relative; height: 70px; flex: none; display: flex; justify-content: center; align-items: center; }
   .pick-head h2 { font-weight: 500; font-size: 16px; line-height: 18px; }
   .pick-head .x { position: absolute; left: -6px; top: 15px; width: 40px; height: 40px; display: grid; place-items: center; }
+  .pick-sec + .coll-row { margin-top: 0; }
+  .coll-row + .pick-sec { margin-top: 24px; }
+  .dcard .cvi { position: absolute; right: 0; top: 0; width: 200px; height: 128px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
   .pick-sec { margin: 8px 0 4px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+
+  /* edit plan <-> view: one continuous motion */
+  .edit-pl { transition: background-color .25s, color .25s; }
+  @keyframes ledFade { from { opacity: 0; } }
+  @keyframes ledOutF { to { opacity: 0; } }
+  @keyframes ledPop { from { opacity: 0; transform: scale(.94); } }
+  @keyframes ledHex { from { transform: scale(.84); opacity: .35; } }
+  @keyframes ledH { from { margin-top: -40px; opacity: 0; } }
+  @keyframes ledHOut { to { margin-top: -40px; opacity: 0; } }
+  @keyframes ledLine { from { outline-color: transparent; } }
+  .led-in .wd .hx { animation: ledHex .36s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 24ms); }
+  .led-in .wd .hx > img, .led-in .wd .hx b { animation: ledFade .25s ease both; animation-delay: calc(120ms + var(--i) * 24ms); }
+  .led-in .ed-h { animation: ledH .34s cubic-bezier(.2,.8,.2,1) both; }
+  .led-in .ed-card { animation: ledLine .4s ease both .1s; }
+  .led-in .frost, .led-in .trash { animation: ledFade .3s ease both .05s; }
+  .led-in .swap { animation: ledPop .34s cubic-bezier(.2,.8,.2,1) both .1s; }
+  .led-out .ed-h { animation: ledHOut .2s ease-in both; }
+  .led-out .frost, .led-out .swap, .led-out .trash, .led-out .wd .hx > img { animation: ledOutF .18s ease-in both; }
+  .led-out .ed-card { outline-color: transparent; transition: outline-color .18s; }
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
+    .led-in *, .led-out * { animation: none !important; }
   }
 </style>
 </head>
@@ -1445,8 +1468,8 @@ function nextPlanned(from) {
   return null;
 }
 const WD_HEX = '<svg viewBox="0 0 44.8 49.2" aria-hidden="true"><path d="M18.26 1.11c2.56-1.48 5.72-1.48 8.28 0l14.13 8.15c2.56 1.48 4.14 4.21 4.14 7.17v16.31c0 2.96-1.58 5.69-4.14 7.17l-14.13 8.16c-2.56 1.48-5.72 1.48-8.28 0L4.14 39.91C1.58 38.43 0 35.7 0 32.74V16.43c0-2.96 1.58-5.69 4.14-7.17L18.26 1.11Z"/></svg>';
-const countOf = (key) => { const d = HOME_DAYS[key]; return d ? d.items.length + (d.more ? 1 : 0) + (ROUT.extra[key] || []).length : 0; };
-const coverOf = (key) => key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + HOME_DAYS[key].art + '?v=2x';
+const countOf = (key) => { const d = dayOf(key); return d ? d.items.length + (d.more ? 1 : 0) + (ROUT.extra[key] || []).length : 0; };
+const coverOf = (key) => key.startsWith('c-') ? (dayOf(key) || {}).cover : key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + HOME_DAYS[key].art + '?v=2x';
 const daysFor = (key) => WEEKDAYS.filter((w) => WEEK[w[0]] === key).map((w) => w[2]);
 const plannedFor = (key) => { const ds = daysFor(key); return ds.length ? 'Planned for ' + (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' and ' + ds[ds.length - 1] : ds[0]) : ''; };
 const LIB = { sel: null };
@@ -1455,6 +1478,9 @@ const LIB = { sel: null };
   const upd = () => sc.closest('.screen').classList.toggle('r-solid', sc.scrollTop > 300);
   sc.addEventListener('scroll', upd, { passive: true }); })();
 // edit plan mode: changes go to a draft until "Save changes"
+const nameOf = (key) => (dayOf(key) || {}).name || 'Rest day';
+// day-card art: Shellwe routines have a Figma export; a saved collection shows its cover photo, faded in from the right
+const cardArt = (r) => HOME_DAYS[r] ? `<img class="bgi" src="assets/nfc/lib-card-${r}.png?v=5" alt="">` : `<img class="cvi" src="${coverOf(r)}" alt="">`;
 const LED = { on: false, draft: null, sel: null, drag: null };
 const DASH_HEX = WD_HEX.replace('<svg ', '<svg class="dash" ');
 function renderWeekEdit() {
@@ -1464,28 +1490,35 @@ function renderWeekEdit() {
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long]) => {
     const on = k === sel, r = D[k];
     const ic = on ? (r ? 'icon-grip-h.svg' : 'icon-plus-grip.svg') : r ? '' : 'icon-plus-subtle.svg';
-    return `<button class="wd ed${r ? ' set' : ''}" data-wday="${k}" aria-pressed="${on}" aria-label="${long}${r ? ': ' + HOME_DAYS[r].name : ': nothing planned'}${on && r ? '. Drag to move' : ''}">${short[0]}<span class="slot">${WD_HEX}</span>` +
+    return `<button class="wd ed${r ? ' set' : ''}" style="--i:${WEEKDAYS.findIndex((w) => w[0] === k)}" data-wday="${k}" aria-pressed="${on}" aria-label="${long}${r ? ': ' + nameOf(r) : ': nothing planned'}${on && r ? '. Drag to move' : ''}">${short[0]}<span class="slot">${WD_HEX}</span>` +
       `<span class="hx">${WD_HEX}${DASH_HEX}${ic ? `<img src="assets/nfc/${ic}" alt="">` : ''}</span></button>`; }).join('');
   const r = D[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
   $('#dayCard').innerHTML = `<p class="ed-h">Edit ${long} plan</p><div class="ed-card">` + (r
-    ? `<button class="dcard" data-pick aria-label="Switch ${long}'s plan, now ${HOME_DAYS[r].name}"><img class="bgi" src="assets/nfc/lib-card-${r}.png?v=5" alt="">` +
-      `<span class="nm">${HOME_DAYS[r].name}</span><span class="sb">${long} plan</span><span class="frost"></span>` +
-      `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt="">${HOME_DAYS[r].name}</span></button>` +
+    ? `<button class="dcard" data-pick aria-label="Switch ${long}'s plan, now ${nameOf(r)}">${cardArt(r)}` +
+      `<span class="nm">${nameOf(r)}</span><span class="sb">${long} plan</span><span class="frost"></span>` +
+      `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt="">${nameOf(r)}</span></button>` +
       `<button class="trash" data-plclear aria-label="Remove ${long}'s plan"><img src="assets/nfc/icon-trash-ink.svg" alt=""></button>`
     : `<button class="ed-add" data-pick><img src="assets/nfc/icon-plus-muted.svg" alt="">Add a plan</button>`) + '</div>';
 }
 function renderPick() {
   const D = LED.draft, sel = LED.sel, cur = D[sel];
-  const row = (key) => { const d = HOME_DAYS[key], other = WEEKDAYS.filter((w) => w[0] !== sel && D[w[0]] === key).map((w) => w[2]);
+  const row = (key) => { const d = dayOf(key), other = WEEKDAYS.filter((w) => w[0] !== sel && D[w[0]] === key).map((w) => w[2]);
     return `<button class="coll-row" data-pickkey="${key}" aria-pressed="${key === cur}"><span class="th"><img src="${coverOf(key)}" alt=""></span>` +
       `<span class="tx"><b>${d.name}</b><span>${countOf(key)} exercises${other.length ? ' · Assigned for ' + other.join(', ') : ''}</span></span>` +
       `<span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`; };
-  $('#pickList').innerHTML = `<p class="pick-sec">Your routines</p>` + Object.keys(HOME_DAYS).filter((k) => k !== 'rest').map(row).join('');
+  const mine = ['saved'].concat(COLL.list.filter((c) => c.id !== 'saved' && !c.edit).map((c) => c.id)).map((id) => 'c-' + id);
+  $('#pickList').innerHTML = `<p class="pick-sec">Your collections</p>` + mine.map(row).join('') +
+    `<p class="pick-sec">Suggested by Shellwe</p>` + Object.keys(HOME_DAYS).filter((k) => k !== 'rest').map(row).join('');
 }
+// one-shot class on the workout split section: 'led-in' animates the new state in, 'led-out' fades the edit layer away
+function ledAnim(c) { const sec = $('#week').closest('.lib2-sec'); sec.classList.remove('led-in', 'led-out'); void sec.offsetWidth; sec.classList.add(c);
+  if (c === 'led-in') setTimeout(() => sec.classList.remove('led-in'), 600); }
 function libEditClick(t) {
   if ('libedit' in t.dataset) {
-    if (!LED.on) { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); return true; }
-    Object.assign(WEEK, LED.draft); LED.on = false; LIB.sel = LED.sel; renderLib(); renderHome(); toast('Workout split saved'); return true;
+    if (!LED.on) { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); ledAnim('led-in'); return true; }
+    if (LED.busy) return true; LED.busy = true; ledAnim('led-out');
+    setTimeout(() => { Object.assign(WEEK, LED.draft); LED.on = false; LED.busy = false; LIB.sel = LED.sel; renderLib(); renderHome(); ledAnim('led-in'); toast('Workout split saved'); }, 200);
+    return true;
   }
   if (!LED.on) return false;
   if (t.dataset.wday && t.closest('#week')) { LED.sel = t.dataset.wday; renderWeek(); return true; }
@@ -1532,15 +1565,15 @@ function renderWeek() {
   $('#editRt').innerHTML = 'Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17">';
   const sel = LIB.sel || HOME.today;
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
-    `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
+    `<button class="wd${WEEK[k] ? ' set' : ''}" style="--i:${WEEKDAYS.findIndex((w) => w[0] === k)}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + nameOf(WEEK[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
   const r = WEEK[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
   const fresh = !WEEKDAYS.some((w) => WEEK[w[0]]);   // no routine planned yet (first-time user)
   $('#editRt').hidden = fresh;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
   $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
-    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=5" alt="">` +
-    `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}</span><span class="sb">${sub}</span></button>`;
+    (r ? cardArt(r) : `<img class="bgi" src="assets/nfc/lib-card-rest.png?v=5" alt="">`) +
+    `<span class="nm">${nameOf(r)}</span><span class="sb">${sub}</span></button>`;
 }
 function renderLib() {
   renderWeek();
@@ -1552,11 +1585,11 @@ function renderLib() {
 }
 function renderHome() {
   const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
-  const key = WEEK[HOME.today] || 'rest', d = HOME_DAYS[key];
-  $('#h2Art').src = 'assets/nfc/' + d.art + '?v=2x';
+  const key = WEEK[HOME.today] || 'rest', d = dayOf(key) || HOME_DAYS.rest;
+  $('#h2Art').src = d.art ? 'assets/nfc/' + d.art + '?v=2x' : d.cover;
   $('#h2Date').textContent = `${long}, November ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
-  const nx = nextPlanned(HOME.today), nxd = nx && HOME_DAYS[WEEK[nx[0]]];
+  const nx = nextPlanned(HOME.today), nxd = nx && dayOf(WEEK[nx[0]]);
   $('#h2Today').innerHTML = key === 'rest'
     ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
