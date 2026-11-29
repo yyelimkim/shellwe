@@ -641,8 +641,12 @@
   .wd.ed .dash { position: absolute; left: -2.5px; top: -2.5px; width: 57px; height: 57px; opacity: 0; transition: opacity .15s; }
   .wd.ed .dash path { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
   .wk2.dragging .wd.ed:not(.set) .dash { opacity: 1; }          /* blank spaces you can drop on */
-  .wk2.dragging .wd.ed.over .dash { opacity: 1; }
-  .wk2.dragging .wd.ed.over .dash path { stroke: var(--line-strong); }
+  .wd.ed { position: relative; }
+  .wd.ed .slot { position: absolute; left: 50%; top: 23px; width: 52px; height: 52px; margin-left: -26px; opacity: 0; }
+  .wd.ed .slot svg { width: 52px; height: 52px; display: block; }
+  .wd.ed .slot path { fill: var(--inverse); opacity: .08; }
+  .wk2.dragging .wd.src .slot { opacity: 1; }                   /* the slot the hexagon came from */
+  .wk2.dragging .wd.ed.over .hx > svg:first-child { filter: brightness(.93); }   /* drop target: a touch darker */
   .wk2.dragging .wd.src .hx { transition: none; pointer-events: none; z-index: 2; cursor: grabbing; }
   #dayCard { display: flex; flex-direction: column; gap: 18px; }
   .ed-h { font-weight: 600; font-size: 17px; line-height: 22px; }
@@ -1459,8 +1463,8 @@ function renderWeekEdit() {
   $('#editRt').innerHTML = 'Save changes<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16">';
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long]) => {
     const on = k === sel, r = D[k];
-    const ic = on ? (r ? 'icon-grip-h.svg' : 'icon-plus-white.svg') : r ? '' : 'icon-plus-subtle.svg';
-    return `<button class="wd ed${r ? ' set' : ''}" data-wday="${k}" aria-pressed="${on}" aria-label="${long}${r ? ': ' + HOME_DAYS[r].name : ': nothing planned'}${on && r ? '. Drag to move' : ''}">${short[0]}` +
+    const ic = on ? (r ? 'icon-grip-h.svg' : 'icon-plus-grip.svg') : r ? '' : 'icon-plus-subtle.svg';
+    return `<button class="wd ed${r ? ' set' : ''}" data-wday="${k}" aria-pressed="${on}" aria-label="${long}${r ? ': ' + HOME_DAYS[r].name : ': nothing planned'}${on && r ? '. Drag to move' : ''}">${short[0]}<span class="slot">${WD_HEX}</span>` +
       `<span class="hx">${WD_HEX}${DASH_HEX}${ic ? `<img src="assets/nfc/${ic}" alt="">` : ''}</span></button>`; }).join('');
   const r = D[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
   $('#dayCard').innerHTML = `<p class="ed-h">Edit ${long} plan</p><div class="ed-card">` + (r
