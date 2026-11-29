@@ -542,6 +542,33 @@
            transform: translateY(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .toast.on { transform: none; }
   .toast u { font-weight: 600; }
+
+  /* add to collection (Instagram-style sheet, in Shellwe tokens) */
+  .toast .toast-act { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--on-inverse); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .coll-wrap { position: absolute; inset: 0; z-index: 6; }
+  .coll-wrap.off { pointer-events: none; }
+  .coll-scrim { position: absolute; inset: 0; width: 100%; background: var(--ink); opacity: .4; transition: opacity .25s; }
+  .coll-wrap.off .coll-scrim { opacity: 0; }
+  .coll { position: absolute; left: 0; bottom: 0; width: 390px; max-height: 600px; overflow-y: auto; padding: 12px 16px 34px; border-radius: 24px 24px 0 0; background: var(--bg);
+          display: flex; flex-direction: column; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .coll-wrap.off .coll { transform: translateY(110%); }
+  .coll .grab { width: 36px; height: 4px; border-radius: 2px; background: var(--line-strong); align-self: center; flex: none; }
+  .coll-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 12px; }
+  .coll-head h2 { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .coll-head button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink); }
+  .coll-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 0; text-align: left; }
+  .coll-row .th { width: 64px; height: 64px; border-radius: var(--radius-sm); overflow: hidden; flex: none; background: var(--surface-200); }
+  .coll-row .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .coll-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .coll-row b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .coll-row .tx > span { font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  .coll-row .tx a { font-weight: 600; color: var(--ink); }
+  .coll-row input { font: inherit; font-weight: 600; font-size: 17px; line-height: 22px; border: 0; padding: 0; outline: none; background: none; color: var(--ink); width: 100%; }
+  .coll-row .ck { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; display: grid; place-items: center; }
+  .coll-row .ck img { width: 16px; height: 16px; opacity: 0; }
+  .coll-row[aria-pressed="true"] .ck { background: var(--inverse); border-color: var(--inverse); }
+  .coll-row[aria-pressed="true"] .ck img { opacity: 1; }
+  .save, .rsave { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
@@ -879,7 +906,8 @@
     </section>
 
     <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
-    <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><u>View</u></div>
+    <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><button class="toast-act" id="toastAct">View</button></div>
+    <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
   </div></div>
 
   <nav class="panel" aria-label="Prototype sections">
@@ -1091,7 +1119,78 @@ function step(d) {
 
 // ---------------------------------------------------------------- save + toast
 let toastTimer;
-function toast(t) { $('#toastText').textContent = t; $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), 2200); }
+function toast(t, act) {
+  $('#toastText').textContent = t; const a = $('#toastAct');
+  if (act === 'coll') { a.textContent = 'Add to collection'; a.dataset.collopen = ''; } else { a.textContent = 'View'; delete a.dataset.collopen; }
+  $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), act ? 3500 : 2200);
+}
+// ---- collections: tap save -> "Saved · Add to collection"; long press save -> the sheet straight away
+const COLL = { target: null, list: [
+  { id: 'saved', name: 'Saved', img: 'assets/nfc/card-rdl.jpg' },
+  { id: 'legs', name: 'Leg day ideas', img: 'assets/nfc/card-squat.jpg' },
+  { id: 'back', name: 'Back + biceps', img: 'assets/nfc/routine-hero.jpg' },
+  { id: 'next', name: 'Try next week', img: 'assets/nfc/card-bench.jpg' },
+  { id: 'form', name: 'Form checks', img: 'assets/nfc/home-legpress.png' },
+], mem: {}, added: new Set(), editing: false };
+const collKey = (b) => b.classList.contains('save') ? 'Romanian Deadlifts' : (b.getAttribute('aria-label') || '').replace(/^Save(d)? /, '');
+const isSaved = (b) => b.getAttribute('aria-pressed') === 'true';
+function setSaved(b, on) {
+  if (b.classList.contains('save')) { state.saved = on; syncSave(); }
+  else { b.setAttribute('aria-pressed', on); b.querySelector('img').src = on ? 'assets/nfc/icon-save-on.svg' : 'assets/nfc/icon-save.svg'; }
+  const k = collKey(b); if (!on) delete COLL.mem[k];
+}
+function renderColl() {
+  const b = COLL.target, k = collKey(b), m = COLL.mem[k] || new Set(), saved = isSaved(b);
+  const own = b.classList.contains('save') ? 'assets/rdl/step-1.jpg' : (b.closest('.xrow, .er, .pl-row')?.querySelector('img')?.getAttribute('src') || COLL.list[0].img);   // Saved shows the thing you just saved
+  const row = (c) => {
+    const on = c.id === 'saved' ? saved : m.has(c.id);
+    const sub = c.id === 'saved' ? 'Private · <a data-go="saved">View all</a>' : 'Private';
+    const name = c.edit ? `<input id="collName" placeholder="Collection name" maxlength="40" aria-label="Collection name">` : `<b>${c.name}</b>`;
+    return `<button class="coll-row" data-collid="${c.id}" aria-pressed="${on}"><span class="th"><img src="${c.id === 'saved' ? own : c.img}" alt=""></span>` +
+      `<span class="tx">${name}<span>${sub}</span></span><span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`;
+  };
+  $('#collList').innerHTML = COLL.list.map(row).join('');
+  const inp = $('#collName'); if (inp) { inp.focus(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); }); inp.addEventListener('blur', commitNew, { once: true }); }
+}
+function commitNew() {
+  const c = COLL.list.find((x) => x.edit); if (!c) return;
+  c.name = ($('#collName').value || '').trim() || 'New collection'; delete c.edit;
+  const b = COLL.target, k = collKey(b); c.img = $('.coll-row[data-collid="saved"] img').getAttribute('src');   // new collection starts with this item in it
+  (COLL.mem[k] = COLL.mem[k] || new Set()).add(c.id); COLL.added.add(c.id); renderColl();
+}
+function openColl(b) {
+  COLL.target = b; COLL.added = new Set();
+  if (!isSaved(b)) setSaved(b, true);
+  $('#toast').classList.remove('on'); renderColl(); $('#collWrap').classList.remove('off');
+}
+function closeColl() {
+  commitNew(); $('#collWrap').classList.add('off');
+  const names = COLL.list.filter((c) => COLL.added.has(c.id)).map((c) => c.name);
+  if (names.length) setTimeout(() => toast('Saved to ' + names.join(', ')), 250);
+}
+function collClick(t) {
+  if ('collopen' in t.dataset) { if (COLL.target) openColl(COLL.target); return true; }
+  if ('collclose' in t.dataset) { closeColl(); return true; }
+  if ('collnew' in t.dataset) { if (COLL.list.some((x) => x.edit)) return true;
+    COLL.list.splice(1, 0, { id: 'c' + Date.now(), name: '', img: 'assets/nfc/card-rdl.jpg', edit: true }); renderColl(); return true; }
+  if (t.dataset.collid) {
+    const b = COLL.target, k = collKey(b), id = t.dataset.collid;
+    if (id === 'saved') { setSaved(b, false); COLL.added.clear(); $('#collWrap').classList.add('off'); setTimeout(() => toast('Removed from your library'), 250); return true; }
+    const m = COLL.mem[k] = COLL.mem[k] || new Set();
+    if (m.has(id)) { m.delete(id); COLL.added.delete(id); } else { m.add(id); COLL.added.add(id); }
+    renderColl(); return true;
+  }
+  return false;
+}
+// long press (~0.45s) on any save icon opens the sheet; the click that follows is swallowed
+let lpTimer = null, lpFired = false;
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.save, .rsave'); if (!b || b.dataset.rtadd) return;
+  lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(() => { lpFired = true; openColl(b); }, 450);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(lpTimer), true));
+document.addEventListener('click', (e) => { if (lpFired && e.target.closest('.save, .rsave')) { lpFired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('.save, .rsave')) e.preventDefault(); });
 // saved = the bookmark fills: black on light screens, white on the story
 function syncSave() {
   $$('.save').forEach((b) => {
@@ -1190,9 +1289,8 @@ function browseClick(t) {
   if (t.dataset.catpp) { const v = t.dataset.catpp; BR.catPP.has(v) ? BR.catPP.delete(v) : BR.catPP.add(v); renderCat(); return true; }
   if ('mnone' in t.dataset) { toast('Not built yet: try Smith Machine or Romanian Deadlifts'); return true; }
   if (t.classList.contains('rsave')) {
-    const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on);
-    t.querySelector('img').src = on ? 'assets/nfc/icon-save-on.svg' : 'assets/nfc/icon-save.svg';
-    toast(on ? 'Saved to your library' : 'Removed from your library'); return true;
+    const on = !isSaved(t); setSaved(t, on); COLL.target = t;
+    toast(on ? 'Saved' : 'Removed from your library', on ? 'coll' : null); return true;
   }
   return false;
 }
@@ -1335,6 +1433,8 @@ function renderRoutine() {
 // ---------------------------------------------------------------- events
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
+  if (t.closest('#collWrap, #toast') && collClick(t)) return;
+  if (t.closest('#collWrap') && t.dataset.go) { $('#collWrap').classList.add('off'); }
   if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
     renderRoutine(); ROUT.playing = wasPlaying; ROUT.cur = cur; ROUT.done = done; syncPlaylist(); toast(`${n} added to ${PL_NAME}`); return; }
   if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i !== ROUT.cur) { ROUT.cur = i; ROUT.folded = false; syncPlaylist(true); } return; }
@@ -1374,7 +1474,7 @@ document.addEventListener('click', (e) => {
   if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('exercise'); return; }
   if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
   if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
-  if (t.classList.contains('save')) { state.saved = !state.saved; syncSave(); toast(state.saved ? 'Saved to your library' : 'Removed from your library'); return; }
+  if (t.classList.contains('save')) { setSaved(t, !state.saved); COLL.target = t; toast(state.saved ? 'Saved' : 'Removed from your library', state.saved ? 'coll' : null); return; }
 });
 $('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
 const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
