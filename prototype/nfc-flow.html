@@ -381,7 +381,7 @@
   .br-clear { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
   .br-clear img { width: 20px; height: 20px; }
   .br-clear[hidden] { display: none; }
-  #brHome { display: flex; flex-direction: column; gap: 36px; margin-top: 16px; }
+  #brHome { display: flex; flex-direction: column; gap: 40px; margin-top: 16px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
   .br-tiles { display: grid; grid-template-columns: repeat(4, 76px); justify-content: space-between; row-gap: 16px; }   /* 4 + 4, outer circles flush with the 16px gutter */
   .br-tiles::-webkit-scrollbar { display: none; }
@@ -426,7 +426,7 @@
   .h2-hello { position: absolute; left: 16px; top: 191px; display: flex; flex-direction: column; gap: 7px; width: 160px; }
   .h2-hello p { font-weight: 400; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }   /* small date, one size up, ink, one line */
   .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
-  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 32px; }
+  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 40px; padding-bottom: 32px; }
   .h2-sec { display: flex; flex-direction: column; gap: 12px; }
   .h2-sec .sub { font-size: 14px; line-height: 17px; color: var(--ink-muted); }
   .h2-tl { display: flex; justify-content: space-between; align-items: center; }
@@ -551,7 +551,7 @@
   .lib2-hero { position: absolute; left: 0; top: 0; width: 390px; height: 213px; background: var(--accent); overflow: hidden; }
   .lib2-hero img { width: 390px; height: 213px; display: block; }
   .lib2-title { position: absolute; left: 16px; top: 154px; font-weight: 600; font-size: 30px; line-height: 36px; }
-  .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 32px; }
+  .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 40px; padding-bottom: 32px; }
   .lib2-sec { display: flex; flex-direction: column; gap: 12px; }
   .wk2 { display: flex; justify-content: space-between; }
   .wd { width: 47px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -1135,7 +1135,7 @@ function route() {
     if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; LIB.sel = null; renderWeek(); } renderHome(); }
     if (name === 'library') renderLib();
     if (name === 'end') syncEnd();
-    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; const fresh = n && HOME_DAYS[n] && n !== ROUT.key; if (n && HOME_DAYS[n]) ROUT.key = n; if (fresh || !$('#rtRows').children.length) { ROUT.playing = false; renderRoutine(); } else syncPlaylist(); }
+    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; const fresh = n && dayOf(n) && (n !== ROUT.key || n.startsWith('c-')); if (n && dayOf(n)) ROUT.key = n; if (fresh || !$('#rtRows').children.length) { ROUT.playing = false; renderRoutine(); } else syncPlaylist(); }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
@@ -1200,12 +1200,22 @@ const COLL = { target: null, list: [
   { id: 'legs', name: 'Leg day ideas', img: 'assets/nfc/card-squat.jpg' },
   { id: 'back', name: 'Back + biceps', img: 'assets/nfc/routine-hero.jpg' },
   { id: 'next', name: 'Try next week', img: 'assets/nfc/card-bench.jpg' },
-  { id: 'form', name: 'Form checks', img: 'assets/nfc/home-legpress.png' },
 ], mem: {}, added: new Set(), editing: false };
 // seed: what's already saved, and in which collections
-[['Leg Press', ['legs']], ['Smith Chair Squat', ['legs']], ['Leg Extensions', ['legs']], ['Hip Thrust', ['legs', 'form']],
- ['Lat Pulldown', ['back']], ['Seated Row', ['back']], ['Assisted Pull-up', ['back']], ['Face Pulls', ['back', 'next']],
- ['Bench Press', ['next']], ['Shoulder Press', ['next']], ['Romanian Deadlifts', ['form']]].forEach(([n, ids]) => { COLL.mem[n] = new Set(ids); });
+Object.entries({
+  legs: ['Squats', 'Leg Press', 'Hip Thrust', 'Leg Extensions', 'Romanian Deadlifts'],
+  back: ['Lat Pulldown', 'Single Arm Row', 'Bent Over Row', 'Bicep Curls', 'Face Pulls'],
+  next: ['Chest Fly', 'Cable Crunch', 'Back Extensions', 'Tricep Pushdowns'],
+}).forEach(([id, names]) => names.forEach((n) => (COLL.mem[n] = COLL.mem[n] || new Set()).add(id)));
+// a collection opens in the routine page format (key "c-<id>"), minus the "Planned for" pill
+function collDay(key) {
+  const id = key.slice(2), c = COLL.list.find((x) => x.id === id); if (!c) return null;
+  const names = Object.keys(COLL.mem).filter((n) => id === 'saved' || COLL.mem[n].has(id));
+  const meta = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n) || {};
+  return { name: id === 'saved' ? 'All saved' : c.name, cover: c.img, more: '', items: names.map((n) => [n, meta(n).meta || '', imgOf(n)]),
+    muscles: [...new Set(names.flatMap((n) => meta(n).m || []))] };
+}
+const dayOf = (key) => HOME_DAYS[key] || (key && key.startsWith('c-') ? collDay(key) : null);
 const imgOf = (n) => { for (const d of Object.values(HOME_DAYS)) { const it = d.items.find((x) => x[0] === n); if (it) return it[2]; }
   const w = BR_ITEMS.find((x) => x.n === n); return w ? w.img : (n === 'Romanian Deadlifts' ? 'assets/rdl/step-1.jpg' : ''); };
 const collKey = (b) => b.classList.contains('save') ? 'Romanian Deadlifts' : (b.getAttribute('aria-label') || '').replace(/^Save(d)? /, '');
@@ -1422,7 +1432,7 @@ function renderLib() {
   const thumbs = (names) => { const im = names.map(imgOf).filter(Boolean).slice(0, 4); while (im.length < 4) im.push(''); return im.map((x) => `<i>${x ? `<img src="${x}" alt="">` : ''}</i>`).join(''); };
   const all = Object.keys(COLL.mem);
   const tiles = [{ id: 'saved', name: 'All saved', items: all }].concat(COLL.list.filter((c) => c.id !== 'saved').map((c) => ({ id: c.id, name: c.name, items: all.filter((n) => COLL.mem[n].has(c.id)) })));
-  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" ${t.id === 'saved' ? 'data-go="saved"' : `data-collview="${t.id}"`}><span class="cv4">${thumbs(t.items)}</span>` +
+  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" data-go="routine/c-${t.id}"><span class="cv4">${thumbs(t.items)}</span>` +
     `<b>${t.name}</b><span class="sb">${t.items.length} exercise${t.items.length === 1 ? '' : 's'}</span></button>`).join('');
 }
 function renderHome() {
@@ -1489,7 +1499,7 @@ function homeClick(t) {
   if ('wkedit' in t.dataset) { HOME.editing = !HOME.editing; renderWeek(); return true; }
   if (t.dataset.wday) { LIB.sel = t.dataset.wday; renderWeek(); return true; }
   if ('planner' in t.dataset) { toast('Routine planner: not built yet'); return true; }
-  if ('collmanage' in t.dataset || t.dataset.collview) { toast('Collections: not built yet'); return true; }
+  if ('collmanage' in t.dataset) { toast('Collections: not built yet'); return true; }
   if (t.dataset.wk) { const k = t.dataset.wk; WEEK[k] = CYCLE[(CYCLE.indexOf(WEEK[k]) + 1) % CYCLE.length]; renderWeek(); renderHome();
     toast(WEEK[k] ? `${WEEKDAYS.find((w) => w[0] === k)[2]}: ${HOME_DAYS[WEEK[k]].name}` : `${WEEKDAYS.find((w) => w[0] === k)[2]}: rest`); return true; }
   if ('ask' in t.dataset) { askOpen(true); return true; }
@@ -1530,7 +1540,7 @@ function syncPlaylist(scroll) {
   if (scroll && ROUT.playing) { const row = $$('#rtRows .pl-row')[ROUT.cur]; const sc = $('[data-screen="routine"] .r-scroll'); setTimeout(() => sc.scrollTo({ top: sc.scrollTop + (row.getBoundingClientRect().top - sc.getBoundingClientRect().top) / (sc.getBoundingClientRect().height / sc.clientHeight) - 110, behavior: 'smooth' }), 80); }
 }
 function openLog() {
-  const n = PLAYLIST[ROUT.cur], last = (HOME_DAYS[ROUT.key].items.find((x) => x[0] === n) || [])[1] || '';
+  const n = PLAYLIST[ROUT.cur], last = (dayOf(ROUT.key).items.find((x) => x[0] === n) || [])[1] || '';
   $('#logSheet').innerHTML = `<span class="grab"></span><h2>${n}</h2><p class="lt">Last time · 40 kg × 10</p>` +
     `<div class="log-grid"><span class="label">Set</span><span class="label">kg</span><span class="label">Reps</span><span></span>` +
     [1, 2, 3].map((k) => `<span class="n">0${k}</span><input inputmode="decimal" value="40" aria-label="Set ${k} kg"><input inputmode="numeric" value="10" aria-label="Set ${k} reps">` +
@@ -1539,13 +1549,13 @@ function openLog() {
   $('.log-wrap').classList.remove('log-off');
 }
 function renderRoutine() {
-  const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
+  const d = dayOf(ROUT.key) || HOME_DAYS.pull;
   const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []).concat(ROUT.extra[ROUT.key] || []);
   const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
-  $('#rtHero').src = coverOf(ROUT.key);
+  $('#rtHero').src = d.cover || coverOf(ROUT.key);
   const pf = plannedFor(ROUT.key); $('#rtUsed').textContent = pf; $('#rtUsed').hidden = !pf;
   $('#rtTitle').textContent = d.name; $('#rtBarT').textContent = d.name;
-  $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
+  $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull' && !d.cover);
   $('#rtMeta').textContent = `${names.length} exercises`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
