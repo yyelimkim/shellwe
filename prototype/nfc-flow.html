@@ -454,10 +454,11 @@
   /* near-full-screen panel that grows out of the hexagon button (bottom right): the clip opens from the button's box,
      a lime wash (the button's colour) fades off, then the content settles in */
   .ask-sheet { left: 0; top: 54px; width: 390px; height: 790px; z-index: 9; padding: 20px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
-               clip-path: inset(0 round var(--radius-xl) var(--radius-xl) 0 0); transition: clip-path .52s cubic-bezier(.32,.72,0,1); }
+               clip-path: inset(0 round var(--radius-xl) var(--radius-xl) 0 0); transition: clip-path .52s cubic-bezier(.32,.72,0,1), visibility 0s; }
   .ask-sheet::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; transition: opacity .38s ease .06s; z-index: 1; }
   .ask-sheet > * { transition: opacity .3s ease .16s, transform .42s cubic-bezier(.32,.72,0,1) .12s; }
-  .ask-off .ask-sheet { clip-path: inset(634px 11px 83px 300px round 36px); pointer-events: none; transition-duration: .4s; }
+  .ask-off .ask-sheet { clip-path: inset(648.5px 28.5px 97.5px 317.5px round 22px); pointer-events: none; visibility: hidden;
+                        transition: clip-path .4s cubic-bezier(.32,.72,0,1), visibility 0s .4s; }
   .ask-off .ask-sheet::before { opacity: 1; transition: opacity .2s ease .1s; }
   .ask-off .ask-sheet > * { opacity: 0; transform: translateY(14px); transition: opacity .12s ease, transform .3s ease; }
   .ask-head .x { margin-left: auto; width: 40px; height: 40px; margin-right: -8px; flex: none; display: grid; place-items: center; }
