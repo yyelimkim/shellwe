@@ -648,7 +648,9 @@
   .wd.ed .slot svg { width: 52px; height: 52px; display: block; }
   .wd.ed .slot path { fill: var(--inverse); opacity: .08; }
   .wk2.dragging .wd.src .slot { opacity: 1; }                   /* the slot the hexagon came from */
-  .wk2.dragging .wd.ed.over .hx > svg:first-child { filter: brightness(.93); }   /* drop target: a touch darker */
+  .wk2.dragging .wd.ed.over .hx > svg:first-child { filter: brightness(.96); }   /* drop target: in between the blank and planned greys */
+  .wk2.dragging .wd.ed.over .dash { opacity: 1; }
+  .wk2.dragging .wd.ed.over .dash path { stroke: color-mix(in srgb, var(--line) 50%, var(--line-strong)); }
   .wk2.dragging .wd.src .hx { transition: none; pointer-events: none; z-index: 2; cursor: grabbing; }
   #dayCard { display: flex; flex-direction: column; gap: 18px; }
   .ed-h { font-weight: 600; font-size: 17px; line-height: 22px; }
