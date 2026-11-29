@@ -628,6 +628,41 @@
   .coll-row[aria-pressed="true"] .ck { background: var(--inverse); border-color: var(--inverse); }
   .coll-row[aria-pressed="true"] .ck img { opacity: 1; }
   .save, .rsave { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+
+  /* workout split edit mode (Figma 54:7207 / 54:7406) */
+  .edit-pl.on { background: var(--inverse); color: var(--on-inverse); }
+  .wd.ed .hx path { fill: var(--surface-100); }                  /* blank day */
+  .wd.ed.set .hx path { fill: var(--line); }                     /* a plan sits here */
+  .wd.ed[aria-pressed="true"] { color: var(--ink-muted); }
+  .wd.ed[aria-pressed="true"] .hx path { fill: var(--inverse); } /* selected: drag it to move */
+  .wd.ed .hx > img { position: relative; width: 16px; height: 16px; }
+  .wd.ed[aria-pressed="true"].set { touch-action: none; cursor: grab; }
+  .wd.ed .hx { transition: transform .18s cubic-bezier(.2,.8,.2,1); }
+  .wd.ed .dash { position: absolute; left: -2.5px; top: -2.5px; width: 57px; height: 57px; opacity: 0; transition: opacity .15s; }
+  .wd.ed .dash path { fill: none; stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+  .wk2.dragging .wd.ed:not(.set) .dash { opacity: 1; }          /* blank spaces you can drop on */
+  .wk2.dragging .wd.ed.over .dash { opacity: 1; }
+  .wk2.dragging .wd.ed.over .dash path { stroke: var(--line-strong); }
+  .wk2.dragging .wd.src .hx { transition: none; pointer-events: none; z-index: 2; cursor: grabbing; }
+  #dayCard { display: flex; flex-direction: column; gap: 18px; }
+  .ed-h { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .ed-card { position: relative; width: 358px; height: 128px; border-radius: var(--radius-lg); outline: 1px dashed var(--line); outline-offset: 2px; }
+  .ed-card .dcard { position: absolute; inset: 0; }
+  .ed-card .frost { position: absolute; inset: 0; background: rgba(227,227,227,.7); -webkit-backdrop-filter: blur(3.1px); backdrop-filter: blur(3.1px); }
+  .ed-card .swap { position: absolute; left: 0; right: 0; top: 53px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink); }
+  .ed-card .swap img { width: 21px; height: 21px; }
+  .ed-card .trash { position: absolute; right: 4px; top: 3px; width: 40px; height: 40px; display: grid; place-items: center; }
+  .ed-card .trash img { width: 20px; height: 20px; }
+  .ed-add { position: absolute; inset: 0; border-radius: inherit; background: var(--surface-100); display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink-muted); }
+  .ed-add img { width: 20px; height: 20px; }
+  /* select a collection sheet */
+  #pickWrap .coll-scrim { opacity: .57; background: #000; }
+  #pickWrap.off .coll-scrim { opacity: 0; }
+  #pickWrap .coll { height: 542px; max-height: none; padding-top: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+  .pick-head { position: relative; height: 70px; flex: none; display: flex; justify-content: center; align-items: center; }
+  .pick-head h2 { font-weight: 500; font-size: 16px; line-height: 18px; }
+  .pick-head .x { position: absolute; left: -6px; top: 15px; width: 40px; height: 40px; display: grid; place-items: center; }
+  .pick-sec { margin: 8px 0 4px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
@@ -916,7 +951,7 @@
         <h1 class="lib2-title">Yelim’s Library</h1>
         <div class="lib2-col">
           <div class="lib2-sec">
-            <div class="h-row"><p class="h-title">Workout split 1</p><button class="edit-pl" id="editRt" data-planedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
+            <div class="h-row"><p class="h-title">Workout split 1</p><button class="edit-pl" id="editRt" data-libedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
             <div class="wk2" id="week"></div>
             <div id="dayCard"></div>
           </div>
@@ -975,6 +1010,7 @@
     <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
     <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><button class="toast-act" id="toastAct">View</button></div>
     <div class="coll-wrap off" id="planWrap"><button class="coll-scrim" data-planclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="planT"><button class="grab" data-planclose aria-label="Close"></button><div class="coll-head"><button class="back" id="planBack" data-planback aria-label="Back" hidden><img src="assets/nfc/icon-back.svg" alt="" width="24" height="24"></button><h2 id="planT">Edit workout split</h2></div><div id="planList"></div></div></div>
+    <div class="coll-wrap off" id="pickWrap"><button class="coll-scrim" data-pickclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="pickT"><div class="pick-head"><button class="x" data-pickclose aria-label="Close"><img src="assets/nfc/icon-x-ink.svg" alt="" width="24" height="24"></button><h2 id="pickT">Select a collection</h2></div><div id="pickList"></div></div></div>
     <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
   </div></div>
 
@@ -1414,7 +1450,82 @@ const LIB = { sel: null };
 (() => { const sc = document.querySelector('[data-screen="routine"] .r-scroll'); if (!sc) return;
   const upd = () => sc.closest('.screen').classList.toggle('r-solid', sc.scrollTop > 300);
   sc.addEventListener('scroll', upd, { passive: true }); })();
+// edit plan mode: changes go to a draft until "Save changes"
+const LED = { on: false, draft: null, sel: null, drag: null };
+const DASH_HEX = WD_HEX.replace('<svg ', '<svg class="dash" ');
+function renderWeekEdit() {
+  const D = LED.draft, sel = LED.sel;
+  $('#editRt').hidden = false; $('#editRt').classList.add('on');
+  $('#editRt').innerHTML = 'Save changes<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16">';
+  $('#week').innerHTML = WEEKDAYS.map(([k, short, long]) => {
+    const on = k === sel, r = D[k];
+    const ic = on ? (r ? 'icon-grip-h.svg' : 'icon-plus-white.svg') : r ? '' : 'icon-plus-subtle.svg';
+    return `<button class="wd ed${r ? ' set' : ''}" data-wday="${k}" aria-pressed="${on}" aria-label="${long}${r ? ': ' + HOME_DAYS[r].name : ': nothing planned'}${on && r ? '. Drag to move' : ''}">${short[0]}` +
+      `<span class="hx">${WD_HEX}${DASH_HEX}${ic ? `<img src="assets/nfc/${ic}" alt="">` : ''}</span></button>`; }).join('');
+  const r = D[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
+  $('#dayCard').innerHTML = `<p class="ed-h">Edit ${long} plan</p><div class="ed-card">` + (r
+    ? `<button class="dcard" data-pick aria-label="Switch ${long}'s plan, now ${HOME_DAYS[r].name}"><img class="bgi" src="assets/nfc/lib-card-${r}.png?v=5" alt="">` +
+      `<span class="nm">${HOME_DAYS[r].name}</span><span class="sb">${long} plan</span><span class="frost"></span>` +
+      `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt="">${HOME_DAYS[r].name}</span></button>` +
+      `<button class="trash" data-plclear aria-label="Remove ${long}'s plan"><img src="assets/nfc/icon-trash-ink.svg" alt=""></button>`
+    : `<button class="ed-add" data-pick><img src="assets/nfc/icon-plus-muted.svg" alt="">Add a plan</button>`) + '</div>';
+}
+function renderPick() {
+  const D = LED.draft, sel = LED.sel, cur = D[sel];
+  const row = (key) => { const d = HOME_DAYS[key], other = WEEKDAYS.filter((w) => w[0] !== sel && D[w[0]] === key).map((w) => w[2]);
+    return `<button class="coll-row" data-pickkey="${key}" aria-pressed="${key === cur}"><span class="th"><img src="${coverOf(key)}" alt=""></span>` +
+      `<span class="tx"><b>${d.name}</b><span>${countOf(key)} exercises${other.length ? ' · Assigned for ' + other.join(', ') : ''}</span></span>` +
+      `<span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`; };
+  $('#pickList').innerHTML = `<p class="pick-sec">Your routines</p>` + Object.keys(HOME_DAYS).filter((k) => k !== 'rest').map(row).join('');
+}
+function libEditClick(t) {
+  if ('libedit' in t.dataset) {
+    if (!LED.on) { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); return true; }
+    Object.assign(WEEK, LED.draft); LED.on = false; LIB.sel = LED.sel; renderLib(); renderHome(); toast('Workout split saved'); return true;
+  }
+  if (!LED.on) return false;
+  if (t.dataset.wday && t.closest('#week')) { LED.sel = t.dataset.wday; renderWeek(); return true; }
+  if ('pick' in t.dataset) { renderPick(); $('#pickWrap').classList.remove('off'); return true; }
+  if ('pickclose' in t.dataset) { $('#pickWrap').classList.add('off'); return true; }
+  if (t.dataset.pickkey) { LED.draft[LED.sel] = t.dataset.pickkey; renderPick(); renderWeek(); setTimeout(() => $('#pickWrap').classList.add('off'), 180); return true; }
+  if ('plclear' in t.dataset) { LED.draft[LED.sel] = null; renderWeek(); return true; }
+  return false;
+}
+// drag the selected (black) hexagon onto another day: blank days show a dashed outline while it moves
+(() => {
+  const wk = document.getElementById('week');
+  let swallow = false;
+  wk.addEventListener('pointerdown', (e) => {
+    swallow = false;
+    const b = e.target.closest('.wd.ed.set[aria-pressed="true"]'); if (!b || !LED.on) return;
+    LED.drag = { b, k: b.dataset.wday, x0: e.clientX, y0: e.clientY, moved: false, over: null };
+    b.setPointerCapture(e.pointerId);
+  });
+  wk.addEventListener('pointermove', (e) => {
+    const g = LED.drag; if (!g) return;
+    const dx = e.clientX - g.x0, dy = e.clientY - g.y0;
+    if (!g.moved && Math.hypot(dx, dy) < 5) return;
+    if (!g.moved) { g.moved = true; wk.classList.add('dragging'); g.b.classList.add('src'); }
+    const sc = wk.getBoundingClientRect().width / wk.offsetWidth || 1;
+    g.b.querySelector('.hx').style.transform = `translate(${dx / sc}px, ${dy / sc}px) scale(1.08)`;
+    const hit = [...wk.querySelectorAll('.wd')].find((w) => { const r = w.getBoundingClientRect(); return w !== g.b && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top - 20 && e.clientY <= r.bottom + 20; });
+    if (g.over !== hit) { g.over && g.over.classList.remove('over'); g.over = hit || null; hit && hit.classList.add('over'); }
+  });
+  const end = () => {
+    const g = LED.drag; if (!g) return; LED.drag = null;
+    wk.classList.remove('dragging');
+    if (!g.moved) return;
+    swallow = true;
+    if (g.over) { const to = g.over.dataset.wday, D = LED.draft; [D[g.k], D[to]] = [D[to], D[g.k]]; LED.sel = to; }
+    renderWeek();
+  };
+  wk.addEventListener('pointerup', end); wk.addEventListener('pointercancel', end);
+  wk.addEventListener('click', (e) => { if (swallow) { e.stopImmediatePropagation(); e.preventDefault(); swallow = false; } }, true);
+})();
 function renderWeek() {
+  if (LED.on) { renderWeekEdit(); return; }
+  $('#editRt').classList.remove('on');
+  $('#editRt').innerHTML = 'Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17">';
   const sel = LIB.sel || HOME.today;
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
     `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
@@ -1423,7 +1534,7 @@ function renderWeek() {
   $('#editRt').hidden = fresh;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
-  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-planedit'}>` +
+  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
     `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=5" alt="">` +
     `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}</span><span class="sb">${sub}</span></button>`;
 }
@@ -1578,6 +1689,7 @@ function renderRoutine() {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.closest('#collWrap, #toast') && collClick(t)) return;
+  if (libEditClick(t)) return;
   if (planClick(t)) return;
   if (t.closest('#collWrap') && t.dataset.go) { $('#collWrap').classList.add('off'); }
   if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
