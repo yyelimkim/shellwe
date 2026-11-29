@@ -685,6 +685,13 @@
   .ed-card .trash img { width: 20px; height: 20px; }
   .ed-add { position: absolute; inset: 0; border-radius: inherit; background: var(--surface-100); display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink-muted); }
   .ed-add img { width: 20px; height: 20px; }
+  /* edit mode: hand-off to the guided planner (Figma 54:7659) */
+  .plan-new { position: relative; width: 358px; height: 62px; border-radius: var(--radius-lg); background: var(--accent); overflow: hidden; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; text-align: left; }
+  .plan-new .bg { position: absolute; left: 0; top: 0; width: 360px; height: 62px; }   /* lime + halftone corner, 2x export */
+  .plan-new span { position: relative; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--on-accent); }
+  .plan-new .chev { position: relative; }
+  .led-in .plan-new { animation: ledPop .36s cubic-bezier(.2,.8,.2,1) both .14s; }
+  .led-out .plan-new { animation: ledOutF .18s ease-in both; }
   /* select a collection sheet */
   #pickWrap .coll-scrim { opacity: .57; background: #000; }
   #pickWrap.off .coll-scrim { opacity: 0; }
@@ -1553,7 +1560,8 @@ function renderWeekEdit() {
       `<span class="nm">${nameOf(r)}</span><span class="sb">${long} plan</span><span class="frost"></span>` +
       `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt="">${nameOf(r)}</span></button>` +
       `<button class="trash" data-plclear aria-label="Remove ${long}'s plan"><img src="assets/nfc/icon-trash-ink.svg" alt=""></button>`
-    : `<button class="ed-add" data-pick><img src="assets/nfc/icon-plus-muted.svg" alt="">Add a plan</button>`) + '</div>';
+    : `<button class="ed-add" data-pick><img src="assets/nfc/icon-plus-muted.svg" alt="">Add a plan</button>`) + '</div>' +
+    `<button class="plan-new" data-planner><img class="bg" src="assets/nfc/lib-planner-bg.png?v=1" alt=""><span>Start new plan based on your needs</span><img class="chev" src="assets/nfc/home2-head-chevron.svg" alt="" width="6" height="12"></button>`;
 }
 function renderPick() {
   const D = LED.draft, sel = LED.sel, cur = D[sel];
