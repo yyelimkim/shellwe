@@ -587,6 +587,15 @@
   .swc span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   /* routine page: which day(s) this routine is planned for */
   .r-hero { position: relative; }
+  /* past the hero, the routine page turns into the global nav bar: white bar, centered title, ink icons */
+  .r-bar { position: absolute; left: 0; top: 0; width: 390px; height: 92px; background: var(--bg); z-index: 2; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  .r-bar-t { z-index: 3; opacity: 0; transition: opacity .2s; }
+  .r-time { color: var(--on-inverse); z-index: 3; transition: color .2s; }
+  .r-ic img { grid-area: 1 / 1; transition: opacity .2s; }
+  .r-ic .dk { opacity: 0; }
+  .r-solid .r-bar, .r-solid .r-bar-t, .r-solid .r-ic .dk { opacity: 1; }
+  .r-solid .r-ic img:not(.dk) { opacity: 0; }
+  .r-solid .r-time { color: var(--ink); }
   .r-used { position: absolute; left: 16px; bottom: 13px; padding: 6px 10px; border-radius: var(--radius-pill); background: var(--bg); font-size: 14px; line-height: 18px; color: var(--ink); }
   /* home: routine header = name + count, small chevron (Figma 7:873) */
   .h2-head { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; }
@@ -955,10 +964,12 @@
           <div class="br-rows" id="rtSwitch"></div>
         </div>
       </div>
-      <div class="abs time" style="color:#fff">9:41</div>
+      <div class="r-bar" aria-hidden="true"></div>
+      <p class="abs title-bar r-bar-t" id="rtBarT" aria-hidden="true">Pull Day</p>
+      <div class="abs time r-time">9:41</div>
       <div class="log-wrap log-off"><button class="abs scrim" data-logclose aria-label="Close"></button><div class="abs log-sheet" id="logSheet" role="dialog" aria-label="Log sets"></div></div>
-      <button class="hit" style="left:6px;top:42px" data-rback aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
-      <button class="hit" style="left:338px;top:36px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""></button>
+      <button class="hit r-ic" style="left:6px;top:42px" data-rback aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""><img class="dk" src="assets/nfc/icon-back.svg" alt=""></button>
+      <button class="hit r-ic" style="left:338px;top:42px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""><img class="dk" src="assets/nfc/icon-more.svg" alt=""></button>
     </section>
 
     <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
@@ -1389,6 +1400,10 @@ const coverOf = (key) => key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'asset
 const daysFor = (key) => WEEKDAYS.filter((w) => WEEK[w[0]] === key).map((w) => w[2]);
 const plannedFor = (key) => { const ds = daysFor(key); return ds.length ? 'Planned for ' + (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' and ' + ds[ds.length - 1] : ds[0]) : ''; };
 const LIB = { sel: null };
+// routine page: solid nav bar once the title has scrolled up under it
+(() => { const sc = document.querySelector('[data-screen="routine"] .r-scroll'); if (!sc) return;
+  const upd = () => sc.closest('.screen').classList.toggle('r-solid', sc.scrollTop > 300);
+  sc.addEventListener('scroll', upd, { passive: true }); })();
 function renderWeek() {
   const sel = LIB.sel || HOME.today;
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
@@ -1529,7 +1544,7 @@ function renderRoutine() {
   const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
   $('#rtHero').src = coverOf(ROUT.key);
   const pf = plannedFor(ROUT.key); $('#rtUsed').textContent = pf; $('#rtUsed').hidden = !pf;
-  $('#rtTitle').textContent = d.name;
+  $('#rtTitle').textContent = d.name; $('#rtBarT').textContent = d.name;
   $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
   $('#rtMeta').textContent = `${names.length} exercises`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
