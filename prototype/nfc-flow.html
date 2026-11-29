@@ -1509,8 +1509,11 @@ function renderPick() {
       `<span class="tx"><b>${d.name}</b><span>${countOf(key)} exercises${other.length ? ' · Assigned for ' + other.join(', ') : ''}</span></span>` +
       `<span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`; };
   const mine = COLL.list.filter((c) => c.id !== 'saved' && !c.edit).map((c) => 'c-' + c.id);   /* "All saved" isn't a plan */
-  $('#pickList').innerHTML = `<p class="pick-sec">Your collections</p>` + mine.map(row).join('') +
-    `<p class="pick-sec">Suggested by Shellwe</p>` + Object.keys(HOME_DAYS).filter((k) => k !== 'rest').map(row).join('');
+  // suggestions: Shellwe routines not already in the week (the day being edited keeps its own), 3 at most
+  const used = new Set(WEEKDAYS.filter((w) => w[0] !== sel).map((w) => D[w[0]]));
+  const sugg = Object.keys(HOME_DAYS).filter((k) => k !== 'rest' && !used.has(k)).slice(0, 3);
+  $('#pickList').innerHTML = (sugg.length ? `<p class="pick-sec">Suggested by Shellwe</p>` + sugg.map(row).join('') : '') +
+    `<p class="pick-sec">Your collections</p>` + mine.map(row).join('');
 }
 // one-shot class on the workout split section: 'led-in' animates the new state in, 'led-out' fades the edit layer away
 function ledAnim(c) { const sec = $('#week').closest('.lib2-sec'); sec.classList.remove('led-in', 'led-out'); void sec.offsetWidth; sec.classList.add(c);
