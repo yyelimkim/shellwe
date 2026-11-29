@@ -450,7 +450,8 @@
                transition: transform .3s cubic-bezier(.2,.8,.2,1); }
   .ask-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
   .ask-head { display: flex; align-items: center; gap: 12px; }
-  .ask-head img { width: 44px; height: auto; }
+  .ask-head .ask-ic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }   /* temporary: Shellwe glyph (Figma 1:3064) instead of the mascot */
+  .ask-head .ask-ic img { width: 25px; height: 23px; }
   .ask-head b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
   .ask-head span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .ask-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
@@ -874,7 +875,7 @@
         <button class="abs scrim" data-askclose aria-label="Close"></button>
         <div class="abs ask-sheet" role="dialog" aria-label="Ask Shellwe">
           <span class="grab"></span>
-          <div class="ask-head"><img src="assets/nfc/mascot.png" alt=""><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div></div>
+          <div class="ask-head"><span class="ask-ic"><img src="assets/nfc/ask-glyph.svg" alt=""></span><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div></div>
           <div class="ask-log" id="askLog"><p class="bot">Hi Yelim! What do you want to know?</p></div>
           <div class="ask-sugg" id="askSugg"></div>
           <label class="br-search ask-in"><input id="askInput" placeholder="Ask anything" autocomplete="off"><button class="ask-send" data-asksend aria-label="Send">↑</button></label>
