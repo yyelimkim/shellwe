@@ -575,6 +575,9 @@
   .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
   .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
+  .edit-rt { width: 358px; gap: 8px; }   /* edit / switch / build: a button, not a card */
+  .coll-row .th.plus { display: grid; place-items: center; background: var(--surface-100); }
+  .coll-row .th.plus img { width: 24px; height: 24px; object-fit: contain; }
   .swc { display: flex; flex-direction: column; gap: 4px; width: 358px; padding: 23px 16px; border-radius: var(--radius-lg); background: var(--accent); text-align: left; }   /* compact (Figma 35:5362) */
   .swc b { font-weight: 600; font-size: 17px; line-height: 22px; color: var(--on-accent); }
   .swc span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -899,15 +902,15 @@
         <h1 class="lib2-title">Your library</h1>
         <div class="lib2-col">
           <div class="lib2-sec">
-            <div class="h-row"><p class="h-title">Workout split</p><button class="link" data-wkedit>Edit plan</button></div>
+            <div class="h-row"><p class="h-title">Workout split</p></div>
             <div class="wk2" id="week"></div>
             <div id="dayCard"></div>
+            <button class="btn secondary edit-rt" id="editRt" data-planedit><img src="assets/nfc/icon-pencil-ink.svg" alt="" width="18" height="18"><span>Edit routine</span></button>
           </div>
           <div class="lib2-sec" style="gap:16px">
             <div class="h-row"><p class="h-title">Saved collections</p><button class="link" data-collmanage>Manage</button></div>
             <div class="cl-grid" id="libColl"></div>
           </div>
-          <button class="swc" id="libSwitch" data-planner><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -958,6 +961,7 @@
 
     <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
     <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><button class="toast-act" id="toastAct">View</button></div>
+    <div class="coll-wrap off" id="planWrap"><button class="coll-scrim" data-planclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="planT"><button class="grab" data-planclose aria-label="Close"></button><div class="coll-head"><h2 id="planT">Edit routine</h2></div><div id="planList"></div></div></div>
     <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
   </div></div>
 
@@ -1385,15 +1389,15 @@ const plannedFor = (key) => { const ds = daysFor(key); return ds.length ? 'Plann
 const LIB = { sel: null };
 function renderWeek() {
   const sel = LIB.sel || HOME.today;
-  $('[data-wkedit]').textContent = HOME.editing ? 'Done' : 'Edit plan';
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
     `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
   const r = WEEK[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
   const fresh = !WEEKDAYS.some((w) => WEEK[w[0]]);   // no routine planned yet (first-time user)
-  $('#libSwitch').hidden = fresh;
+  $('#editRt').hidden = fresh;
+  $('#editRt span').textContent = `Edit ${long}'s routine`;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? plannedFor(r) : 'Nothing planned';
-  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-wkedit'}>` +
+  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-planedit'}>` +
     `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=3" alt="">` +
     `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}${r && !HOME.editing ? '<img src="assets/nfc/icon-chevron-sm.svg" alt="">' : ''}</span><span class="sb">${sub}</span></button>`;
 }
@@ -1432,6 +1436,28 @@ const ASK = [
 ];
 const askSay = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; $('#askLog').appendChild(p); $('#askLog').scrollTop = 1e6; };
 function askOpen(open) { $('.ask-wrap').classList.toggle('ask-off', !open); if (open) $('#askSugg').innerHTML = ASK.map(([q], i) => `<button class="chip" data-askq="${i}">${q}</button>`).join(''); }
+
+// ---- edit routine sheet: switch the selected day to another routine, rest, or build a new one
+function renderPlan() {
+  const sel = LIB.sel || HOME.today, long = WEEKDAYS.find((w) => w[0] === sel)[2], cur = WEEK[sel] || 'rest';
+  $('#planT').textContent = `Edit ${long}'s routine`;
+  const row = (key) => { const d = HOME_DAYS[key];
+    return `<button class="coll-row" data-planpick="${key}" aria-pressed="${key === cur}"><span class="th"><img src="${coverOf(key)}" alt=""></span>` +
+      `<span class="tx"><b>${key === 'rest' ? 'Rest day' : d.name}</b><span>${key === 'rest' ? 'Nothing planned' : countOf(key) + ' exercises'}</span></span>` +
+      `<span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`; };
+  $('#planList').innerHTML = `<button class="coll-row" data-planner><span class="th plus"><img src="assets/nfc/icon-plus-ink.svg" alt=""></span>` +
+    `<span class="tx"><b>Build a new routine</b><span>Start from scratch</span></span></button>` +
+    Object.keys(HOME_DAYS).filter((k) => k !== 'rest').concat('rest').map(row).join('');
+}
+function planClick(t) {
+  if ('planedit' in t.dataset) { renderPlan(); $('#planWrap').classList.remove('off'); return true; }
+  if ('planclose' in t.dataset) { $('#planWrap').classList.add('off'); return true; }
+  if (t.dataset.planpick) { const sel = LIB.sel || HOME.today, k = t.dataset.planpick;
+    WEEK[sel] = k === 'rest' ? null : k; renderPlan(); renderLib(); renderHome();
+    setTimeout(() => { $('#planWrap').classList.add('off'); toast(`${WEEKDAYS.find((w) => w[0] === sel)[2]}: ${k === 'rest' ? 'rest day' : HOME_DAYS[k].name}`); }, 200); return true; }
+  if ('planner' in t.dataset && t.closest('#planWrap')) { $('#planWrap').classList.add('off'); }
+  return false;
+}
 function homeClick(t) {
   if ('wkedit' in t.dataset) { HOME.editing = !HOME.editing; renderWeek(); return true; }
   if (t.dataset.wday) { LIB.sel = t.dataset.wday; renderWeek(); return true; }
@@ -1515,6 +1541,7 @@ function renderRoutine() {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.closest('#collWrap, #toast') && collClick(t)) return;
+  if (planClick(t)) return;
   if (t.closest('#collWrap') && t.dataset.go) { $('#collWrap').classList.add('off'); }
   if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
     renderRoutine(); ROUT.playing = wasPlaying; ROUT.cur = cur; ROUT.done = done; syncPlaylist(); toast(`${n} added to ${PL_NAME}`); return; }
