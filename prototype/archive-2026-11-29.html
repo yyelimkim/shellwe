@@ -1,0 +1,1587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NFC Flow</title>
+<link rel="icon" href="../assets/brand/shellwe-logomark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Shellwe tokens (design system / Figma variables) */
+  :root {
+    --bg: #ffffff; --ink: #111111; --ink-muted: #646464; --ink-subtle: #9e9e9e; --surface-100: #f7f7f7; --surface-200: #f2f2f2;
+    --line: #e3e3e3; --line-strong: #8a8a8a; --model-ground: #f2f2f2;
+    --stage: #222222; --on-stage: #f2f2f2; --on-stage-muted: #a3a3a3; --inverse: #111111; --on-inverse: #ffffff;
+    --accent: #e5f476; --on-accent: #111111;
+    --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 24px; --radius-pill: 999px;   /* xl = bottom sheets */
+    --font: "Host Grotesk", system-ui, -apple-system, sans-serif;
+    --page: #e9e9e9; --panel-ink: #333;
+  }
+  @media (prefers-color-scheme: dark) { :root { --page: #161616; --panel-ink: #ccc; } }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--page); font-family: var(--font); -webkit-font-smoothing: antialiased; }
+  button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
+  p, h1, h2 { margin: 0; }
+
+  /* ---------- device frame: iPhone 390 x 844, scaled to fit ---------- */
+  .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
+  .device { width: 390px; height: 844px; position: relative; flex: none; transform-origin: center; }
+  .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
+
+  /* ---------- panel (desktop only) ---------- */
+  .panel { width: 240px; color: var(--panel-ink); font-size: 14px; line-height: 18px; flex: none; max-height: 100vh; overflow-y: auto; padding: 24px 8px 24px 0; overscroll-behavior: contain; scrollbar-width: thin; }   /* scrolls on its own */
+  .panel h1 { font-size: 20px; line-height: 26px; font-weight: 600; margin-bottom: 4px; }
+  .panel h2 { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; margin: 18px 0 6px; opacity: .6; font-weight: 600; }
+  .panel a { display: block; color: inherit; text-decoration: none; padding: 4px 8px; border-radius: 8px; }
+  .panel a:hover { background: rgba(127,127,127,.15); }
+  .panel a[aria-current="page"] { background: var(--ink); color: #fff; }
+  .panel label { display: flex; gap: 8px; align-items: center; padding: 4px 8px; cursor: pointer; }
+  .panel .tap { margin: 4px 8px 0; padding: 6px 12px; border-radius: 99px; background: var(--accent); color: #111; font-weight: 600; font-size: 12px; }
+  .panel .note { padding: 0 8px; opacity: .7; }
+  /* collapsible sections */
+  .panel details { margin-top: 12px; }
+  .panel summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 8px;
+                   font-size: 12px; letter-spacing: .04em; text-transform: uppercase; font-weight: 600; opacity: .6; }
+  .panel summary::-webkit-details-marker { display: none; }
+  .panel summary::after { content: ""; width: 7px; height: 7px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform .15s; margin-right: 4px; }
+  .panel details[open] > summary::after { transform: rotate(45deg); }
+  .panel summary:hover { background: rgba(127,127,127,.15); opacity: .85; }
+  .panel details > :not(summary) { margin-left: 0; }
+
+  /* ---------- shared ---------- */
+  .screen { position: absolute; inset: 0; display: none; overflow: hidden; color: var(--ink); background: var(--bg); }
+  .screen.on { display: block; }
+  .abs { position: absolute; }
+  .time { left: 32px; top: 14px; font-weight: 600; font-size: 15px; line-height: 22px; }
+  .hit { position: absolute; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; }
+  .hit img { width: 24px; height: 24px; display: block; }
+  .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; pointer-events: none; }   /* never blocks the back and save buttons */
+  .label { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .link { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
+  button.h-title { text-align: left; }
+  .rt-lime .hit img { filter: invert(1); }
+  .rt-lime > .time { color: var(--ink) !important; }
+  .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
+  .btn.primary { background: var(--inverse); color: var(--on-inverse); }
+  .btn.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); }
+  .btn.stage { background: var(--on-stage); color: var(--stage); }
+  .btn.tap { background: var(--accent); color: var(--on-accent); }
+  .btn:active, .card:active { transform: scale(.98); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { height: 36px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--line); font-weight: 600; font-size: 15px; line-height: 20px; }
+  .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
+
+  /* ---------- 1 · on scan (Figma 819:1875 → 819:1863) ---------- */
+  .s-scan { background: #000; }
+  .s-scan .art { left: 0; top: 0; width: 390px; height: 844px; object-fit: cover; }
+  .s-scan .dim { left: 0; top: 0; width: 390px; height: 844px;
+    background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,.38) 100%), rgba(0,0,0,.66); }
+  .s-scan .time { color: #fff; }
+  .s-scan .ring { left: 99px; top: 334px; width: 194px; height: 175px; }
+  .s-scan .mark { left: 177px; top: 409px; width: 37px; height: 33px; }
+  .s-scan .nm { left: 0; width: 390px; top: 683px; text-align: center; color: #fff; font-weight: 500; font-size: 26.34px; line-height: 32.93px; }
+  .s-scan .sub { left: 0; width: 390px; top: 726px; text-align: center; color: rgba(255,255,255,.75); font-size: 14px; line-height: 18px; }
+  /* Figma 819:1875 ↔ 819:1863: the ring pulses between big-and-tilted and small-and-upright, turning, until the page has loaded */
+  .s-scan.spinning .ring { animation: pulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
+  .s-scan.spinning .mark { animation: mark 1.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  /* two motions on separate properties: an eased pulse in size, and a constant clockwise turn */
+  @keyframes pulse { from { scale: 1.55; opacity: .7; } to { scale: 1; opacity: 1; } }
+  @keyframes turn { from { rotate: -30deg; } to { rotate: 330deg; } }
+  @keyframes mark { from { transform: scale(1.08); } to { transform: scale(1); } }
+
+  /* ---------- 2 · machine page, several exercises (Figma 819:1820) ---------- */
+  .hist { left: 16px; top: 92px; width: 358px; height: 62px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 16px; padding: 0 16px; text-align: left; }
+  .hist .t { flex: 1; font-weight: 500; font-size: 15px; line-height: 20px; }
+  .h1-q { left: 16px; top: 190px; font-weight: 500; font-size: 20px; line-height: 30px; }
+  .cards { left: 16px; top: 233px; width: 358px; display: flex; flex-direction: column; gap: 12px; }
+  .card { position: relative; height: 162px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff;
+          display: flex; flex-direction: column; justify-content: flex-end; padding: 12px 16px; text-align: left; }
+  .card img { position: absolute; max-width: none; pointer-events: none; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(242,242,242,0) 51.955%, var(--surface-100) 91.902%); }
+  .card .name, .card .mus { position: relative; z-index: 1; }
+  .card .name { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .card .mus { padding-top: 4px; }
+
+  /* ---------- 3 · exercise page (Figma 727:25) and after-guide versions (823:2562, 822:1997) ---------- */
+  .hero { position: relative; width: 358px; height: 397px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff; }
+  .hero img.pic { position: absolute; left: -21.79%; top: 13.57%; width: 143.58%; height: 72.87%; max-width: none; }
+  .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,247,247,0) 61.839%, #f7f7f7); }
+  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 23px; height: 23px; padding: 2.8px 1.9px; z-index: 1; }   /* original sound-off (Figma 1:896) */
+  .xname { font-weight: 600; font-size: 24px; line-height: 30px; }
+  .facts { display: flex; flex-direction: column; gap: 6px; }
+  .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
+  .fact img { flex: none; }
+  .h-sec { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .x-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .fixbar { position: absolute; left: 0; top: 0; width: 390px; height: 92px; background: var(--bg); z-index: 2; pointer-events: none; }   /* top bar stays put; content scrolls under it */
+  .fixbar ~ .time, .fixbar ~ .title-bar { z-index: 3; }
+  .fixbar ~ .x-scroll { z-index: 1; }
+  .x-scroll::-webkit-scrollbar { display: none; }
+  .x-body { position: relative; height: 1136px; }
+  .x-stack { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 19px; }
+  .x-blocks { display: flex; flex-direction: column; gap: 40px; }
+  .x-head { display: flex; flex-direction: column; gap: 14px; }
+  .x-focus { display: flex; flex-direction: column; gap: 8px; }
+  .lastline { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: var(--radius-md); background: var(--surface-100); }
+  .lastline .a { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .lastline .b { font-weight: 600; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
+  .setlog { display: flex; flex-direction: column; gap: 12px; }
+  .setrows { display: flex; flex-direction: column; gap: 8px; }
+  .setrow { display: flex; gap: 8px; align-items: center; }
+  .setrow .n { width: 40px; font-weight: 600; font-size: 15px; line-height: 22px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .setrow input { width: 126px; height: 44px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 0 12px; font: 600 17px/22px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; }
+  .setrow input::placeholder { color: var(--ink-subtle); }
+  .setrow .chk { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; }
+  .setrow .chk[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); }
+  .setrow .chk img { width: 24px; height: 24px; }
+  .sethead { display: flex; gap: 8px; } .sethead span:nth-child(1) { width: 40px; } .sethead span:nth-child(2), .sethead span:nth-child(3) { width: 126px; }
+  .scrim { left: 0; top: 0; width: 390px; height: 844px; background: var(--ink); opacity: .4; transition: opacity .25s; }
+  .sheet { left: 0; top: 579px; width: 390px; padding: 12px 16px 40px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .sheet .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
+  .sheet .txt { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .sheet .tt { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .sheet .bd { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .sheet-off .scrim { opacity: 0; pointer-events: none; }
+  .sheet-off .sheet { transform: translateY(110%); }
+
+  /* ---------- 5 · story (Figma 822:1957) ---------- */
+  .s-story { background: #000; color: #fff; }
+  .s-story .clip { left: -2px; top: 0; width: 392px; height: 723px; border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
+  .s-story .clip video, .s-story .clip img { width: 100%; height: 100%; object-fit: cover; display: block;
+    transform: scale(1.02); transform-origin: 50% 0; }   /* stretch the clip down so its floor edge sits under the fade */
+  .s-story .top { left: 0; top: 0; width: 390px; height: 140px; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0)); }
+  .s-story .time { color: #fff; }
+  .progress { left: 16px; top: 52px; width: 358px; height: 3px; display: flex; gap: 4px; }
+  .progress i { flex: 1; height: 3px; border-radius: var(--radius-pill); background: rgba(255,255,255,.35); overflow: hidden; position: relative; }
+  .progress i.done { background: #fff; }
+  .progress i.now b { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: #fff; animation: fill var(--dur, 4s) linear forwards; }
+  @keyframes fill { to { width: 100%; } }
+  .count { left: 16px; top: 72px; font-weight: 600; font-size: 14px; line-height: 18px; }
+  .s-story .fade { left: 0; top: 500px; width: 390px; height: 344px; background: linear-gradient(to bottom, rgba(34,34,34,0) 12%, rgba(34,34,34,.35) 22%, #222 35%); }
+  .s-story .cap { left: 16px; top: 635px; font-size: 14px; line-height: 18px; color: rgba(255,255,255,.6); }
+  .s-story .ex { left: 16px; top: 653px; width: 320px; font-weight: 500; font-size: 20px; line-height: 30px; }
+  .tapzones { position: absolute; left: 0; top: 90px; width: 390px; height: 754px; display: flex; }
+  .tapzones button { flex: 130; } .tapzones button:last-child { flex: 260; }
+  .tip { left: 116px; top: 695px; width: 258px; height: 114px; border-radius: var(--radius-pill); border: .5px solid #4a4a4a; background: linear-gradient(#232323, #262626);
+         padding: 12px 15px; text-align: left; display: flex; align-items: center; transition: opacity .2s, transform .2s; transform-origin: left bottom; }
+  .tip span { width: 223px; font-size: 16px; line-height: 22px; color: #fff; }
+  .tip img { position: absolute; left: 238.5px; top: 90.5px; width: 5px; height: 10px; transform: rotate(180deg); }
+  .tip-hidden .tip { opacity: 0; transform: scale(.9); pointer-events: none; }
+  .mascot { left: 12px; top: 695px; width: 111px; height: 115px; z-index: 2; }
+  .mascot img { width: 111px; height: 114.6px; display: block; }
+
+  /* ---------- 6 · end card (Figma 727:176) ---------- */
+  .s-end { background: var(--stage); color: var(--on-stage); }
+  .s-end .time { color: var(--on-stage); }
+  .s-end .progress i { background: var(--on-stage); }
+  .s-end .count { color: var(--on-stage); }
+  .s-end .bg { left: -91px; top: 0; width: 572px; height: 678px; opacity: .24; overflow: hidden; }
+  .s-end .bg img { position: absolute; left: 0; top: -11.29%; width: 100%; height: 134.29%; max-width: none; }
+  .s-end .fade { left: 0; top: 564px; width: 390px; height: 280px; background: linear-gradient(to bottom, rgba(34,34,34,0) 2.428%, #222 44.185%); }
+  .s-end .done { left: 16px; top: 333px; width: 358px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
+  /* brand title face: Riant Display (Adobe Fonts) from the local install, Host Grotesk if it is missing */
+  .s-end .done h1 { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 30px; line-height: 36px; }
+  .s-end .done p { font-size: 15px; line-height: 22px; color: #fff; }
+  .s-end .cap { left: 16px; top: 635px; font-size: 14px; line-height: 18px; color: #fff; }
+  .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
+  .s-end .acts { left: 16px; top: 697px; display: flex; flex-direction: column; gap: 8px; }
+  #endMain img { width: 16px; height: 16px; margin-left: 6px; filter: invert(1); }
+
+  /* ---------- home (Figma 779:2112, rough) ---------- */
+  .h-scroll { left: 0; top: 0; width: 390px; height: 768px; overflow-y: auto; scrollbar-width: none; }
+  .h-scroll::-webkit-scrollbar { display: none; }
+  .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+  .h-top { display: flex; justify-content: space-between; align-items: center; }
+  .h-gym { display: flex; align-items: center; gap: 5px; }
+  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .h-title { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .h-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .h-card { height: 154px; border-radius: var(--radius-lg); background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
+  .h-card b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h-ask { height: 60px; border-radius: var(--radius-md); background: var(--model-ground); padding: 0 18px; text-align: left; }
+  .h-shelf { display: flex; gap: 5.3px; margin-right: -16px; overflow-x: auto; scrollbar-width: none; }
+  .h-shelf::-webkit-scrollbar { display: none; }
+  .h-tile { flex: none; width: 211px; height: 156px; border-radius: var(--radius-lg); background: var(--model-ground); position: relative; overflow: hidden; text-align: left; }
+  .h-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .h-tile .tx { position: absolute; left: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 2px; }
+  .h-tile .tx b { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .h-rowx { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; }
+  .h-rowx .th { width: 72px; height: 72px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; flex: none; }
+  .h-rowx .th img { width: 100%; height: 100%; object-fit: cover; }
+  .h-rowx .tx { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .h-rowx .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h-rowx .tx span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .tabbar { left: 0; top: 768px; width: 390px; height: 76px; padding-top: 8px; padding-bottom: 12px; border-top: 1px solid var(--line); background: var(--bg); display: flex; }
+  .tabbar button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+  .tabbar button[aria-current] { color: var(--ink); }
+  .tabbar button { position: relative; }
+  .tabbar button[aria-current]::before { content: ""; position: absolute; top: -9px; left: 0; right: 0; height: 3px; background: var(--ink); }   /* spans the whole tab, on the top line (8px padding + 1px border above the button) */
+  .tabbar img { width: 24px; height: 24px; }
+
+
+  /* ---------- library (Figma 729:435, 729:551) and routine (734:978) ---------- */
+  .lib-head { position: absolute; left: 16px; top: 46px; display: flex; align-items: center; gap: 12px; }   /* profile circle + title, no NFC or gym here */
+  .lib-head button { width: 41px; height: 41px; flex: none; }
+  .lib-col { position: absolute; left: 16px; top: 104px; width: 358px; display: flex; flex-direction: column; gap: 16px; }
+  .lib-title { font-weight: 600; font-size: 30px; line-height: 36px; }
+  .tabs { display: flex; gap: 24px; border-bottom: 1px solid var(--line); }
+  .tabs button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); padding-bottom: 10px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }   /* stroke-section */
+  .sec-head { display: flex; justify-content: space-between; align-items: baseline; }
+  .sec-head p { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .sec-head button { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .lib-col .sec-head { height: 60px; }
+  .week { display: flex; gap: 6px; }
+  .day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .day .dn { padding: 0 4px; border-radius: var(--radius-pill); }
+  .day.today .dn { background: var(--accent); color: var(--on-accent); }
+  .day .slot { width: 100%; height: 60px; border-radius: var(--radius-sm); background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 14px; line-height: 16px; }
+  .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
+  .week.editing .slot { outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
+  .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; text-align: left; width: 100%; }
+  .art2 { display: block; position: relative; width: 88px; height: 88px; border-radius: var(--radius-md); overflow: hidden; flex: none; }
+  .art2 i { position: absolute; width: 43px; height: 43px; background: var(--surface-200); }
+  .art2 i img, .art2.cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .art2 i:nth-child(1) { left: 0; top: 0; } .art2 i:nth-child(2) { left: 45px; top: 0; } .art2 i:nth-child(3) { left: 0; top: 45px; } .art2 i:nth-child(4) { left: 45px; top: 45px; }
+  .ph { background: linear-gradient(to top right, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)),
+                    linear-gradient(to top left, transparent calc(50% - .5px), #c4c4c4 50%, transparent calc(50% + .5px)), var(--model-ground) !important; }
+  .rt .tx, .er .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .rt .tx b, .er .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .rt .tx span, .er .tx span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .play { width: 44px; height: 44px; border-radius: 50%; background: var(--inverse); display: grid; place-items: center; flex: none; }
+  .play img { width: 20px; height: 20px; }
+  .empty { display: flex; flex-direction: column; align-items: center; gap: 49px; padding-top: 123px; }
+  .empty .msg { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+  .empty .msg b { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 20px; line-height: 26px; }   /* Title 2 */
+  .empty .msg span { width: 300px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }   /* Body */
+  .btn.outline { width: auto; background: var(--bg); border: 1px solid var(--ink); color: var(--ink); }
+  .r-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .r-scroll::-webkit-scrollbar { display: none; }
+  .r-hero { width: 396px; height: 340px; margin-left: -6px; background: var(--model-ground); overflow: hidden; }
+  .r-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .r-body { width: 358px; margin: 24px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+  .r-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .r-top h1 { font-weight: 600; font-size: 30px; line-height: 36px; margin-bottom: 7px; }
+  .er { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; width: 100%; }
+  .er .th { display: block; width: 88px; height: 88px; border-radius: var(--radius-md); flex: none; overflow: hidden; background: var(--model-ground); }
+  .er .more { width: 24px; height: 24px; flex: none; }
+  .rt-playing #rtRows .er .more { display: none; }   /* no chevrons while playing */
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .tx { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; order: -1; flex-basis: 100%; }   /* name + muscles on top, side by side */
+
+
+  /* ---------- get the app (web guest taps Turn on logging) ---------- */
+  .s-app { background: linear-gradient(#ffffff, #eeeeec); }
+  .s-app .close { left: 340px; top: 42px; }
+  .s-app h1 { position: absolute; left: 0; width: 390px; top: 132px; text-align: center; font-family: "Riant Display", var(--font); font-weight: 700; font-size: 38px; line-height: 42px; letter-spacing: -0.01em; }
+  .s-app .icon { left: 103px; top: 300px; width: 184px; height: 184px; border-radius: 42px; background: var(--accent); display: grid; place-items: center;
+                 box-shadow: 0 18px 40px rgba(0,0,0,.14), inset 0 0 0 1px rgba(0,0,0,.04); }
+  .s-app .icon img { width: 112px; height: auto; }
+  .s-app .hx { position: absolute; width: 120px; height: 104px; opacity: .55; }
+  .s-app .hx svg { width: 100%; height: 100%; display: block; }
+  .s-app .name { left: 0; width: 390px; top: 512px; text-align: center; font-weight: 500; font-size: 20px; line-height: 26px; }
+  .s-app .why { left: 48px; width: 294px; top: 548px; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .s-app .stores { left: 0; width: 390px; top: 640px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .store { width: 200px; height: 56px; border-radius: var(--radius-md); background: #000; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .store small { font-size: 12px; line-height: 14px; opacity: .9; }
+  .store b { font-weight: 600; font-size: 20px; line-height: 24px; letter-spacing: -0.01em; }
+  .s-app .later { left: 0; width: 390px; top: 784px; text-align: center; font-weight: 600; font-size: 15px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
+
+
+  /* machine page, version B (Figma 819:1820 rev): tap selects, Start guide starts the selected exercise */
+  .card[aria-pressed="true"] { border-color: #2e2e2e; }
+  .card { transition: border-color .15s; }
+  .start-b { left: 16px; top: 760px; display: none; gap: 5px; }
+  .start-b img { width: 16px; height: 16px; margin-left: 4px; }
+  .mv-b .start-b { display: flex; }
+  .start-b { transition: background .15s, color .15s; }
+  .start-b:disabled { background: var(--surface-100); color: var(--ink-muted); cursor: default; }
+  .start-b:disabled img { filter: invert(.6); }   /* white arrow -> muted grey */
+
+
+  /* tab glyphs (Figma 808:701): native sizes, never squashed */
+  .tabbar .tg { width: auto; height: auto; }
+  .tabbar .tg-home { width: 22px; height: 22px; }
+  .tabbar .tg-machines { width: 26px; height: 17.2px; margin: 2.4px 0; }
+  .tabbar .tg-library { width: 23px; height: 22.9px; }
+
+  /* ---------- home v3 (Figma 779:2112) ---------- */
+  .hv-top { position: absolute; left: 16px; top: 50px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .hv-top .l { display: flex; align-items: center; gap: 11px; }
+  .hv-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
+  .hv-gym { display: flex; align-items: center; gap: 5px; font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  .hv-col { position: absolute; left: 16px; top: 115px; width: 358px; display: flex; flex-direction: column; gap: 40px; padding-bottom: 32px; }
+  .hv-hello { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 30px; line-height: 36px; }
+  .hv-ask { height: 62px; width: 100%; border-radius: var(--radius-md); background: var(--surface-100); padding: 0 18px; text-align: left; }
+  .hv-sec { display: flex; flex-direction: column; gap: 14px; }
+  .hv-sug { height: 154px; border-radius: var(--radius-lg); background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; gap: 1px; }
+  .hv-sug b, .hv-tile b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .hv-shelf { display: flex; gap: 8px; margin-right: -16px; overflow-x: auto; scrollbar-width: none; }
+  .hv-shelf::-webkit-scrollbar { display: none; }
+  .hv-tile { flex: none; position: relative; width: 211px; height: 194px; border-radius: var(--radius-lg); background: var(--model-ground); text-align: left; overflow: hidden; }
+  .hv-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .hv-tile .tx { position: absolute; left: 13px; top: 141px; display: flex; flex-direction: column; gap: 2.65px; }
+  .hv-rows { display: flex; flex-direction: column; gap: 7px; }
+  .hv-more { display: flex; align-items: center; gap: 5px; align-self: flex-start; height: 32px; }
+  .hv-more img { transition: transform .2s; }
+  .hv-more[aria-expanded="true"] img { transform: rotate(180deg); }
+
+  /* ---------- tag NFC, from inside the app (Figma 826:3795) ---------- */
+  .s-tag .hint { left: 0; width: 390px; bottom: 44px; text-align: center; color: rgba(255,255,255,.75); font-size: 14px; line-height: 18px; }
+
+
+  /* ---------- rows with their own save button (Home "Switch it up", Machines list) ---------- */
+  .xrow { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; width: 100%; }
+  .xrow .main { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; text-align: left; height: 100%; }
+  .xrow .th { flex: none; width: 88px; height: 88px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; }
+  .xrow .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .xrow .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .xrow .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .xrow .tx span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .xrow .rsave { width: 44px; height: 44px; margin-right: -10px; display: grid; place-items: center; flex: none; }
+  .xrow .rsave img { width: 24px; height: 24px; }
+
+  /* home photo tiles + suggested banner (Figma 779:2112, photos from Unsplash for now) */
+  .hv-sug { position: relative; overflow: hidden; background: #fff; border: 1px solid var(--surface-100); }
+  .hv-sug img { position: absolute; left: 17.67%; top: -31.69%; width: 112.98%; height: 140.51%; max-width: none; pointer-events: none; }
+  .hv-sug::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(242,242,242,0) 51.955%, var(--surface-100) 91.902%); }
+  .hv-sug > span, .hv-sug > b { position: relative; z-index: 1; }
+  .hv-tile.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
+  .hv-tile.photo .tx { z-index: 1; }
+  .hv-tile.photo .tx b { color: #fff; }
+  .hv-tile.photo .tx .label { color: rgba(255,255,255,.72); }
+
+
+  /* ---------- Browse, mid-fi (Figma Shell We 7:960 · 7:1056 · 18:2387 · 18:2427 · 18:2747) ---------- */
+  .br-col { position: absolute; left: 16px; top: 63px; width: 358px; display: flex; flex-direction: column; padding-bottom: 48px; }
+  .br-head { display: flex; justify-content: space-between; align-items: center; height: 36px; margin-bottom: 12px; }
+  .br-title { font-weight: 600; font-size: 30px; line-height: 36px; }
+  .br-loc { position: relative; }
+  .br-tip { position: absolute; right: -4px; top: 30px; z-index: 6; height: 39px; padding: 0 16px 0 19px; border-radius: var(--radius-md); background: var(--inverse);
+            display: flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 600; font-size: 15px; line-height: 22px; color: var(--surface-100); }
+  .br-tip .ptr { position: absolute; right: 44px; top: -7px; width: 17px; height: 8px; }
+  .br-tip button { width: 24px; height: 24px; display: grid; place-items: center; margin-right: -6px; }
+  .br-tip button img { width: 16px; height: 16px; }
+  .br-tip[hidden] { display: none; }
+  .br-tip { transition: opacity .4s ease; }
+  .br-tip.fading { opacity: 0; }
+  .br-menu { position: absolute; right: 0; top: 30px; z-index: 7; width: 200px; padding: 6px; border-radius: var(--radius-md); background: var(--bg);
+             box-shadow: 0 10px 30px rgba(0,0,0,.14), 0 0 0 1px var(--line); display: none; flex-direction: column; }
+  .br-menu.on { display: flex; }
+  .br-menu button { text-align: left; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 15px; line-height: 20px; }
+  .br-menu button[aria-checked="true"] { font-weight: 600; background: var(--surface-100); }
+  .br-search { height: 44px; border-radius: var(--radius-pill); background: var(--surface-100); display: flex; align-items: center; gap: 8px; padding: 0 6px 0 16px; }
+  .br-search > img { width: 24px; height: 24px; flex: none; }
+  .br-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: var(--ink); outline: none; }
+  .br-search input::placeholder { color: var(--ink-muted); }
+  .br-search input::-webkit-search-cancel-button { display: none; }
+  .br-clear { width: 36px; height: 36px; display: grid; place-items: center; flex: none; }
+  .br-clear img { width: 20px; height: 20px; }
+  .br-clear[hidden] { display: none; }
+  #brHome { display: flex; flex-direction: column; gap: 36px; margin-top: 16px; }
+  #brHome[hidden], #brFind[hidden] { display: none; }
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 12px; }   /* 4 + 4, outer circles flush with the 16px gutter */
+  .br-tiles::-webkit-scrollbar { display: none; }
+  .br-cat { width: 60px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  .br-cat .ic { width: 60px; height: 60px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
+  .br-cat .ic img { width: 24px; height: 24px; }
+  .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
+  .br-tile img { width: 20px; height: 20px; flex: none; }
+  .br-feat { position: relative; height: 150px; border-radius: var(--radius-lg); background: var(--model-ground); overflow: hidden; text-align: left; }
+  .br-feat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .br-feat .tx { position: absolute; left: 16px; bottom: 14px; display: flex; flex-direction: column; }
+  .br-feat .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .br-sec { display: flex; flex-direction: column; gap: 12px; }
+  .br-sec .meta { display: flex; justify-content: space-between; align-items: center; }
+  .br-sec .meta[hidden] { display: none; }
+  .br-sort { display: flex; align-items: center; gap: 5px; }
+  .br-sort img { width: 14px; height: 14px; }
+  .br-rows { display: flex; flex-direction: column; gap: 8px; }
+  #brFind { display: flex; flex-direction: column; }
+  .br-say { display: flex; flex-direction: column; align-items: center; gap: 48px; padding-top: 100px; text-align: center; }
+  .br-say img { width: 181px; height: 187.5px; }
+  .br-say .tx { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .br-say h2 { font-weight: 600; font-size: 24px; line-height: 30px; max-width: 300px; }
+  .br-say p { font-size: 15px; line-height: 22px; color: var(--ink-muted); max-width: 260px; }
+  .br-say .btn { width: auto; margin-top: 4px; }
+  #brResults { margin-top: 22px; }
+  /* category page (Figma 18:2747) */
+  .cat-col { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 48px; }
+  .cat-chips { display: flex; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .cat-chips::-webkit-scrollbar { display: none; }
+  .cat-chips .chip { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 9px; }
+  .cat-chips .chip img { width: 16px; height: 16px; }
+  .cat-empty { padding: 32px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+
+
+  /* ---------- Home Ver2 (Figma Shell We 1:3030) ---------- */
+  .h2-hero { position: absolute; left: 0; top: 0; width: 390px; height: 300px; background: var(--accent); overflow: hidden; }
+  .h2-hero img { width: 390px; height: 300px; display: block; }
+  .h2-top { position: absolute; left: 16px; top: 46px; width: 358px; display: flex; justify-content: space-between; align-items: center; z-index: 2; }
+  .h2-top .l { display: flex; align-items: center; gap: 14px; }
+  .h2-top .nfc { width: 44px; height: 44px; display: grid; place-items: center; margin: -10px; }
+  .h2-hello { position: absolute; left: 16px; top: 191px; display: flex; flex-direction: column; gap: 7px; width: 160px; }
+  .h2-hello p { font-weight: 400; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }   /* small date, one size up, ink, one line */
+  .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
+  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
+  .h2-sec { display: flex; flex-direction: column; gap: 12px; }
+  .h2-sec .sub { font-size: 14px; line-height: 17px; color: var(--ink-muted); }
+  .h2-tl { display: flex; justify-content: space-between; align-items: center; }
+  .h2-tl > img { width: 18px; height: 234px; flex: none; }
+  .h2-cards { display: flex; flex-direction: column; gap: 8px; width: 322px; }
+  .h2-card { height: 96px; border-radius: var(--radius-lg); background: var(--surface-100); display: flex; align-items: center; gap: 12px; padding: 0 7px; text-align: left; }
+  .h2-card .th { width: 110px; height: 82px; border-radius: var(--radius-md); background: var(--surface-200); overflow: hidden; flex: none; }
+  .h2-card .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .h2-card b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink); }   /* title stays ink; only the muscles line is muted */
+  .h2-card span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .h2-more { display: flex; align-items: center; justify-content: space-between; padding-left: 39px; height: 24px; text-align: left; }
+  .h2-more img { width: 18px; height: 18px; }
+  .h2-rest { border-radius: var(--radius-lg); background: var(--surface-100); padding: 16px; display: flex; flex-direction: column; gap: 4px; text-align: left; }
+  .h2-rest b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .h2-rest span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .h2-ai { left: 300px; top: 688px; width: 79px; height: 73px; z-index: 4; }
+  .h2-ai img { width: 79px; height: 73px; display: block; }
+  /* ask sheet: the hexagon is Shellwe's helper chat */
+  .ask-wrap .scrim { z-index: 8; }
+  .ask-sheet { left: 0; bottom: 0; width: 390px; height: 560px; z-index: 9; padding: 12px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
+               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .ask-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
+  .ask-head { display: flex; align-items: center; gap: 12px; }
+  .ask-head img { width: 44px; height: auto; }
+  .ask-head b { display: block; font-weight: 600; font-size: 17px; line-height: 22px; }
+  .ask-head span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .ask-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .ask-log p { max-width: 290px; padding: 10px 14px; border-radius: var(--radius-md); font-size: 15px; line-height: 22px; }
+  .ask-log .bot { background: var(--surface-100); align-self: flex-start; border-bottom-left-radius: 4px; }
+  .ask-log .me { background: var(--inverse); color: var(--on-inverse); align-self: flex-end; border-bottom-right-radius: 4px; }
+  .ask-sugg { display: flex; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
+  .ask-sugg::-webkit-scrollbar { display: none; }
+  .ask-sugg .chip { flex: none; white-space: nowrap; }
+  .ask-in { padding-left: 18px; }
+  .ask-send { width: 36px; height: 36px; border-radius: 50%; background: var(--inverse); color: var(--on-inverse); font-weight: 600; font-size: 16px; flex: none; }
+  .ask-off .scrim { opacity: 0; pointer-events: none; }
+  .ask-off .ask-sheet { transform: translateY(110%); }
+
+
+  /* routine playlist: play adds the progress rail; the current guide opens big under its row */
+  #rtRows { position: relative; display: flex; flex-direction: column; transition: padding-left .35s cubic-bezier(.2,.8,.2,1); }
+  .rt-playing #rtRows { padding-left: 34px; }
+  /* rail = one segment above and one below each dot, so it always meets the dots (no gaps) */
+  .pl-row::before, .pl-row::after { content: ""; position: absolute; left: -26px; width: 2px; background: var(--line); opacity: 0;
+                                    transition: opacity .3s, height .45s cubic-bezier(.2,.8,.2,1), top .45s cubic-bezier(.2,.8,.2,1); }
+  .pl-row::before { top: 0; height: 48px; }
+  .pl-row::after { top: 48px; bottom: 0; }
+  .pl-row:first-child::before, .pl-row:last-child::after { display: none; }
+  .rt-playing .pl-row::before, .rt-playing .pl-row::after { opacity: 1; }
+  .rt-playing .pl-row.cur:not(.folded)::before { height: 23px; }
+  .rt-playing .pl-row.cur:not(.folded)::after { top: 23px; }
+  .pl-row { position: relative; }
+  .pl-mk { position: absolute; left: -34px; top: 39px; width: 18px; height: 18px; border-radius: 50%; z-index: 1; font-size: 0;
+           background: var(--bg); box-shadow: inset 0 0 0 1.5px var(--ink-subtle);   /* upcoming: light ring */
+           opacity: 0; transform: translateX(-8px); transition: opacity .3s .1s, transform .3s .1s; }
+  .rt-playing .pl-mk { opacity: 1; transform: none; }
+  .pl-row.cur .pl-mk { background: var(--bg); box-shadow: inset 0 0 0 5px var(--ink); }   /* current: thick ring */
+  .rt-playing .pl-row.cur:not(.folded) .pl-mk { top: 14px; transition: top .45s cubic-bezier(.2,.8,.2,1), opacity .3s .1s, transform .3s .1s; }   /* level with the name when open */
+  .pl-row.done .pl-mk { background: var(--ink); box-shadow: none; }   /* logged: filled */
+  .rt-playing .pl-row.done > .er { opacity: .5; }
+  .pl-open { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .45s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .rt-playing .pl-row.cur:not(.folded) .pl-open { max-height: 80px; opacity: 1; }
+  .pl-media { position: relative; height: 220px; border-radius: var(--radius-md); overflow: hidden; margin-top: 2px; background: #21252a; }
+  .pl-media video, .pl-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pl-media video { position: relative; object-fit: contain; background: transparent; }   /* whole portrait clip in the frame */
+  .pl-media video:not(.bg) { width: 124px; margin: 0 auto; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }   /* 9:16 clip, edges feathered into the blur */
+  .pl-media video.bg { position: absolute; inset: 0; object-fit: cover; filter: blur(18px) brightness(.8); transform: scale(1.25); }   /* blurred copy fills the sides */
+  .pl-full { position: absolute; right: 10px; top: 10px; width: 36px; height: 36px; border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center; }
+  .pl-full img { width: 20px; height: 20px; }
+  .pl-now { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: 14px; line-height: 18px; }
+  .pl-acts { display: flex; gap: 8px; margin: 0 0 12px; }
+  .pl-acts .btn { flex: 1; width: auto; height: 48px; padding: 0 16px; gap: 6px; }
+  .pl-next img { width: 18px; height: 18px; }
+
+  /* the current row's thumbnail grows into the guide clip */
+  #rtRows .er .th { position: relative; transition: width .45s cubic-bezier(.2,.8,.2,1), height .45s cubic-bezier(.2,.8,.2,1), border-radius .45s; }
+  #rtRows .er .th > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity .35s; }
+  #rtRows .er .th video { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .35s .15s; }
+  #rtRows .er .th video.bg { display: none; }   /* plain black behind the clip, no blurred copy */
+  #rtRows .er .th video.fg { object-fit: contain; }   /* whole clip, hard edge, on black */
+  #rtRows .er { transition: height .45s cubic-bezier(.2,.8,.2,1); }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er { flex-wrap: wrap; height: 280px; align-content: flex-start; row-gap: 12px; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th { width: 100%; height: 220px; border-radius: var(--radius-md); background: #000; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th video { opacity: 1; }
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th:has(video) > img { opacity: 0; }
+  .pl-row > .pl-full { position: absolute; right: 6px; top: 226px; z-index: 2; background: none; border-radius: 0; opacity: 0; pointer-events: none; transition: opacity .3s .2s; }   /* bottom-right, no circle */
+  #rtRows .er .th::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 72px; border-radius: 0 0 var(--radius-md) var(--radius-md); pointer-events: none;
+                           background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0)); opacity: 0; transition: opacity .3s .2s; }   /* soft black under the icon */
+  .rt-playing #rtRows .pl-row.cur:not(.folded) > .er .th::after { opacity: 1; }
+  .rt-playing .pl-row.cur:not(.folded) > .pl-full { opacity: 1; pointer-events: auto; }
+  /* quick log sheet */
+  .log-wrap .scrim { z-index: 8; }
+  .log-sheet { left: 0; bottom: 0; width: 390px; z-index: 9; padding: 12px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 12px;
+               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .log-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
+  .log-sheet h2 { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .log-sheet .lt { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .log-grid { display: grid; grid-template-columns: 40px 1fr 1fr 44px; gap: 8px; align-items: center; }
+  .log-grid input { height: 44px; border-radius: var(--radius-md); border: 0; background: var(--surface-100); padding: 0 14px; font: inherit; font-weight: 600; font-size: 17px; width: 100%; }
+  .log-grid .n { font-weight: 600; font-size: 15px; color: var(--ink-muted); }
+  .log-grid .ok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .log-grid .ok[aria-pressed="true"] { background: var(--inverse); box-shadow: none; }
+  .log-grid .ok img { width: 20px; height: 20px; }
+  .log-off .scrim { opacity: 0; pointer-events: none; }
+  .log-off .log-sheet { transform: translateY(110%); }
+
+  /* ---------- loader + toast ---------- */
+  .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
+  .loader.on { opacity: 1; pointer-events: auto; }
+  .loader .time { color: var(--on-stage); }
+  .loader svg { position: absolute; inset: 0; }
+  .loader use { opacity: 0; }
+  .loader.still use { opacity: 1; }
+  .toast { position: absolute; left: 16px; width: 358px; bottom: 28px; z-index: 5; display: flex; align-items: center; justify-content: space-between;
+           padding: 14px 16px; border-radius: var(--radius-md); background: var(--inverse); color: var(--on-inverse); font-size: 15px; line-height: 20px;
+           transform: translateY(calc(100% + 40px)); transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .toast.on { transform: none; }
+  .toast u { font-weight: 600; }
+
+
+  /* ---------- library v2 (Figma 35:4890): lime header, workout split, saved collections ---------- */
+  .lib2-hero { position: absolute; left: 0; top: 0; width: 390px; height: 213px; background: var(--accent); overflow: hidden; }
+  .lib2-hero img { width: 390px; height: 213px; display: block; }
+  .lib2-title { position: absolute; left: 16px; top: 154px; font-weight: 600; font-size: 30px; line-height: 36px; }
+  .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
+  .lib2-sec { display: flex; flex-direction: column; gap: 12px; }
+  .wk2 { display: flex; justify-content: space-between; }
+  .wd { width: 47px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .wd .hx { position: relative; width: 52px; height: 52px; display: grid; place-items: center; }
+  .wd .hx svg { position: absolute; inset: 0; width: 52px; height: 52px; }
+  .wd .hx path { fill: transparent; transition: fill .2s; }
+  .wd.set .hx path { fill: var(--surface-100); }   /* a routine is planned */
+  .wd[aria-pressed="true"] { color: var(--ink); }
+  .wd[aria-pressed="true"] .hx path { fill: var(--accent); }   /* the day you're looking at */
+  .wd .hx b { position: relative; font-weight: 600; }
+  .dcard { position: relative; display: block; width: 358px; height: 128px; border-radius: var(--radius-lg); background: var(--surface-100); overflow: hidden; text-align: left; }
+  .dcard .bgi { position: absolute; left: 0; top: -1px; width: 358px; height: 129px; }   /* Figma card export: cover + fade + dot shader (2x) */
+  .dcard .nm { position: absolute; left: 18px; top: 67px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; line-height: 26px; color: var(--ink); }
+  .dcard .nm img { width: 7px; height: 12px; }
+  .dcard .sb { position: absolute; left: 18px; top: 94px; width: 170px; font-size: 14px; line-height: 18px; color: var(--ink); }
+  .dcard.editing { outline: 1.5px dashed var(--line-strong); outline-offset: 3px; }
+  .cl-grid { display: grid; grid-template-columns: 175px 175px; justify-content: space-between; row-gap: 16px; }
+  .cl { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+  .cl .cv4 { width: 175px; height: 175px; border-radius: var(--radius-sm); overflow: hidden; display: grid; grid-template-columns: 86px 86px; grid-template-rows: 86px 86px; gap: 3px; }   /* square tile, square cells */
+  .cl .cv4 i { background: var(--surface-200); overflow: hidden; }
+  .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
+  .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
+  .swc { position: relative; display: block; width: 358px; height: 154px; border-radius: var(--radius-lg); background: var(--accent); overflow: hidden; text-align: left; }
+  .swc b { position: absolute; left: 16px; top: 66px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--on-accent); }
+  .swc span { position: absolute; left: 16px; top: 92px; width: 174px; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .swc img { position: absolute; left: 0; top: 0; width: 358px; height: 154px; }   /* Figma card export incl. mascot (2x) */
+  /* routine page: which day(s) this routine is planned for */
+  .r-hero { position: relative; }
+  .r-used { position: absolute; left: 16px; bottom: 13px; padding: 6px 10px; border-radius: var(--radius-pill); background: var(--accent); font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  /* home: routine header = name + count, small chevron (Figma 7:873) */
+  .h2-head { display: flex; align-items: center; justify-content: space-between; width: 100%; text-align: left; }
+  .h2-head > span { display: flex; flex-direction: column; gap: 4px; }
+  .h2-head .cap { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .h2-head > img { width: 8px; height: 14px; flex: none; }
+  /* add to collection (Instagram-style sheet, in Shellwe tokens) */
+  .toast .toast-act { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--on-inverse); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+  .coll-wrap { position: absolute; inset: 0; z-index: 6; }
+  .coll-wrap.off { pointer-events: none; }
+  .coll-scrim { position: absolute; inset: 0; width: 100%; background: var(--ink); opacity: .4; transition: opacity .25s; }
+  .coll-wrap.off .coll-scrim { opacity: 0; }
+  .coll { position: absolute; left: 0; bottom: 0; width: 390px; max-height: 600px; overflow-y: auto; padding: 12px 16px 34px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg);
+          display: flex; flex-direction: column; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .coll-wrap.off .coll { transform: translateY(110%); }
+  .coll .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); align-self: center; flex: none; }
+  .coll-head { display: flex; align-items: baseline; justify-content: space-between; margin: 20px 0 12px; }
+  .coll-head h2 { font-weight: 600; font-size: 20px; line-height: 26px; }
+  .coll-head button { font-weight: 600; font-size: 15px; line-height: 20px; color: var(--ink); }
+  .coll-row { display: flex; align-items: center; gap: 16px; width: 100%; padding: 8px 0; text-align: left; }
+  .coll-row .th { width: 64px; height: 64px; border-radius: var(--radius-sm); overflow: hidden; flex: none; background: var(--surface-200); }
+  .coll-row .th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .coll-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .coll-row b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .coll-row .tx > span { font-size: 15px; line-height: 20px; color: var(--ink-muted); }
+  .coll-row .tx a { font-weight: 600; color: var(--ink); }
+  .coll-row input { font: inherit; font-weight: 600; font-size: 17px; line-height: 22px; border: 0; padding: 0; outline: none; background: none; color: var(--ink); width: 100%; }
+  .coll-row .ck { width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid var(--line-strong); flex: none; display: grid; place-items: center; }
+  .coll-row .ck img { width: 16px; height: 16px; opacity: 0; }
+  .coll-row[aria-pressed="true"] .ck { background: var(--inverse); border-color: var(--inverse); }
+  .coll-row[aria-pressed="true"] .ck img { opacity: 1; }
+  .save, .rsave { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
+    .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="stage-wrap">
+  <div class="device" id="device"><div class="phone" id="phone">
+
+    <!-- 1 · On scan (Figma 819:1875 → 819:1863): the hex ring settles and the logomark appears -->
+    <section class="screen s-scan" data-screen="scan" aria-label="Opening the guide">
+      <img class="abs art" src="assets/nfc/smith-render.png" alt="">
+      <div class="abs dim"></div>
+      <div class="abs time">9:41</div>
+      <img class="abs ring" src="assets/nfc/hex-ring.svg" alt="">
+      <img class="abs mark" src="assets/nfc/logomark-white.svg" alt="">
+      <p class="abs nm">Smith Machine</p>
+      <p class="abs sub">Opening guide…</p>
+    </section>
+
+    <!-- 2 · Machine page, several exercises (Figma 819:1820) -->
+    <section class="screen" data-screen="machine" aria-label="Smith Machine">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Smith Machine</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <button class="abs hist" data-go="exercise" aria-label="Last time: Romanian Deadlifts, glutes">
+        <img src="assets/nfc/icon-history.svg" alt="" width="19" height="19">
+        <span class="t">Romanian Deadlifts · Glutes</span>
+        <img src="assets/nfc/icon-chevron.svg" alt="" width="24" height="24">
+      </button>
+      <h1 class="abs h1-q">Which exercise are you doing?</h1>
+      <div class="abs cards">
+        <button class="card" data-card="squat" aria-pressed="false"><img src="assets/nfc/card-squat.jpg" alt="" style="left:12.57%;top:-31.68%;width:105.75%;height:131.52%"><span class="name">Squats</span><span class="label mus">Quads</span></button>
+        <button class="card" data-card="rdl" aria-pressed="false"><img src="assets/nfc/card-rdl.jpg" alt="" style="left:17.67%;top:-31.69%;width:112.98%;height:140.51%"><span class="name">Romanian Deadlifts</span><span class="label mus">Glutes, hamstrings</span></button>
+        <button class="card" data-card="bench" aria-pressed="false"><img src="assets/nfc/card-bench.jpg" alt="" style="left:-2.47%;top:-54.34%;width:146.15%;height:181.77%"><span class="name">Bench Press</span><span class="label mus">Chest, shoulders</span></button>
+      </div>
+      <button class="abs btn primary start-b" data-start disabled>Start guide<img src="assets/nfc/icon-arrow-right-white.svg" alt=""></button>
+    </section>
+
+    <!-- 3 · Exercise page (Figma 727:25) -->
+    <section class="screen" data-screen="exercise" aria-label="Romanian Deadlifts">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Romanian Deadlifts</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <div class="abs hero" style="left:16px;top:95px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+      <p class="abs xname" style="left:16px;top:511px">Romanian Deadlifts</p>
+      <div class="abs facts" style="left:16px;top:555px">
+        <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+        <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg?v=o" alt="" width="22" height="22">Beginner</div>
+      </div>
+      <div class="abs" style="left:16px;top:648px;width:358px;display:flex;flex-direction:column;gap:8px">
+        <p class="h-sec">Choose your focus</p>
+        <div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div>
+      </div>
+      <button class="abs btn primary" style="left:16px;top:760px" data-start>Start guide</button>
+    </section>
+
+    <!-- 5 · Story (Figma 822:1957) -->
+    <section class="screen s-story" data-screen="story" aria-label="Guide" aria-roledescription="story"><div id="storyBody" style="position:absolute;inset:0"></div></section>
+
+    <!-- 6 · End card (Figma 727:176) -->
+    <section class="screen s-end" data-screen="end" aria-label="Guide done">
+      <div class="abs bg"><img src="assets/nfc/smith-render.png" alt=""></div>
+      <div class="abs time">9:41</div>
+      <div class="abs progress"><i></i><i></i><i></i><i></i><i></i></div>
+      <p class="abs count">05 / 05</p>
+      <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt=""></button>
+      <div class="abs fade"></div>
+      <div class="abs done"><h1>Shell Yeah!</h1><p>Now you know how to do Romanian Deadlifts</p></div>
+      <p class="abs cap">Smith Machine</p>
+      <p class="abs ex">Romanian Deadlifts</p>
+      <div class="abs acts">
+        <button class="btn stage" data-again>Watch again</button>
+        <button class="btn tap" id="endMain" data-exit>Exit guide</button>
+      </div>
+    </section>
+
+    <!-- 7 · After the guide, signed in (Figma 823:2562): the set log -->
+    <section class="screen" data-screen="after-in" aria-label="Romanian Deadlifts, signed in">
+      <div class="fixbar" aria-hidden="true"></div>
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Romanian Deadlifts</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <div class="abs x-scroll"><div class="x-body">
+        <div class="x-stack">
+          <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+          <div class="x-blocks">
+            <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
+              <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+              <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg?v=o" alt="" width="22" height="22">Beginner</div></div></div>
+            <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
+            <div class="setlog" style="gap:16px">
+              <p class="h-sec">Set log</p>
+              <div class="setlog">
+                <div class="lastline"><span class="a">Last time · Nov 18</span><span class="b">3 × 10 · 40 kg</span></div>
+                <div class="setrows">
+                  <div class="sethead label"><span>Set</span><span>Kg</span><span>Reps</span></div>
+                  <div class="setrow"><span class="n">01</span><input id="s1k" inputmode="decimal" value="40" aria-label="Set 1 kg"><input id="s1r" inputmode="numeric" value="10" aria-label="Set 1 reps"><button class="chk" aria-pressed="true" aria-label="Set 1 done"><img src="assets/nfc/icon-check-on.svg" alt=""></button></div>
+                  <div class="setrow"><span class="n">02</span><input id="s2k" inputmode="decimal" placeholder="40" aria-label="Set 2 kg"><input id="s2r" inputmode="numeric" placeholder="10" aria-label="Set 2 reps"><button class="chk" aria-pressed="false" aria-label="Set 2 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
+                  <div class="setrow"><span class="n">03</span><input id="s3k" inputmode="decimal" placeholder="40" aria-label="Set 3 kg"><input id="s3r" inputmode="numeric" placeholder="10" aria-label="Set 3 reps"><button class="chk" aria-pressed="false" aria-label="Set 3 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="abs btn primary" style="left:16px;top:1054px" data-start>Start guide</button>
+      </div></div>
+    </section>
+
+    <!-- 8 · After the guide, guest on the web (Figma 822:1997): offer to remember weights -->
+    <section class="screen" data-screen="after-guest" aria-label="Romanian Deadlifts, guest">
+      <div class="abs time">9:41</div>
+      <button class="hit" style="left:6px;top:42px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+      <p class="abs title-bar">Romanian Deadlifts</p>
+      <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
+      <div class="x-stack">
+        <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+        <div class="x-blocks">
+          <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
+            <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
+            <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg?v=o" alt="" width="22" height="22">Beginner</div></div></div>
+          <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
+        </div>
+      </div>
+      <button class="abs btn primary" style="left:16px;top:749px" data-start>Start guide</button>
+      <div class="abs scrim" data-sheet-close></div>
+      <div class="abs sheet" role="dialog" aria-labelledby="sheetT">
+        <span class="grab"></span>
+        <div class="txt"><p class="tt" id="sheetT">Remember your weights?</p><p class="bd">Next time you tap this machine, you’ll see what you lifted and can log today’s sets in one tap.</p></div>
+        <button class="btn primary" data-logon>Turn on logging</button>
+        <button class="btn secondary" data-sheet-close>Not now</button>
+      </div>
+    </section>
+
+
+    <!-- Get the app: a web guest tapped Turn on logging (logging lives in the app) -->
+    <section class="screen s-app" data-screen="get-app" aria-label="Get the Shellwe app">
+      <div class="abs time">9:41</div>
+      <button class="hit close" data-go="exercise" aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt="" style="filter:invert(1)"></button>
+      <h1>Every set, saved.<br>Get the app.</h1>
+      <span class="hx" style="left:-46px;top:330px;transform:rotate(-12deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
+      <span class="hx" style="left:318px;top:404px;width:92px;height:80px;transform:rotate(16deg)"><svg viewBox="0 0 120 104" aria-hidden="true"><path d="M30 2h60l28 50-28 50H30L2 52z" fill="#E5F476"/></svg></span>
+      <div class="abs icon"><img src="assets/nfc/logomark-ink.svg" alt=""></div>
+      <p class="abs name">Shellwe</p>
+      <p class="abs why">Log your weights, see last time on every machine, and keep your routines.</p>
+      <div class="abs stores">
+        <button class="store" data-store aria-label="Download on the App Store"><small>Download on the</small><b>App Store</b></button>
+        <button class="store" data-store aria-label="Get it on Google Play"><small>Get it on</small><b>Google Play</b></button>
+      </div>
+      <button class="abs later" data-go="exercise">Not now</button>
+    </section>
+
+
+    <!-- Tag NFC from inside the app (Figma 826:3795): the ring pulses until a sticker is read -->
+    <section class="screen s-scan s-tag" data-screen="tag" aria-label="Tag an NFC sticker">
+      <img class="abs art" src="assets/nfc/smith-render.png" alt="">
+      <div class="abs dim"></div>
+      <div class="abs time">9:41</div>
+      <img class="abs ring" src="assets/nfc/hex-ring.svg" alt="">
+      <img class="abs mark" src="assets/nfc/logomark-white.svg" alt="">
+      <button class="hit" style="left:340px;top:42px" data-go="home" aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
+      <p class="abs nm" style="top:676px">Tag NFC</p>
+      <p class="abs sub" style="top:716px">Hold the top of your phone to the sticker on a machine</p>
+      <button class="abs" data-tagged style="left:0;top:90px;width:390px;height:560px" aria-label="Simulate tapping the Smith Machine sticker"></button>
+    </section>
+
+
+    <!-- Browse (Figma Shell We 7:960 default · 7:1056 searching · 18:2387 results · 18:2427 nothing found) -->
+    <section class="screen" data-screen="machines" aria-label="Browse">
+      <div class="abs h-scroll"><div class="abs time">9:41</div>
+        <div class="br-col">
+          <div class="br-head">
+            <h1 class="br-title">Browse</h1>
+            <div class="br-loc">
+              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+              <div class="br-tip" id="brTip" role="status"><img class="ptr" src="assets/nfc/br-tip-pointer.svg" alt="">Filter by location<button data-brtipx aria-label="Dismiss"><img src="assets/nfc/br-tip-close.svg" alt=""></button></div>
+              <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button></div>
+            </div>
+          </div>
+          <div class="tabs" role="tablist"><button role="tab" data-brtab="machine" aria-selected="true">Machines</button><button role="tab" data-brtab="workout" aria-selected="false">Workouts</button></div>
+          <label class="br-search" style="margin-top:16px"><img src="assets/nfc/icon-search.svg" alt=""><input id="brSearch" type="search" placeholder="Search machines" autocomplete="off" aria-label="Search"><button class="br-clear" data-brclear aria-label="Clear search" hidden><img src="assets/nfc/br-clear.svg" alt=""></button></label>
+          <div id="brHome">
+            <div class="br-tiles" id="brTiles"></div>
+            <button class="br-feat" id="brFeat"></button>
+            <div class="br-sec">
+              <div class="h-row"><p class="h-title" id="brListTitle">Popular at your gym</p><button class="link" data-brall aria-expanded="false">View all</button></div>
+              <div class="meta" id="brAllMeta" hidden><span class="label" id="brCount"></span><button class="label br-sort" data-brsort><span id="brSortLbl">Most relevant</span><img src="assets/nfc/br-sort-chevron.svg" alt=""></button></div>
+              <div class="br-rows" id="brRows"></div>
+            </div>
+          </div>
+          <div id="brFind" hidden></div>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button aria-current="page" data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-on.svg" alt="">Browse</button>
+        <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Browse · one category (Figma Shell We 18:2747) -->
+    <section class="screen" data-screen="browse-cat" aria-label="Category">
+      <div class="abs h-scroll"><div class="abs time">9:41</div>
+        <button class="hit" style="left:6px;top:42px" data-go="machines" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
+        <p class="abs title-bar" id="catTitle">Back machines</p>
+        <div class="cat-col">
+          <label class="br-search"><img src="assets/nfc/icon-search.svg" alt=""><input id="catSearch" type="search" placeholder="Search back machines" autocomplete="off" aria-label="Search"></label>
+          <div class="cat-chips" id="catChips"></div>
+          <span class="label" id="catCount"></span>
+          <div class="br-rows" id="catRows"></div>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button aria-current="page" data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-on.svg" alt="">Browse</button>
+        <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Home Ver2 (Figma Shell We 1:3030; header states 12:1802 legs · 12:1366 push · 12:1840 pull · 12:1685 glutes · 12:1746 abs · 12:1985 rest) -->
+    <section class="screen" data-screen="home" aria-label="Home">
+      <div class="abs h-scroll" id="h2Scroll">
+        <div class="h2-hero"><img id="h2Art" src="assets/nfc/hero-legs.png?v=2x" alt=""></div>
+        <div class="abs time">9:41</div>
+        <div class="h2-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+        </div>
+        <div class="h2-hello"><p id="h2Date">Monday, November 23</p><h1 id="h2Title">Ready for<br>Leg Day?</h1></div>
+        <div class="h2-col">
+          <div class="h2-sec" id="h2Today"></div>
+          <div class="h2-sec">
+            <div class="h-row"><p class="h-title">Recently saved</p><button class="link" data-go="saved">View all</button></div>
+            <div class="hv-shelf">
+              <button class="hv-tile photo" data-go="exercise"><img src="assets/nfc/home-legpress.png" alt=""><span class="tx"><span class="label">Quads</span><b>Leg Press</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Glutes</span><b>Romanian Deadlifts</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1790094181072-721c079061ef?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Back</span><b>Lat Pulldown</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Shoulders</span><b>Shoulder Press</b></span></button>
+              <button class="hv-tile photo" data-go="exercise"><img src="https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=440&q=70&auto=format&fit=crop" alt=""><span class="tx"><span class="label">Glutes</span><b>Hip Thrust</b></span></button>
+            </div>
+          </div>
+          <div class="h2-sec">
+            <div class="h-row"><p class="h-title">Switch it up</p><button class="link" data-go="machines">View all</button></div>
+            <div class="br-rows" id="h2Switch"></div>
+          </div>
+        </div>
+      </div>
+      <button class="abs h2-ai" data-ask aria-label="Ask Shellwe a question"><img src="assets/nfc/home2-ai.svg" alt=""></button>
+      <div class="ask-wrap ask-off">
+        <button class="abs scrim" data-askclose aria-label="Close"></button>
+        <div class="abs ask-sheet" role="dialog" aria-label="Ask Shellwe">
+          <span class="grab"></span>
+          <div class="ask-head"><img src="assets/nfc/mascot.png" alt=""><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div></div>
+          <div class="ask-log" id="askLog"><p class="bot">Hi Yelim! What do you want to know?</p></div>
+          <div class="ask-sugg" id="askSugg"></div>
+          <label class="br-search ask-in"><input id="askInput" placeholder="Ask anything" autocomplete="off"><button class="ask-send" data-asksend aria-label="Send">↑</button></label>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button aria-current="page" data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-on.svg" alt="">Home</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Browse</button>
+        <button data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-off.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+
+    <!-- Library · Routines (Figma 729:435) -->
+    <section class="screen" data-screen="library" aria-label="Your library">
+      <div class="abs h-scroll" id="libScroll">
+        <div class="lib2-hero"><img src="assets/nfc/lib-hero.png?v=2" alt=""></div>
+        <div class="abs time">9:41</div>
+        <div class="h2-top">
+          <div class="l">
+            <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
+            <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
+          </div>
+        </div>
+        <h1 class="lib2-title">Your library</h1>
+        <div class="lib2-col">
+          <div class="lib2-sec">
+            <div class="h-row"><p class="h-title">Workout split</p><button class="link" data-wkedit>Edit plan</button></div>
+            <div class="wk2" id="week"></div>
+            <div id="dayCard"></div>
+          </div>
+          <div class="lib2-sec" style="gap:16px">
+            <div class="h-row"><p class="h-title">Saved collections</p><button class="link" data-collmanage>Manage</button></div>
+            <div class="cl-grid" id="libColl"></div>
+          </div>
+          <button class="swc" data-planner><img src="assets/nfc/lib-switch.png?v=3" alt=""><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
+        </div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Browse</button>
+        <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Library · Saved, empty (Figma 729:551) -->
+    <section class="screen" data-screen="saved" aria-label="Saved">
+      <div class="abs time">9:41</div>
+      <div class="lib-head">
+        <button data-go="library" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt="" width="24" height="24"></button>
+        <h1 class="lib-title">All saved</h1>
+      </div>
+      <div class="lib-col">
+        <div class="empty" id="savedEmpty">
+          <div class="msg"><img src="assets/nfc/mascot-empty.svg" alt="" width="118" height="123"><b>Nothing saved yet</b><span>Tap Save at the end of a guide and it will show up here.</span></div>
+          <button class="btn outline" data-go="machines">Browse machines</button>
+        </div>
+        <div id="savedList" hidden><button class="er" data-go="exercise"><span class="th ph"></span><span class="tx"><b>Romanian Deadlifts</b><span>Smith Machine · Glutes</span></span><img class="more" src="assets/nfc/icon-save-row.svg" alt=""></button></div>
+      </div>
+      <nav class="abs tabbar" aria-label="Main">
+        <button data-go="home"><img class="tg tg-home" src="assets/nfc/tab-home-off.svg" alt="">Home</button>
+        <button data-go="machines"><img class="tg tg-machines" src="assets/nfc/tab-machines-off.svg" alt="">Browse</button>
+        <button aria-current="page" data-go="library"><img class="tg tg-library" src="assets/nfc/tab-library-on.svg" alt="">Library</button>
+      </nav>
+    </section>
+
+    <!-- Routine (Figma 734:978) -->
+    <section class="screen" data-screen="routine" aria-label="Pull Day">
+      <div class="abs r-scroll">
+        <div class="r-hero"><img id="rtHero" src="assets/nfc/routine-hero.jpg" alt=""><span class="r-used" id="rtUsed" hidden></span></div>
+        <div class="r-body">
+          <div class="r-top"><div><h1 id="rtTitle">Pull Day</h1><p class="caption" id="rtMeta" style="font-size:14px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
+            <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg?v=s" alt="" width="52" height="52"></button></div>
+          <div id="rtRows"></div>
+          <div class="sec-head" style="margin-top:14px"><p>Switch it up</p></div>
+          <div class="br-rows" id="rtSwitch"></div>
+        </div>
+      </div>
+      <div class="abs time" style="color:#fff">9:41</div>
+      <div class="log-wrap log-off"><button class="abs scrim" data-logclose aria-label="Close"></button><div class="abs log-sheet" id="logSheet" role="dialog" aria-label="Log sets"></div></div>
+      <button class="hit" style="left:6px;top:42px" data-rback aria-label="Back"><img src="assets/nfc/icon-back-white.svg" alt=""></button>
+      <button class="hit" style="left:338px;top:36px" aria-label="More"><img src="assets/nfc/icon-more-white.svg" alt=""></button>
+    </section>
+
+    <div class="loader" id="loader" aria-hidden="true"><div class="abs time">9:41</div><svg width="390" height="844" viewBox="0 0 390 844"></svg></div>
+    <div class="toast" id="toast" role="status"><span id="toastText">Saved to your library</span><button class="toast-act" id="toastAct">View</button></div>
+    <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
+  </div></div>
+
+  <nav class="panel" aria-label="Prototype sections">
+    <h1>Shellwe</h1>
+    <div class="note">Tap the Smith Machine sticker and follow the guide.</div>
+    <button class="tap" data-go="scan">Tap the sticker</button>
+    <h2>1 · NFC Flow</h2>
+    <label><input type="checkbox" id="signedIn" checked> Return user (app) · logging on</label>
+    <label><input type="checkbox" id="machineB" checked> Machine page B: select, then Start guide</label>
+    <div class="note">On (default): a return user in the app, with logging on. Off: a guest on the web.</div>
+    <a href="#scan">On scan</a>
+    <a href="#machine">Machine page</a>
+    <a href="#exercise">Exercise page</a>
+    <a href="#load">Loading</a>
+    <a href="#story/1">Story</a>
+    <a href="#end">End card</a>
+    <a href="#after-guest">After guide · guest (web)</a>
+    <a href="#get-app">Get the app · guest turns on logging</a>
+    <a href="#after-in">After guide · return user (app)</a>
+    <h2>2 · Home</h2>
+    <div class="note">Home follows the week plan in Library. Pick today:</div>
+    <a href="#home/mon">Home · Monday 23 (Push)</a>
+    <a href="#home/tue">Home · Tuesday 24</a>
+    <a href="#home/wed">Home · Wednesday 25 (Pull)</a>
+    <a href="#home/thu">Home · Thursday 26</a>
+    <a href="#home/fri">Home · Friday 27 (Legs)</a>
+    <a href="#home/sat">Home · Saturday 28</a>
+    <a href="#home/sun">Home · Sunday 29</a>
+    <a href="#tag">Tag NFC (from Home)</a>
+    <h2>3 · Browse (mid-fi)</h2>
+    <a href="#machines">Browse</a>
+    <a href="#br-search">Browse · searching</a>
+    <a href="#br-none">Browse · nothing found</a>
+    <a href="#cat/Back">Category · Back</a>
+    <a href="archive-2026-11-27.html">Archive · 27 Nov</a>
+    <h2>4 · Library</h2>
+    <a href="#library">Routines + week</a>
+    <a href="#saved">Saved</a>
+    <a href="#routine">Routine · Pull Day</a>
+    <h2>5 · Profile</h2>
+    <div class="note">Not built yet</div>
+    <h2>6 · Personal routine planner</h2>
+    <div class="note">Inside Library. Not built yet</div>
+    <h2>7 · Staff page</h2>
+    <div class="note">Not built yet</div>
+  </nav>
+</div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const STEPS = [
+  { tip: 'Set the bar at mid-thigh. Feet hip-width apart, knees soft.', clip: 'assets/rdl/step-1', dur: 5.9 },
+  { tip: 'Pull your shoulders back and down before you start.', clip: 'assets/rdl/step-2', dur: 4.0 },
+  { tip: 'Push your hips back with a flat back. Keep your neck in line.', clip: 'assets/rdl/step-3', dur: 5.96 },
+  { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3 },
+  { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49 },
+];
+const state = { step: 0, tipHidden: false, saved: false, signedIn: true };   // return user (app) by default; logging is on for them
+const CAPTURE = new URLSearchParams(location.search).has('capture');
+
+// ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
+const HEX = (() => {
+  // the hexes in the design (51), with its empty spots (top-left corners inside the Union, which sits at 0, 25)
+  const cells = [[-1,180],[-1,240],[0,719],[50,91],[50,150],[50,210],[50,269],[101,179],[101,239],[101,298],[102,485],
+    [152,90],[152,149],[152,209],[152,268],[203,1],[203,60],[203,120],[203,179],[203,239],[203,298],[203,358],[203,417],
+    [254,30],[254,89],[254,149],[254,208],[254,268],[254,327],[254,387],[254,446],[266,634],[305,0],[305,59],[305,119],
+    [305,178],[305,238],[305,297],[317,603],[317,662],[356,29],[356,88],[356,148],[407,58],[407,117],[407,177],[407,236],
+    [458,28],[458,87],[458,147],[458,206],
+    // a little more fill, on the same grid, leaving the design's empty spots open
+    [-1,299],[50,328],[101,120],[101,358],[152,328],[152,387],[203,477],[305,357],[305,416],[356,208],[356,268],
+    [356,327],[407,296],[458,266],[152,515],[368,632]];
+  const gx = -17.37 - 430.13, gy = 773.78 + 48.72, gl = gx * gx + gy * gy;
+  return cells.map(([x, uy]) => {
+    const t = Math.min(1, Math.max(0, ((x + 30.5 - 430.13) * gx + (uy + 27.3 + 48.72) * gy) / gl));
+    return { x, y: uy + 25, cx: x + 30.5, cy: uy + 25 + 27.3, alpha: 0.2 * (1 - t) };
+  });
+})();
+$('#loader svg').innerHTML = `<defs><path id="hx" d="M41.77 0C44.93 0 47.85 1.69 49.44 4.42L60.08 22.86C61.66 25.59 61.66 28.97 60.08 31.7L49.44 50.14C47.85 52.87 44.93 54.56 41.77 54.56H20.49C17.33 54.56 14.41 52.87 12.83 50.14L2.19 31.7C0.61 28.97 0.61 25.59 2.19 22.86L12.83 4.42C14.41 1.69 17.33 0 20.49 0H41.77Z"/></defs>`
+  + HEX.map((h) => `<use href="#hx" x="${h.x}" y="${h.y.toFixed(2)}" fill="#fff" fill-opacity="${h.alpha.toFixed(3)}"/>`).join('');
+let loading = [], loadTimers = [];
+function load(swap) {
+  const el = $('#loader'), hexes = $$('use', el);
+  loading.forEach((a) => a.cancel()); loadTimers.forEach(clearTimeout);
+  el.classList.add('on');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const START = 120, SWEEP = 520, EACH = 720;
+  loading = still ? [] : hexes.map((u, i) => {
+    const h = HEX[i], lead = 70 * Math.exp(-(((h.cx - 260) / 130) ** 2));
+    return u.animate([{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }],
+      { duration: EACH, delay: START + (h.cy / 844) * SWEEP - lead, easing: 'ease-in-out', fill: 'both' });
+  });
+  loadTimers = [
+    setTimeout(swap, 160),                                     // switch screens once the stage covers the old one
+    setTimeout(() => el.classList.remove('on'), still ? 260 : START + SWEEP + EACH - 200),
+  ];
+}
+
+// ---------------------------------------------------------------- routing: #scan, #machine, #exercise, #load, #story/<n>, #end, #after-in, #after-guest, #home
+let needsLoad = false, scanTimer;
+// sub pages slide: deeper pushes in from the right, back slides out to the right; tabs swap instantly
+const DEPTH = { home: 0, machines: 0, library: 0, saved: 0, 'browse-cat': 1, routine: 1, machine: 1, exercise: 2 };
+let sliding = null;
+function slide(from, to, dir, done) {
+  if (sliding) sliding.forEach((a) => a.finish());
+  const ease = { duration: 340, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const top = dir > 0 ? to : from, under = dir > 0 ? from : to;
+  to.classList.add('on'); top.style.zIndex = 5; under.style.zIndex = 4;
+  const shade = (el, a, b) => el.animate([{ filter: `brightness(${a})` }, { filter: `brightness(${b})` }], ease);
+  const anims = dir > 0
+    ? [to.animate([{ transform: 'translateX(100%)' }, { transform: 'none' }], ease), from.animate([{ transform: 'none' }, { transform: 'translateX(-28%)' }], ease), shade(from, 1, .92)]
+    : [from.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], ease), to.animate([{ transform: 'translateX(-28%)' }, { transform: 'none' }], ease), shade(to, .92, 1)];
+  sliding = anims;
+  anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
+}
+function show(id) {
+  const cur = $('.screen.on')?.dataset.screen;
+  const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
+  if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
+  const a = DEPTH[cur], b = DEPTH[id];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!CAPTURE && !reduce && cur && cur !== id && a != null && b != null && a !== b) {
+    slide($(`[data-screen="${cur}"]`), $(`[data-screen="${id}"]`), b > a ? 1 : -1, swap);
+  } else swap();
+}
+function route() {
+  clearTimeout(scanTimer);
+  const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || 'scan';
+  const [name, n] = raw.split('/');
+  if (name === 'scan') {
+    const s = $('[data-screen="scan"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning');
+    show('scan');
+    if (!CAPTURE) {
+      const imgs = $$('[data-screen="machine"] img');
+      const loaded = Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
+      const minTime = new Promise((r) => setTimeout(r, 1000));   // move on after about a second
+      const token = scanTimer = setTimeout(() => {}, 0);
+      Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go('machine'); });
+    }
+  } else if (name === 'load') {
+    if (CAPTURE) { show('exercise'); $('#loader').classList.add('on', 'still'); }
+    else { needsLoad = true; go('story/1'); return; }
+  } else if (name === 'story') {
+    state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
+  } else if (name === 'after-guest') {
+    $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
+  } else if (name === 'cat') {
+    if (n) BR.cat = decodeURIComponent(n); renderCat(); show('browse-cat');
+  } else if (name === 'br-search' || name === 'br-none') {
+    BR.find = true; BR.q = name === 'br-none' ? 'Rowing boat' : ''; $('#brSearch').value = BR.q; renderBrowse(); show('machines');
+  } else if (name === 'tag') {
+    const s = $('[data-screen="tag"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning'); show('tag');
+  } else if (['machine', 'exercise', 'end', 'after-in', 'home', 'machines', 'library', 'routine', 'get-app'].includes(name)) {
+    if (name === 'machines' && BR.find && !BR.q) { BR.find = false; renderBrowse(); }
+    if (name === 'machines' && !$('#brTip').hidden && !BR.tipTimer) BR.tipTimer = setTimeout(() => {   // the tip shows once, then fades by itself
+      $('#brTip').classList.add('fading'); setTimeout(() => { $('#brTip').hidden = true; }, 400); }, 4000);
+    if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; LIB.sel = null; renderWeek(); } renderHome(); }
+    if (name === 'library') renderLib();
+    if (name === 'end') syncEnd();
+    if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; const fresh = n && HOME_DAYS[n] && n !== ROUT.key; if (n && HOME_DAYS[n]) ROUT.key = n; if (fresh || !$('#rtRows').children.length) { ROUT.playing = false; renderRoutine(); } else syncPlaylist(); }
+    if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
+    show(name);
+  }
+  else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
+  else show('scan');
+  $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
+  syncSave();
+}
+const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
+addEventListener('hashchange', route);
+
+
+// ---------------------------------------------------------------- routine playlist (Pull Day): guides play one after another
+let PLAYLIST = ['Lat Pulldown', 'Seated Row', 'Assisted Pull-up', 'Romanian Deadlifts'], PL_NAME = 'Pull Day';
+const plName = () => state.pl == null ? 'Romanian Deadlifts' : PLAYLIST[state.pl];
+const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `${PL_NAME} · ${state.pl + 1} of ${PLAYLIST.length}`;
+function syncEnd() {
+  const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go; delete b.dataset.plback;
+  $('.s-end .done p').textContent = `Now you know how to do ${plName()}`;
+  $('.s-end .ex').textContent = plName();
+  $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
+  if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
+  else { b.dataset.plback = ''; delete b.dataset.go; b.textContent = 'Back to playlist'; }
+}
+
+// ---------------------------------------------------------------- story
+function renderStory() {
+  const i = state.step, s = STEPS[i], n = STEPS.length;
+  const body = $('#storyBody');
+  body.className = state.tipHidden ? 'tip-hidden' : '';
+  body.innerHTML = `
+    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay muted loop playsinline aria-label="Step ${i + 1} clip"></video>`}</div>
+    <div class="abs top"></div>
+    <div class="abs time">9:41</div>
+    <div class="abs progress" style="--dur:${s.dur}s">${STEPS.map((_, k) => k < i ? '<i class="done"></i>' : k === i ? '<i class="now"><b></b></i>' : '<i></i>').join('')}</div>
+    <p class="abs count">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</p>
+    <div class="abs fade"></div>
+    <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
+    <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
+    <p class="abs cap">${plCap()}</p>
+    <p class="abs ex">${plName()}</p>
+    <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/mascot.png" alt=""></button>
+    <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
+}
+function step(d) {
+  const next = state.step + d;
+  if (next < 0) return;
+  if (next >= STEPS.length) return go('end');
+  go('story/' + (next + 1));
+}
+
+// ---------------------------------------------------------------- save + toast
+let toastTimer;
+function toast(t, act) {
+  $('#toastText').textContent = t; const a = $('#toastAct');
+  if (act === 'coll') { a.textContent = 'Add to collection'; a.dataset.collopen = ''; } else { a.textContent = 'View'; delete a.dataset.collopen; }
+  $('#toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('on'), act ? 3500 : 2200);
+}
+// ---- collections: tap save -> "Saved · Add to collection"; long press save -> the sheet straight away
+const COLL = { target: null, list: [
+  { id: 'saved', name: 'Saved', img: 'assets/nfc/card-rdl.jpg' },
+  { id: 'legs', name: 'Leg day ideas', img: 'assets/nfc/card-squat.jpg' },
+  { id: 'back', name: 'Back + biceps', img: 'assets/nfc/routine-hero.jpg' },
+  { id: 'next', name: 'Try next week', img: 'assets/nfc/card-bench.jpg' },
+  { id: 'form', name: 'Form checks', img: 'assets/nfc/home-legpress.png' },
+], mem: {}, added: new Set(), editing: false };
+// seed: what's already saved, and in which collections
+[['Leg Press', ['legs']], ['Smith Chair Squat', ['legs']], ['Leg Extensions', ['legs']], ['Hip Thrust', ['legs', 'form']],
+ ['Lat Pulldown', ['back']], ['Seated Row', ['back']], ['Assisted Pull-up', ['back']], ['Face Pulls', ['back', 'next']],
+ ['Bench Press', ['next']], ['Shoulder Press', ['next']], ['Romanian Deadlifts', ['form']]].forEach(([n, ids]) => { COLL.mem[n] = new Set(ids); });
+const imgOf = (n) => { for (const d of Object.values(HOME_DAYS)) { const it = d.items.find((x) => x[0] === n); if (it) return it[2]; }
+  const w = BR_ITEMS.find((x) => x.n === n); return w ? w.img : (n === 'Romanian Deadlifts' ? 'assets/rdl/step-1.jpg' : ''); };
+const collKey = (b) => b.classList.contains('save') ? 'Romanian Deadlifts' : (b.getAttribute('aria-label') || '').replace(/^Save(d)? /, '');
+const isSaved = (b) => b.getAttribute('aria-pressed') === 'true';
+function setSaved(b, on) {
+  if (on) COLL.mem[collKey(b)] = COLL.mem[collKey(b)] || new Set();
+  if (b.classList.contains('save')) { state.saved = on; syncSave(); }
+  else { b.setAttribute('aria-pressed', on); b.querySelector('img').src = on ? 'assets/nfc/icon-save-on.svg' : 'assets/nfc/icon-save.svg'; }
+  const k = collKey(b); if (!on) delete COLL.mem[k];
+}
+function renderColl() {
+  const b = COLL.target, k = collKey(b), m = COLL.mem[k] || new Set(), saved = isSaved(b);
+  const own = b.classList.contains('save') ? 'assets/rdl/step-1.jpg' : (b.closest('.xrow, .er, .pl-row')?.querySelector('img')?.getAttribute('src') || COLL.list[0].img);   // Saved shows the thing you just saved
+  const row = (c) => {
+    const on = c.id === 'saved' ? saved : m.has(c.id);
+    const sub = c.id === 'saved' ? 'Private · <a data-go="saved">View all</a>' : 'Private';
+    const name = c.edit ? `<input id="collName" placeholder="Collection name" maxlength="40" aria-label="Collection name">` : `<b>${c.name}</b>`;
+    return `<button class="coll-row" data-collid="${c.id}" aria-pressed="${on}"><span class="th"><img src="${c.id === 'saved' ? own : c.img}" alt=""></span>` +
+      `<span class="tx">${name}<span>${sub}</span></span><span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`;
+  };
+  $('#collList').innerHTML = COLL.list.map(row).join('');
+  const inp = $('#collName'); if (inp) { inp.focus(); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); }); inp.addEventListener('blur', commitNew, { once: true }); }
+}
+function commitNew() {
+  const c = COLL.list.find((x) => x.edit); if (!c) return;
+  c.name = ($('#collName').value || '').trim() || 'New collection'; delete c.edit;
+  const b = COLL.target, k = collKey(b); c.img = $('.coll-row[data-collid="saved"] img').getAttribute('src');   // new collection starts with this item in it
+  (COLL.mem[k] = COLL.mem[k] || new Set()).add(c.id); COLL.added.add(c.id); renderColl();
+}
+function openColl(b) {
+  COLL.target = b; COLL.added = new Set();
+  if (!isSaved(b)) setSaved(b, true);
+  $('#toast').classList.remove('on'); renderColl(); $('#collWrap').classList.remove('off');
+}
+function closeColl() {
+  commitNew(); $('#collWrap').classList.add('off');
+  const names = COLL.list.filter((c) => COLL.added.has(c.id)).map((c) => c.name);
+  if (names.length) setTimeout(() => toast('Saved to ' + names.join(', ')), 250);
+  renderLib();
+}
+function collClick(t) {
+  if ('collopen' in t.dataset) { if (COLL.target) openColl(COLL.target); return true; }
+  if ('collclose' in t.dataset) { closeColl(); return true; }
+  if ('collnew' in t.dataset) { if (COLL.list.some((x) => x.edit)) return true;
+    COLL.list.splice(1, 0, { id: 'c' + Date.now(), name: '', img: 'assets/nfc/card-rdl.jpg', edit: true }); renderColl(); return true; }
+  if (t.dataset.collid) {
+    const b = COLL.target, k = collKey(b), id = t.dataset.collid;
+    if (id === 'saved') { setSaved(b, false); COLL.added.clear(); $('#collWrap').classList.add('off'); setTimeout(() => toast('Removed from your library'), 250); return true; }
+    const m = COLL.mem[k] = COLL.mem[k] || new Set();
+    if (m.has(id)) { m.delete(id); COLL.added.delete(id); } else { m.add(id); COLL.added.add(id); }
+    renderColl(); return true;
+  }
+  return false;
+}
+// long press (~0.45s) on any save icon opens the sheet; the click that follows is swallowed
+let lpTimer = null, lpFired = false;
+document.addEventListener('pointerdown', (e) => {
+  const b = e.target.closest('.save, .rsave'); if (!b || b.dataset.rtadd) return;
+  lpFired = false; clearTimeout(lpTimer); lpTimer = setTimeout(() => { lpFired = true; openColl(b); }, 450);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => document.addEventListener(ev, () => clearTimeout(lpTimer), true));
+document.addEventListener('click', (e) => { if (lpFired && e.target.closest('.save, .rsave')) { lpFired = false; e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+document.addEventListener('contextmenu', (e) => { if (e.target.closest('.save, .rsave')) e.preventDefault(); });
+// saved = the bookmark fills: black on light screens, white on the story
+function syncSave() {
+  $$('.save').forEach((b) => {
+    b.setAttribute('aria-pressed', state.saved); b.setAttribute('aria-label', state.saved ? 'Saved' : 'Save');
+    const i = b.querySelector('img');
+    i.src = i.getAttribute('src').replace(/icon-save(-light)?(-on)?\.svg/, (m, l) => 'icon-save' + (l || '') + (state.saved ? '-on' : '') + '.svg');
+  });
+}
+
+
+
+// ---------------------------------------------------------------- browse (mid-fi): Machines and Workouts tabs, search, categories
+const BR_ITEMS = [{"kind": "machine", "n": "Smith Machine", "m": ["Full body", "Back", "Legs", "Chest", "Glutes"], "pp": "Both", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "meta": "Full body · 3 workouts", "go": "machine", "away": false}, {"kind": "machine", "n": "Cable Station", "m": ["Back", "Chest", "Shoulders", "Arms", "Abs"], "pp": "Both", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Back, chest, arms · 6 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Lat Pulldown Machine", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Back · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Seated Row Machine", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Back · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Assisted Pull-up Machine", "m": ["Back", "Arms"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "meta": "Back, arms · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Back Extension Bench", "m": ["Back", "Glutes"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "meta": "Back, glutes · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "meta": "Legs, glutes · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Leg Extension", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "meta": "Legs · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Adductor Machine", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "meta": "Legs, glutes · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Hip Thrust Machine", "m": ["Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop", "meta": "Glutes · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Chest Press Machine", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "meta": "Chest · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Pec Deck", "m": ["Chest", "Shoulders"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Chest, shoulders · 2 workouts", "go": null, "away": false}, {"kind": "machine", "n": "Shoulder Press Machine", "m": ["Shoulders"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop", "meta": "Shoulders · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Bicep Curl Machine", "m": ["Arms"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Arms · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Ab Crunch Machine", "m": ["Abs"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=200&q=70&auto=format&fit=crop", "meta": "Abs · 1 workout", "go": null, "away": false}, {"kind": "machine", "n": "Hack Squat", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1784819482929-2f80190c8a02?w=200&q=70&auto=format&fit=crop", "meta": "Legs, glutes · 2 workouts", "go": null, "away": true}, {"kind": "machine", "n": "Rowing Machine", "m": ["Back", "Full body"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1467818488384-3a21f2b79959?w=200&q=70&auto=format&fit=crop", "meta": "Full body · 1 workout", "go": null, "away": true}, {"kind": "workout", "n": "Romanian Deadlifts", "m": ["Glutes", "Legs", "Back", "Full body"], "pp": "Pull", "lv": "Beginner", "img": "assets/nfc/card-rdl.jpg", "meta": "Glutes · Pull · Beginner", "go": "exercise", "away": false, "at": "Smith Machine"}, {"kind": "workout", "n": "Squats", "m": ["Legs", "Glutes", "Full body"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/card-squat.jpg", "meta": "Legs · Push · Beginner", "go": null, "away": false, "at": "Smith Machine"}, {"kind": "workout", "n": "Bench Press", "m": ["Chest", "Shoulders", "Arms"], "pp": "Push", "lv": "Intermediate", "img": "assets/nfc/card-bench.jpg", "meta": "Chest · Push · Intermediate", "go": null, "away": false, "at": "Smith Machine"}, {"kind": "workout", "n": "Face Pulls", "m": ["Shoulders", "Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Shoulders · Pull · Beginner", "go": null, "away": false, "at": "Cable Station"}, {"kind": "workout", "n": "Seated Row", "m": ["Back"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Beginner", "go": null, "away": false, "at": "Seated Row Machine"}, {"kind": "workout", "n": "Single Arm Row", "m": ["Back", "Arms"], "pp": "Pull", "lv": "All levels", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · All levels", "go": null, "away": false, "at": "Cable Station"}, {"kind": "workout", "n": "Lat Pulldown", "m": ["Back", "Arms"], "pp": "Pull", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Intermediate", "go": null, "away": false, "at": "Lat Pulldown Machine"}, {"kind": "workout", "n": "Bent Over Row", "m": ["Back"], "pp": "Pull", "lv": "Advanced", "img": "assets/nfc/card-rdl.jpg", "meta": "Back · Pull · Advanced", "go": null, "away": false, "at": "Smith Machine"}, {"kind": "workout", "n": "Back Extensions", "m": ["Back", "Glutes"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=200&q=70&auto=format&fit=crop", "meta": "Back · Pull · Beginner", "go": null, "away": false, "at": "Back Extension Bench"}, {"kind": "workout", "n": "Leg Press", "m": ["Legs", "Glutes"], "pp": "Push", "lv": "Beginner", "img": "assets/nfc/home-legpress.png", "meta": "Legs · Push · Beginner", "go": null, "away": false, "at": "Leg Press"}, {"kind": "workout", "n": "Leg Extensions", "m": ["Legs"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=200&q=70&auto=format&fit=crop", "meta": "Legs · Push · Beginner", "go": null, "away": false, "at": "Leg Extension"}, {"kind": "workout", "n": "Hip Thrust", "m": ["Glutes"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=200&q=70&auto=format&fit=crop", "meta": "Glutes · Push · Beginner", "go": null, "away": false, "at": "Hip Thrust Machine"}, {"kind": "workout", "n": "Chest Press", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=200&q=70&auto=format&fit=crop", "meta": "Chest · Push · Beginner", "go": null, "away": false, "at": "Chest Press Machine"}, {"kind": "workout", "n": "Chest Fly", "m": ["Chest"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Chest · Push · Beginner", "go": null, "away": false, "at": "Pec Deck"}, {"kind": "workout", "n": "Shoulder Press", "m": ["Shoulders", "Arms"], "pp": "Push", "lv": "Intermediate", "img": "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=200&q=70&auto=format&fit=crop", "meta": "Shoulders · Push · Intermediate", "go": null, "away": false, "at": "Shoulder Press Machine"}, {"kind": "workout", "n": "Bicep Curls", "m": ["Arms"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=200&q=70&auto=format&fit=crop", "meta": "Arms · Pull · Beginner", "go": null, "away": false, "at": "Bicep Curl Machine"}, {"kind": "workout", "n": "Tricep Pushdowns", "m": ["Arms"], "pp": "Push", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Arms · Push · Beginner", "go": null, "away": false, "at": "Cable Station"}, {"kind": "workout", "n": "Cable Crunch", "m": ["Abs"], "pp": "Pull", "lv": "Beginner", "img": "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=200&q=70&auto=format&fit=crop", "meta": "Abs · Pull · Beginner", "go": null, "away": false, "at": "Cable Station"}];
+const CATS = ['Back', 'Chest', 'Shoulders', 'Arms', 'Legs', 'Glutes', 'Abs', 'Full body'];   // eight, as a scrolling row of round icons
+const POPULAR = { machine: ['Smith Machine', 'Leg Press', 'Lat Pulldown Machine'], workout: ['Romanian Deadlifts', 'Seated Row', 'Leg Extensions'] };
+const SORTS = ['Most relevant', 'A–Z', 'Beginner first'];
+const LV = { 'All levels': 0, Beginner: 0, Intermediate: 1, Advanced: 2 };
+const BR = { tab: 'machine', all: false, q: '', find: false, loc: 'gym', sort: 0, cat: 'Back', catSort: 0, catLoc: true, catLv: new Set(), catPP: new Set() };
+const noun = (k, n) => (k === 'machine' ? 'machine' : 'workout') + (n === 1 ? '' : 's');
+const brPool = (k, loc) => BR_ITEMS.filter((x) => x.kind === k && (loc === 'all' || !x.away));
+const brSorted = (list, sort) => sort === 1 ? [...list].sort((a, b) => a.n.localeCompare(b.n)) : sort === 2 ? [...list].sort((a, b) => LV[a.lv] - LV[b.lv]) : list;
+const brRow = (x) => `<div class="xrow"><button class="main" ${x.go ? `data-go="${x.go}"` : 'data-mnone'}><span class="th"><img src="${x.img}" alt="" loading="lazy"></span>` +
+  `<span class="tx"><b>${x.n}</b><span>${x.meta}</span></span></button>` +
+  `<button class="rsave" aria-label="Save ${x.n}" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button></div>`;
+const brMatch = (x, q) => x.n.toLowerCase().includes(q) || x.m.some((m) => m.toLowerCase().startsWith(q)) || (x.at || '').toLowerCase().includes(q);
+const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function renderBrowse() {
+  const k = BR.tab, plural = noun(k, 2);
+  $$('[data-brtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.brtab === k));
+  $('#brSearch').placeholder = 'Search ' + plural;
+  $('#brLocLbl').textContent = BR.loc === 'gym' ? 'ECC Gym' : 'All locations';
+  $$('#brMenu [data-brwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.brwhere === BR.loc));
+  $('#brHome').hidden = BR.find; $('#brFind').hidden = !BR.find; $('[data-brclear]').hidden = !BR.find;
+  const pool = brPool(k, BR.loc);
+  $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/br-cat-icon.svg" alt=""></span>${c}</button>`).join('');
+  $('#brFeat').innerHTML = k === 'machine'
+    ? '<span class="tx"><span class="label">New at ECC Gym</span><b>Adductor Machine</b></span>'
+    : '<img src="assets/nfc/card-rdl.jpg" alt=""><span class="tx"><span class="label">Try this week</span><b>Romanian Deadlifts</b></span>';
+  $('#brFeat').dataset.go = k === 'machine' ? '' : 'exercise';
+  $('#brListTitle').textContent = BR.all ? (k === 'machine' ? 'All machines' : 'All workouts') : 'Popular at your gym';
+  $('[data-brall]').textContent = BR.all ? 'Show less' : 'View all'; $('#brAllMeta').hidden = !BR.all;
+  $('#brCount').textContent = `${pool.length} ${noun(k, pool.length)}` + (BR.loc === 'gym' ? ' at ECC Gym' : '');
+  $('#brSortLbl').textContent = SORTS[BR.sort];
+  const popular = POPULAR[k].map((n) => pool.find((x) => x.n === n)).filter(Boolean);
+  $('#brRows').innerHTML = (BR.all ? brSorted(pool, BR.sort) : popular).map(brRow).join('');
+  // searching
+  const q = BR.q.trim().toLowerCase();
+  if (!BR.find) return;
+  if (!q) {
+    $('#brFind').innerHTML = `<div class="br-say"><img src="assets/nfc/br-mascot-search.svg" alt=""><div class="tx"><h2>Find a ${noun(k, 1)}</h2>` +
+      `<p>Search by name or by muscle, like \u201cback\u201d or \u201clegs\u201d.</p></div></div>`;
+    return;
+  }
+  const hits = pool.filter((x) => brMatch(x, q));
+  if (hits.length) { $('#brFind').innerHTML = `<div class="br-rows" id="brResults">${hits.map(brRow).join('')}</div>`; return; }
+  const other = k === 'machine' ? 'workout' : 'machine', otherHits = brPool(other, BR.loc).filter((x) => brMatch(x, q)).length;
+  $('#brFind').innerHTML = `<div class="br-say"><img src="assets/nfc/br-mascot-empty.svg" alt=""><div class="tx"><h2>No ${plural} called \u201c${esc(BR.q.trim())}\u201d</h2>` +
+    `<p>Check the spelling, or search by muscle instead.</p>` +
+    (otherHits ? `<button class="btn outline" data-brtab="${other}">See ${otherHits} ${noun(other, otherHits)}</button>` : '') + `</div></div>`;
+}
+function renderCat() {
+  const k = BR.tab, c = BR.cat, plural = noun(k, 2);
+  $('#catTitle').textContent = `${c} ${plural}`;
+  $('#catSearch').placeholder = `Search ${c.toLowerCase()} ${plural}`;
+  const chip = (attr, label, on) => `<button class="chip" ${attr} aria-pressed="${on}">${label}</button>`;
+  $('#catChips').innerHTML = `<button class="chip" data-catsort>${SORTS[BR.catSort]}<img src="assets/nfc/br-chip-chevron.svg" alt=""></button>` +
+    chip('data-catloc', 'ECC Gym', BR.catLoc) +
+    ['Beginner', 'Intermediate', 'Advanced'].map((l) => chip(`data-catlv="${l}"`, l, BR.catLv.has(l))).join('') +
+    (k === 'workout' ? ['Push', 'Pull'].map((l) => chip(`data-catpp="${l}"`, l, BR.catPP.has(l))).join('') : '');
+  const q = $('#catSearch').value.trim().toLowerCase();
+  const list = brSorted(brPool(k, BR.catLoc ? 'gym' : 'all').filter((x) => x.m.includes(c)
+    && (!BR.catLv.size || BR.catLv.has(x.lv) || x.lv === 'All levels')
+    && (!BR.catPP.size || x.pp === 'Both' || BR.catPP.has(x.pp))
+    && (!q || brMatch(x, q))), BR.catSort);
+  $('#catCount').textContent = `${list.length} result${list.length === 1 ? '' : 's'}`;
+  $('#catRows').innerHTML = list.length ? list.map(brRow).join('') : `<p class="cat-empty">Nothing here yet. Try fewer filters.</p>`;
+}
+$('#brSearch').addEventListener('focus', () => { BR.find = true; $('#brTip').hidden = true; renderBrowse(); });
+$('#brSearch').addEventListener('input', (e) => { BR.q = e.target.value; renderBrowse(); });
+$('#catSearch').addEventListener('input', renderCat);
+renderBrowse();
+function browseClick(t) {
+  if (!t.closest('.br-loc')) $('#brMenu').classList.remove('on');
+  if ('brloc' in t.dataset) { $('#brTip').hidden = true; $('#brMenu').classList.toggle('on'); return true; }
+  if (t.dataset.brwhere) { BR.loc = t.dataset.brwhere; $('#brMenu').classList.remove('on'); renderBrowse(); return true; }
+  if ('brtipx' in t.dataset) { $('#brTip').hidden = true; return true; }
+  if (t.dataset.brtab) { BR.tab = t.dataset.brtab; renderBrowse(); return true; }
+  if ('brclear' in t.dataset) { BR.q = ''; BR.find = false; $('#brSearch').value = ''; $('#brSearch').blur(); renderBrowse(); return true; }
+  if ('brall' in t.dataset) { BR.all = !BR.all; renderBrowse(); return true; }
+  if ('brsort' in t.dataset) { BR.sort = (BR.sort + 1) % SORTS.length; renderBrowse(); return true; }
+  if (t.dataset.brcat) { BR.cat = t.dataset.brcat; $('#catSearch').value = ''; go('cat/' + encodeURIComponent(BR.cat)); return true; }
+  if (t.id === 'brFeat' && !t.dataset.go) { toast('Adductor Machine: the guide is not built yet'); return true; }
+  if ('catsort' in t.dataset) { BR.catSort = (BR.catSort + 1) % SORTS.length; renderCat(); return true; }
+  if ('catloc' in t.dataset) { BR.catLoc = !BR.catLoc; renderCat(); return true; }
+  if (t.dataset.catlv) { const v = t.dataset.catlv; BR.catLv.has(v) ? BR.catLv.delete(v) : BR.catLv.add(v); renderCat(); return true; }
+  if (t.dataset.catpp) { const v = t.dataset.catpp; BR.catPP.has(v) ? BR.catPP.delete(v) : BR.catPP.add(v); renderCat(); return true; }
+  if ('mnone' in t.dataset) { toast('Not built yet: try Smith Machine or Romanian Deadlifts'); return true; }
+  if (t.classList.contains('rsave')) {
+    const on = !isSaved(t); setSaved(t, on); COLL.target = t;
+    toast(on ? 'Saved' : 'Removed from your library', on ? 'coll' : null); return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- events
+// ---------------------------------------------------------------- home ver2: today's routine changes the header
+const HOME_DAYS = {"legs": {"name": "Leg Day", "art": "hero-legs.png", "muscles": ["Legs", "Glutes"], "items": [["Leg Press", "Quads \u00b7 3 \u00d7 10", "assets/nfc/home-legpress.png"], ["Smith Chair Squat", "Legs \u00b7 3 \u00d7 10", "assets/nfc/card-squat.jpg"], ["Leg Extensions", "Quads \u00b7 3 \u00d7 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Hip Thrust"}, "push": {"name": "Push Day", "art": "hero-push.png", "muscles": ["Chest", "Shoulders"], "items": [["Chest Press", "Chest \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1764595753275-d9278a0b8f56?w=240&q=70&auto=format&fit=crop"], ["Shoulder Press", "Shoulders \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1605296867304-46d5465a13f1?w=240&q=70&auto=format&fit=crop"], ["Tricep Pushdowns", "Arms \u00b7 3 \u00d7 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"]], "more": "Chest Fly"}, "pull": {"name": "Pull Day", "art": "hero-pull.png", "muscles": ["Back", "Arms"], "items": [["Lat Pulldown", "Back \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1790094180995-2b95b0680009?w=240&q=70&auto=format&fit=crop"], ["Seated Row", "Back \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Assisted Pull-up", "Back \u00b7 3 \u00d7 8", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Romanian Deadlifts"}, "glutes": {"name": "Glute Day", "art": "hero-glutes.png", "muscles": ["Glutes", "Legs"], "items": [["Hip Thrust", "Glutes \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1772450014622-1c209d012c2e?w=240&q=70&auto=format&fit=crop"], ["Romanian Deadlifts", "Glutes \u00b7 3 \u00d7 10", "assets/nfc/card-rdl.jpg"], ["Adductor Machine", "Inner thighs \u00b7 3 \u00d7 12", "https://images.unsplash.com/photo-1790094180933-c40f27936296?w=240&q=70&auto=format&fit=crop"]], "more": "Back Extensions"}, "abs": {"name": "Ab Day", "art": "hero-abs.png", "muscles": ["Abs", "Back"], "items": [["Cable Crunch", "Abs \u00b7 3 \u00d7 12", "https://images.unsplash.com/photo-1790094181072-721c079061ef?w=240&q=70&auto=format&fit=crop"], ["Ab Crunch Machine", "Abs \u00b7 3 \u00d7 12", "https://images.unsplash.com/photo-1790094181064-9782262bab25?w=240&q=70&auto=format&fit=crop"], ["Back Extensions", "Lower back \u00b7 3 \u00d7 10", "https://images.unsplash.com/photo-1770513649465-2c60c8039806?w=240&q=70&auto=format&fit=crop"]], "more": "Face Pulls"}, "rest": {"name": "Rest Day", "art": "hero-rest.png", "muscles": ["Full body"], "items": [], "more": ""}};
+// the week plan (Library > Workout split) is the one source of truth: Home, Library and routine pages all read it (week of Sun 22 Nov 2026)
+const WEEKDAYS = [['sun', 'Sun', 'Sunday', 22], ['mon', 'Mon', 'Monday', 23], ['tue', 'Tue', 'Tuesday', 24], ['wed', 'Wed', 'Wednesday', 25], ['thu', 'Thu', 'Thursday', 26], ['fri', 'Fri', 'Friday', 27], ['sat', 'Sat', 'Saturday', 28]];
+const WEEK = { mon: 'push', tue: null, wed: 'pull', thu: null, fri: 'legs', sat: null, sun: null };
+const CYCLE = [null, 'push', 'pull', 'legs', 'glutes', 'abs'];
+const SLOT_LABEL = { push: 'Push', pull: 'Pull', legs: 'Legs', glutes: 'Glutes', abs: 'Abs' };
+// the 1-2 muscles each exercise mainly works: the only meta shown in routines
+const TARGET = { 'Leg Press': 'Quads, glutes', 'Smith Chair Squat': 'Quads, glutes', 'Leg Extensions': 'Quads', 'Hip Thrust': 'Glutes, hamstrings',
+  'Chest Press': 'Chest, triceps', 'Shoulder Press': 'Shoulders, triceps', 'Tricep Pushdowns': 'Triceps', 'Chest Fly': 'Chest',
+  'Lat Pulldown': 'Lats, biceps', 'Seated Row': 'Mid back, biceps', 'Assisted Pull-up': 'Lats, biceps', 'Romanian Deadlifts': 'Glutes, hamstrings',
+  'Adductor Machine': 'Inner thighs', 'Back Extensions': 'Lower back, glutes', 'Cable Crunch': 'Abs', 'Ab Crunch Machine': 'Abs', 'Face Pulls': 'Rear shoulders, upper back',
+  'Bench Press': 'Chest, triceps', 'Squats': 'Quads, glutes', 'Single Arm Row': 'Mid back, biceps', 'Bent Over Row': 'Mid back, lats', 'Bicep Curls': 'Biceps' };
+const targetOf = (x) => TARGET[x.n] || x.m.slice(0, 2).map((m, i) => i ? m.toLowerCase() : m).join(', ');
+const HOME = { today: 'wed', editing: false };
+function nextPlanned(from) {
+  const k = WEEKDAYS.findIndex((d) => d[0] === from);
+  for (let i = 1; i <= 7; i++) { const d = WEEKDAYS[(k + i) % 7]; if (WEEK[d[0]]) return d; }
+  return null;
+}
+const WD_HEX = '<svg viewBox="0 0 44.8 49.2" aria-hidden="true"><path d="M18.26 1.11c2.56-1.48 5.72-1.48 8.28 0l14.13 8.15c2.56 1.48 4.14 4.21 4.14 7.17v16.31c0 2.96-1.58 5.69-4.14 7.17l-14.13 8.16c-2.56 1.48-5.72 1.48-8.28 0L4.14 39.91C1.58 38.43 0 35.7 0 32.74V16.43c0-2.96 1.58-5.69 4.14-7.17L18.26 1.11Z"/></svg>';
+const countOf = (key) => { const d = HOME_DAYS[key]; return d ? d.items.length + (d.more ? 1 : 0) + (ROUT.extra[key] || []).length : 0; };
+const coverOf = (key) => key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + HOME_DAYS[key].art + '?v=2x';
+const daysFor = (key) => WEEKDAYS.filter((w) => WEEK[w[0]] === key).map((w) => w[2]);
+const plannedFor = (key) => { const ds = daysFor(key); return ds.length ? 'Planned for ' + (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' and ' + ds[ds.length - 1] : ds[0]) : ''; };
+const LIB = { sel: null };
+function renderWeek() {
+  const sel = LIB.sel || HOME.today;
+  $('[data-wkedit]').textContent = HOME.editing ? 'Done' : 'Edit plan';
+  $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
+    `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
+  const r = WEEK[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
+  const sub = HOME.editing ? 'Tap to change the routine' : r ? plannedFor(r) : 'Nothing planned';
+  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-wkedit'}>` +
+    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=3" alt="">` +
+    `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}${r && !HOME.editing ? '<img src="assets/nfc/icon-chevron-sm.svg" alt="">' : ''}</span><span class="sb">${sub}</span></button>`;
+}
+function renderLib() {
+  renderWeek();
+  const thumbs = (names) => { const im = names.map(imgOf).filter(Boolean).slice(0, 4); while (im.length < 4) im.push(''); return im.map((x) => `<i>${x ? `<img src="${x}" alt="">` : ''}</i>`).join(''); };
+  const all = Object.keys(COLL.mem);
+  const tiles = [{ id: 'saved', name: 'All saved', items: all }].concat(COLL.list.filter((c) => c.id !== 'saved').map((c) => ({ id: c.id, name: c.name, items: all.filter((n) => COLL.mem[n].has(c.id)) })));
+  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" ${t.id === 'saved' ? 'data-go="saved"' : `data-collview="${t.id}"`}><span class="cv4">${thumbs(t.items)}</span>` +
+    `<b>${t.name}</b><span class="sb">${t.items.length} exercise${t.items.length === 1 ? '' : 's'}</span></button>`).join('');
+}
+function renderHome() {
+  const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
+  const key = WEEK[HOME.today] || 'rest', d = HOME_DAYS[key];
+  $('#h2Art').src = 'assets/nfc/' + d.art + '?v=2x';
+  $('#h2Date').textContent = `${long}, November ${date}`;
+  $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
+  const nx = nextPlanned(HOME.today), nxd = nx && HOME_DAYS[WEEK[nx[0]]];
+  $('#h2Today').innerHTML = key === 'rest'
+    ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
+      `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
+      (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · ${countOf(WEEK[nx[0]])} exercises</span></button>`
+          : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Workout split</span></button>`)
+    : `<button class="h2-head" data-go="routine/${key}" aria-label="Open ${d.name}"><span><b class="h-title">${d.name}</b><span class="cap">${countOf(key)} exercises</span></span><img src="assets/nfc/home2-head-chevron.svg" alt=""></button>` +
+      `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
+      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${TARGET[n] || m}</span></span></button>`).join('') +
+      `</div></div><button class="h2-more link" data-go="routine/${key}"><span>+1 more · View all</span><img src="assets/nfc/home2-chevron.svg" alt=""></button>`;
+  const used = new Set(d.items.map((x) => x[0]));
+  const alts = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3);
+  $('#h2Switch').innerHTML = alts.map((x) => brRow({ ...x, meta: targetOf(x) })).join('');
+}
+const ASK = [
+  ['How heavy should I start?', 'Start light enough to do 12 slow reps with good form. If the last 2 feel easy, go up one plate next time.'],
+  ['Is the Leg Press free right now?', "I can't see the machines yet, but the Hack Squat area is usually quiet before 6 pm."],
+  ['What does the Smith Machine work?', 'Pretty much everything: squats for legs, bench press for chest, and Romanian deadlifts for glutes and hamstrings.'],
+];
+const askSay = (who, text) => { const p = document.createElement('p'); p.className = who; p.textContent = text; $('#askLog').appendChild(p); $('#askLog').scrollTop = 1e6; };
+function askOpen(open) { $('.ask-wrap').classList.toggle('ask-off', !open); if (open) $('#askSugg').innerHTML = ASK.map(([q], i) => `<button class="chip" data-askq="${i}">${q}</button>`).join(''); }
+function homeClick(t) {
+  if ('wkedit' in t.dataset) { HOME.editing = !HOME.editing; renderWeek(); return true; }
+  if (t.dataset.wday) { LIB.sel = t.dataset.wday; renderWeek(); return true; }
+  if ('planner' in t.dataset) { toast('Routine planner: not built yet'); return true; }
+  if ('collmanage' in t.dataset || t.dataset.collview) { toast('Collections: not built yet'); return true; }
+  if (t.dataset.wk) { const k = t.dataset.wk; WEEK[k] = CYCLE[(CYCLE.indexOf(WEEK[k]) + 1) % CYCLE.length]; renderWeek(); renderHome();
+    toast(WEEK[k] ? `${WEEKDAYS.find((w) => w[0] === k)[2]}: ${HOME_DAYS[WEEK[k]].name}` : `${WEEKDAYS.find((w) => w[0] === k)[2]}: rest`); return true; }
+  if ('ask' in t.dataset) { askOpen(true); return true; }
+  if ('askclose' in t.dataset) { askOpen(false); return true; }
+  if (t.dataset.askq) { const [q, a] = ASK[+t.dataset.askq]; askSay('me', q); setTimeout(() => askSay('bot', a), 450); return true; }
+  if ('asksend' in t.dataset) { const v = $('#askInput').value.trim(); if (!v) return true; $('#askInput').value = ''; askSay('me', v); setTimeout(() => askSay('bot', "Good question. In the full app I'll answer using the guides for the machines at your gym."), 450); return true; }
+  return false;
+}
+
+
+// ---------------------------------------------------------------- panel: each section collapses; open state is remembered
+(() => {
+  const nav = $('.panel'); const heads = [...nav.querySelectorAll(':scope > h2')];
+  let saved = {}; try { saved = JSON.parse(localStorage.getItem('sw-panel') || '{}'); } catch (e) {}
+  heads.forEach((h) => {
+    const d = document.createElement('details'); const sum = document.createElement('summary'); sum.textContent = h.textContent; d.appendChild(sum);
+    let n = h.nextElementSibling; while (n && n.tagName !== 'H2') { const next = n.nextElementSibling; d.appendChild(n); n = next; }
+    d.open = h.textContent in saved ? saved[h.textContent] : true;
+    d.addEventListener('toggle', () => { saved[h.textContent] = d.open; try { localStorage.setItem('sw-panel', JSON.stringify(saved)); } catch (e) {} });
+    h.replaceWith(d);
+  });
+})();
+
+
+// ---------------------------------------------------------------- routine page: whichever routine was opened (Home, Library, week plan)
+const ROUT = { key: 'pull', playing: false, cur: 0, folded: false, done: new Set(), imgs: [], extra: {} };
+function syncPlaylist(scroll) {
+  const scr = $('[data-screen="routine"]'); scr.classList.toggle('rt-playing', ROUT.playing);
+  $('[data-plstart] img').src = ROUT.playing ? 'assets/nfc/icon-pause-circle.svg?v=s' : 'assets/nfc/icon-play-circle.svg?v=s';
+  $$('#rtRows .pl-row').forEach((r, i) => {
+    r.classList.toggle('cur', i === ROUT.cur); r.classList.toggle('done', ROUT.done.has(i)); r.classList.toggle('folded', i === ROUT.cur && ROUT.folded);
+    r.querySelector('.more').src = !ROUT.playing ? 'assets/nfc/icon-chevron.svg' : (i === ROUT.cur && !ROUT.folded ? 'assets/nfc/icon-chevron-up-ink.svg' : 'assets/nfc/icon-chevron-down-ink.svg');
+    r.querySelector('.pl-mk').setAttribute('aria-label', ROUT.done.has(i) ? 'Logged' : i === ROUT.cur ? 'Current' : 'Up next');
+    const nb = r.querySelector('.pl-next'); const last = PLAYLIST.every((_, k) => k === i || ROUT.done.has(k));
+    nb.innerHTML = last ? `Finish ${PL_NAME}` : `Next exercise<img src="assets/nfc/icon-arrow-right-white.svg" alt="">`;
+    r.querySelectorAll('video').forEach((v) => { if (ROUT.playing && i === ROUT.cur) v.play().catch(() => {}); else v.pause(); });
+  });
+  if (scroll && ROUT.playing) { const row = $$('#rtRows .pl-row')[ROUT.cur]; const sc = $('[data-screen="routine"] .r-scroll'); setTimeout(() => sc.scrollTo({ top: sc.scrollTop + (row.getBoundingClientRect().top - sc.getBoundingClientRect().top) / (sc.getBoundingClientRect().height / sc.clientHeight) - 110, behavior: 'smooth' }), 80); }
+}
+function openLog() {
+  const n = PLAYLIST[ROUT.cur], last = (HOME_DAYS[ROUT.key].items.find((x) => x[0] === n) || [])[1] || '';
+  $('#logSheet').innerHTML = `<span class="grab"></span><h2>${n}</h2><p class="lt">Last time · 40 kg × 10</p>` +
+    `<div class="log-grid"><span class="label">Set</span><span class="label">kg</span><span class="label">Reps</span><span></span>` +
+    [1, 2, 3].map((k) => `<span class="n">0${k}</span><input inputmode="decimal" value="40" aria-label="Set ${k} kg"><input inputmode="numeric" value="10" aria-label="Set ${k} reps">` +
+      `<button class="ok" data-logok aria-pressed="false" aria-label="Set ${k} done"><img src="assets/nfc/icon-check-grey.svg" alt=""></button>`).join('') + `</div>` +
+    `<button class="btn primary" data-logsave>Save</button>`;
+  $('.log-wrap').classList.remove('log-off');
+}
+function renderRoutine() {
+  const d = HOME_DAYS[ROUT.key] || HOME_DAYS.pull;
+  const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []).concat(ROUT.extra[ROUT.key] || []);
+  const find = (n) => BR_ITEMS.find((x) => x.kind === 'workout' && x.n === n);
+  $('#rtHero').src = coverOf(ROUT.key);
+  const pf = plannedFor(ROUT.key); $('#rtUsed').textContent = pf; $('#rtUsed').hidden = !pf;
+  $('#rtTitle').textContent = d.name;
+  $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull');
+  $('#rtMeta').textContent = `${names.length} exercises`;
+  $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
+  ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
+  $('#rtRows').innerHTML = names.map((n, i) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
+    const img = item ? item[2] : (w ? w.img : ''); ROUT.imgs[i] = img;
+    const clip = n === 'Romanian Deadlifts' ? `<video class="bg" src="assets/rdl/step-1.mp4" muted loop playsinline aria-hidden="true"></video><video class="fg" src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : '';
+    return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="">${clip}</span>` +
+      `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
+      `<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button>` +
+      `<div class="pl-open">` +
+      `<div class="pl-acts"><button class="btn primary pl-next" data-plnext2></button></div></div></div>`; }).join('');
+  syncPlaylist();
+  const used = new Set(names);
+  $('#rtSwitch').innerHTML = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3).map((x) => brRow({ ...x, meta: targetOf(x) })
+    .replace(/<button class="rsave"[^>]*>.*?<\/button>/, `<button class="rsave" data-rtadd="${x.n}" aria-label="Add ${x.n} to ${d.name}"><img src="assets/nfc/icon-plus-ink.svg" alt=""></button>`)).join('');
+  PLAYLIST = names; PL_NAME = d.name;
+}
+
+// ---------------------------------------------------------------- events
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('button, a'); if (!t) return;
+  if (t.closest('#collWrap, #toast') && collClick(t)) return;
+  if (t.closest('#collWrap') && t.dataset.go) { $('#collWrap').classList.add('off'); }
+  if (t.dataset.rtadd) { const n = t.dataset.rtadd; (ROUT.extra[ROUT.key] = ROUT.extra[ROUT.key] || []).push(n); const wasPlaying = ROUT.playing, cur = ROUT.cur, done = new Set(ROUT.done);
+    renderRoutine(); ROUT.playing = wasPlaying; ROUT.cur = cur; ROUT.done = done; syncPlaylist(); toast(`${n} added to ${PL_NAME}`); return; }
+  if (t.dataset.plsel && ROUT.playing) { const i = +t.dataset.plsel; if (i !== ROUT.cur) { ROUT.cur = i; ROUT.folded = false; syncPlaylist(true); } return; }
+  if (homeClick(t)) return;
+  if (browseClick(t)) return;
+  if ('hvmore' in t.dataset) { const open = t.getAttribute('aria-expanded') !== 'true'; t.setAttribute('aria-expanded', open); $('#hvMore').hidden = !open; t.querySelector('span').textContent = open ? 'View less' : 'View more'; return; }
+  if ('plstart' in t.dataset) { ROUT.playing = !ROUT.playing; if (ROUT.playing && ROUT.done.has(ROUT.cur)) { const n = PLAYLIST.findIndex((_, i) => !ROUT.done.has(i)); ROUT.cur = n < 0 ? 0 : n; } syncPlaylist(true); return; }
+  if ('plfull' in t.dataset) { state.pl = ROUT.cur; state.tipHidden = false; go('story/1'); return; }   // full screen = the story guide
+  if ('plpage' in t.dataset) { if (PLAYLIST[ROUT.cur] === 'Romanian Deadlifts') go('exercise'); else toast(`${PLAYLIST[ROUT.cur]}: exercise page not built yet (try Romanian Deadlifts)`); return; }
+  if ('pllog' in t.dataset) { openLog(); return; }
+  if ('plnext2' in t.dataset) { ROUT.done.add(ROUT.cur); const next = PLAYLIST.findIndex((_, k) => !ROUT.done.has(k));
+    if (next < 0) { ROUT.playing = false; toast(`${PL_NAME} done`); syncPlaylist(); } else { ROUT.cur = next; ROUT.folded = false; syncPlaylist(true); } return; }
+  if ('logclose' in t.dataset) { $('.log-wrap').classList.add('log-off'); return; }
+  if ('logok' in t.dataset) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-white.svg' : 'assets/nfc/icon-check-grey.svg'; return; }
+  if ('logsave' in t.dataset) {
+    $('.log-wrap').classList.add('log-off'); const name = PLAYLIST[ROUT.cur]; ROUT.done.add(ROUT.cur);
+    const next = PLAYLIST.findIndex((_, i) => !ROUT.done.has(i));
+    if (next < 0) toast(`${PL_NAME} logged`); else { ROUT.cur = next; toast(`${name} saved · up next: ${PLAYLIST[next]}`); }
+    syncPlaylist(true); return; }
+  if ('plback' in t.dataset) { state.pl = null; go('routine'); return; }
+
+  if ('rback' in t.dataset) { go(state.routineFrom || 'library'); return; }
+  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go('routine'); return; }   // leaving a full-screen guide: back to the playlist
+  if (t.dataset.card) {
+    if (!$('#machineB').checked) { go('exercise'); return; }
+    $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
+  }
+  if ('tagged' in t.dataset) { state.pl = null; state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('story/1'); return; }   // in-app tag: return user, straight into the guide
+  if (t.dataset.go) { go(t.dataset.go); return; }
+  if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if (t.dataset.step) { step(+t.dataset.step); return; }
+  if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
+  if ('exit' in t.dataset) { go(state.signedIn ? 'after-in' : 'after-guest'); return; }
+  if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
+  if ('sheetClose' in t.dataset) { $('[data-screen="after-guest"]').classList.add('sheet-off'); return; }
+  if ('logon' in t.dataset) { go('get-app'); return; }
+  if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('exercise'); return; }
+  if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
+  if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
+  if (t.classList.contains('save')) { setSaved(t, !state.saved); COLL.target = t; toast(state.saved ? 'Saved' : 'Removed from your library', state.saved ? 'coll' : null); return; }
+});
+$('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
+const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
+$('#machineB').addEventListener('change', syncMachineB); syncMachineB();
+// hold to pause the clip
+let holdTimer;
+document.addEventListener('pointerdown', (e) => { if (e.target.closest('.tapzones')) holdTimer = setTimeout(() => { $('#storyBody video')?.pause(); $$('#storyBody .progress b').forEach((b) => b.style.animationPlayState = 'paused'); }, 220); });
+document.addEventListener('pointerup', () => { clearTimeout(holdTimer); const v = $('#storyBody video'); if (v?.paused) { v.play(); $$('#storyBody .progress b').forEach((b) => b.style.animationPlayState = ''); } });
+document.addEventListener('keydown', (e) => {
+  if (!$('[data-screen="story"]').classList.contains('on')) return;
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
+  if (e.key === 'ArrowLeft') step(-1);
+});
+
+// ---------------------------------------------------------------- fit 390 x 844 to the window
+function fit() {
+  const small = innerWidth <= 500;
+  const s = small ? Math.min(innerWidth / 390, innerHeight / 844) : Math.min(1, (innerHeight - 48) / 844);
+  $('#device').style.transform = `scale(${s})`;
+  $('#device').style.margin = small ? '0' : `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px`;
+}
+if (CAPTURE) {
+  document.documentElement.classList.add('capture');
+  const st = document.createElement('style'); st.textContent = '.capture,.capture body{background:#fff}.capture .stage-wrap{position:static;display:block}.capture .panel{display:none}.capture .phone{border-radius:0;box-shadow:none}.capture .loader{transition:none}';
+  document.head.appendChild(st);
+  const cs = document.createElement('script'); cs.src = 'https://mcp.figma.com/mcp/html-to-design/capture.js'; cs.async = true; document.head.appendChild(cs);
+} else { addEventListener('resize', fit); fit(); }
+renderLib(); renderHome();
+route();
+</script>
+</body>
+</html>

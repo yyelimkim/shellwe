@@ -194,7 +194,7 @@
   /* ---------- home (Figma 779:2112, rough) ---------- */
   .h-scroll { left: 0; top: 0; width: 390px; height: 768px; overflow-y: auto; scrollbar-width: none; }
   .h-scroll::-webkit-scrollbar { display: none; }
-  .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+  .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
   .h-top { display: flex; justify-content: space-between; align-items: center; }
   .h-gym { display: flex; align-items: center; gap: 5px; }
   .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -263,7 +263,7 @@
   .r-scroll::-webkit-scrollbar { display: none; }
   .r-hero { width: 396px; height: 340px; margin-left: -6px; background: var(--model-ground); overflow: hidden; }
   .r-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .r-body { width: 358px; margin: 24px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+  .r-body { width: 358px; margin: 24px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
   .r-top { display: flex; justify-content: space-between; align-items: flex-start; }
   .r-top h1 { font-weight: 600; font-size: 30px; line-height: 36px; margin-bottom: 7px; }
   .er { display: flex; gap: 12px; align-items: center; height: 96px; padding: 12px 0; text-align: left; width: 100%; }
@@ -356,7 +356,7 @@
 
 
   /* ---------- Browse, mid-fi (Figma Shell We 7:960 · 7:1056 · 18:2387 · 18:2427 · 18:2747) ---------- */
-  .br-col { position: absolute; left: 16px; top: 63px; width: 358px; display: flex; flex-direction: column; padding-bottom: 48px; }
+  .br-col { position: absolute; left: 16px; top: 63px; width: 358px; display: flex; flex-direction: column; padding-bottom: 32px; }
   .br-head { display: flex; justify-content: space-between; align-items: center; height: 36px; margin-bottom: 12px; }
   .br-title { font-weight: 600; font-size: 30px; line-height: 36px; }
   .br-loc { position: relative; }
@@ -383,9 +383,9 @@
   .br-clear[hidden] { display: none; }
   #brHome { display: flex; flex-direction: column; gap: 36px; margin-top: 16px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
-  .br-tiles { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 12px; }   /* 4 + 4, outer circles flush with the 16px gutter */
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 60px); justify-content: space-between; row-gap: 8px; }   /* 4 + 4, outer circles flush with the 16px gutter */
   .br-tiles::-webkit-scrollbar { display: none; }
-  .br-cat { width: 60px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  .br-cat { width: 60px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .br-cat .ic { width: 60px; height: 60px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
   .br-cat .ic img { width: 24px; height: 24px; }
   .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
@@ -409,7 +409,7 @@
   .br-say .btn { width: auto; margin-top: 4px; }
   #brResults { margin-top: 22px; }
   /* category page (Figma 18:2747) */
-  .cat-col { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 48px; }
+  .cat-col { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 12px; padding-bottom: 32px; }
   .cat-chips { display: flex; gap: 8px; overflow-x: auto; margin-right: -16px; padding-right: 16px; scrollbar-width: none; }
   .cat-chips::-webkit-scrollbar { display: none; }
   .cat-chips .chip { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 9px; }
@@ -426,7 +426,7 @@
   .h2-hello { position: absolute; left: 16px; top: 191px; display: flex; flex-direction: column; gap: 7px; width: 160px; }
   .h2-hello p { font-weight: 400; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }   /* small date, one size up, ink, one line */
   .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
-  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
+  .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 32px; }
   .h2-sec { display: flex; flex-direction: column; gap: 12px; }
   .h2-sec .sub { font-size: 14px; line-height: 17px; color: var(--ink-muted); }
   .h2-tl { display: flex; justify-content: space-between; align-items: center; }
@@ -551,7 +551,7 @@
   .lib2-hero { position: absolute; left: 0; top: 0; width: 390px; height: 213px; background: var(--accent); overflow: hidden; }
   .lib2-hero img { width: 390px; height: 213px; display: block; }
   .lib2-title { position: absolute; left: 16px; top: 154px; font-weight: 600; font-size: 30px; line-height: 36px; }
-  .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
+  .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 32px; }
   .lib2-sec { display: flex; flex-direction: column; gap: 12px; }
   .wk2 { display: flex; justify-content: space-between; }
   .wd { width: 47px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -575,10 +575,9 @@
   .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
   .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
-  .swc { position: relative; display: block; width: 358px; height: 154px; border-radius: var(--radius-lg); background: var(--accent); overflow: hidden; text-align: left; }
-  .swc b { position: absolute; left: 16px; top: 66px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--on-accent); }
-  .swc span { position: absolute; left: 16px; top: 92px; width: 174px; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
-  .swc img { position: absolute; left: 0; top: 0; width: 358px; height: 154px; }   /* Figma card export incl. mascot (2x) */
+  .swc { display: flex; flex-direction: column; gap: 4px; width: 358px; padding: 23px 16px; border-radius: var(--radius-lg); background: var(--accent); text-align: left; }   /* compact (Figma 35:5362) */
+  .swc b { font-weight: 600; font-size: 17px; line-height: 22px; color: var(--on-accent); }
+  .swc span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   /* routine page: which day(s) this routine is planned for */
   .r-hero { position: relative; }
   .r-used { position: absolute; left: 16px; bottom: 13px; padding: 6px 10px; border-radius: var(--radius-pill); background: var(--accent); font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -908,7 +907,7 @@
             <div class="h-row"><p class="h-title">Saved collections</p><button class="link" data-collmanage>Manage</button></div>
             <div class="cl-grid" id="libColl"></div>
           </div>
-          <button class="swc" data-planner><img src="assets/nfc/lib-switch.png?v=3" alt=""><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
+          <button class="swc" data-planner><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
