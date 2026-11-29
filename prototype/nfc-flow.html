@@ -913,7 +913,7 @@
           </div>
           <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
-        <h1 class="lib2-title">Yelim’s library</h1>
+        <h1 class="lib2-title">Yelim’s Library</h1>
         <div class="lib2-col">
           <div class="lib2-sec">
             <div class="h-row"><p class="h-title">Workout split 1</p><button class="edit-pl" id="editRt" data-planedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
@@ -1414,7 +1414,7 @@ function renderWeek() {
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
   $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-planedit'}>` +
-    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=${r === 'legs' ? 4 : 3}" alt="">` +
+    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=5" alt="">` +
     `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}</span><span class="sb">${sub}</span></button>`;
 }
 function renderLib() {
