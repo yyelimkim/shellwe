@@ -567,6 +567,8 @@
   .dcard .nm { position: absolute; left: 18px; top: 67px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; line-height: 26px; color: var(--ink); }
   .dcard .nm img { width: 7px; height: 12px; }
   .dcard .sb { position: absolute; left: 18px; top: 94px; width: 170px; font-size: 14px; line-height: 18px; color: var(--ink); }
+  .dcard.rest { background: var(--line); }   /* rest day reads as "off" */
+  .dcard.rest .bgi { filter: brightness(.919); }   /* export has a baked #f7f7f7 ground: .919 lands it on --line #e3e3e3 */
   .dcard.editing { outline: 1.5px dashed var(--line-strong); outline-offset: 3px; }
   .cl-grid { display: grid; grid-template-columns: 175px 175px; justify-content: space-between; row-gap: 16px; }
   .cl { display: flex; flex-direction: column; gap: 6px; text-align: left; }
@@ -1571,7 +1573,7 @@ function renderWeek() {
   $('#editRt').hidden = fresh;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
-  $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
+  $('#dayCard').innerHTML = `<button class="dcard${r ? '' : ' rest'}${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
     (r ? cardArt(r) : `<img class="bgi" src="assets/nfc/lib-card-rest.png?v=5" alt="">`) +
     `<span class="nm">${nameOf(r)}</span><span class="sb">${sub}</span></button>`;
 }
