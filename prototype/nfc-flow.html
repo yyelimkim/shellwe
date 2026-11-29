@@ -907,7 +907,7 @@
             <div class="h-row"><p class="h-title">Saved collections</p><button class="link" data-collmanage>Manage</button></div>
             <div class="cl-grid" id="libColl"></div>
           </div>
-          <button class="swc" data-planner><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
+          <button class="swc" id="libSwitch" data-planner><b>Need a switch?</b><span>Try the routine planner to plan around your needs.</span></button>
         </div>
       </div>
       <nav class="abs tabbar" aria-label="Main">
@@ -968,6 +968,7 @@
     <h2>1 · NFC Flow</h2>
     <label><input type="checkbox" id="signedIn" checked> Return user (app) · logging on</label>
     <label><input type="checkbox" id="machineB" checked> Machine page B: select, then Start guide</label>
+    <label><input type="checkbox" id="freshUser"> First-time user · no routine yet</label>
     <div class="note">On (default): a return user in the app, with logging on. Off: a guest on the web.</div>
     <a href="#scan">On scan</a>
     <a href="#machine">Machine page</a>
@@ -1388,6 +1389,9 @@ function renderWeek() {
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
     `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
   const r = WEEK[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
+  const fresh = !WEEKDAYS.some((w) => WEEK[w[0]]);   // no routine planned yet (first-time user)
+  $('#libSwitch').hidden = fresh;
+  if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? plannedFor(r) : 'Nothing planned';
   $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-wkedit'}>` +
     `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=3" alt="">` +
@@ -1554,6 +1558,13 @@ document.addEventListener('click', (e) => {
   if (t.classList.contains('save')) { setSaved(t, !state.saved); COLL.target = t; toast(state.saved ? 'Saved' : 'Removed from your library', state.saved ? 'coll' : null); return; }
 });
 $('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
+// first-time user: empty plan everywhere (Library, Home, routine pills); unticking restores the sample week
+let SAVED_WEEK = null;
+$('#freshUser').addEventListener('change', (e) => {
+  if (e.target.checked) { SAVED_WEEK = { ...WEEK }; Object.keys(WEEK).forEach((k) => { WEEK[k] = null; }); }
+  else if (SAVED_WEEK) Object.assign(WEEK, SAVED_WEEK);
+  HOME.editing = false; renderLib(); renderHome();
+});
 const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
 $('#machineB').addEventListener('change', syncMachineB); syncMachineB();
 // hold to pause the clip
