@@ -1508,7 +1508,7 @@ function renderPick() {
     return `<button class="coll-row" data-pickkey="${key}" aria-pressed="${key === cur}"><span class="th"><img src="${coverOf(key)}" alt=""></span>` +
       `<span class="tx"><b>${d.name}</b><span>${countOf(key)} exercises${other.length ? ' · Assigned for ' + other.join(', ') : ''}</span></span>` +
       `<span class="ck"><img src="assets/nfc/icon-check-white.svg" alt=""></span></button>`; };
-  const mine = ['saved'].concat(COLL.list.filter((c) => c.id !== 'saved' && !c.edit).map((c) => c.id)).map((id) => 'c-' + id);
+  const mine = COLL.list.filter((c) => c.id !== 'saved' && !c.edit).map((c) => 'c-' + c.id);   /* "All saved" isn't a plan */
   $('#pickList').innerHTML = `<p class="pick-sec">Your collections</p>` + mine.map(row).join('') +
     `<p class="pick-sec">Suggested by Shellwe</p>` + Object.keys(HOME_DAYS).filter((k) => k !== 'rest').map(row).join('');
 }
