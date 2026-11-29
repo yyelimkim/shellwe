@@ -576,7 +576,7 @@
   .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
   .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
-  .edit-rt { width: 358px; gap: 8px; margin-top: 8px; }   /* whole split, not the selected day: set apart from the day card */
+  .edit-pl { display: flex; align-items: center; gap: 6px; padding: 10px 15px 10px 17px; border-radius: var(--radius-pill); background: var(--surface-100); font-weight: 600; font-size: 14px; line-height: 16px; color: var(--ink-muted); flex: none; }   /* Figma 46:5938 */
   .coll-head .back { width: 24px; height: 24px; margin-right: 8px; flex: none; }
   .coll-head h2 { flex: 1; }
   .coll-row .day3 { width: 64px; height: 64px; border-radius: var(--radius-sm); background: var(--surface-100); flex: none; display: grid; place-items: center; font-weight: 600; font-size: 15px; line-height: 20px; }
@@ -896,21 +896,21 @@
     <!-- Library · Routines (Figma 729:435) -->
     <section class="screen" data-screen="library" aria-label="Your library">
       <div class="abs h-scroll" id="libScroll">
-        <div class="lib2-hero"><img src="assets/nfc/lib-hero.png?v=2" alt=""></div>
+        <div class="lib2-hero"><img src="assets/nfc/lib-hero.png?v=3" alt=""></div>
         <div class="abs time">9:41</div>
         <div class="h2-top">
           <div class="l">
             <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
-        <h1 class="lib2-title">Your library</h1>
+        <h1 class="lib2-title">Yelim’s library</h1>
         <div class="lib2-col">
           <div class="lib2-sec">
-            <div class="h-row"><p class="h-title">Workout split</p></div>
+            <div class="h-row"><p class="h-title">Workout split 1</p><button class="edit-pl" id="editRt" data-planedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
             <div class="wk2" id="week"></div>
             <div id="dayCard"></div>
-            <button class="btn primary edit-rt" id="editRt" data-planedit><img src="assets/nfc/icon-pencil-white.svg" alt="" width="18" height="18"><span>Edit workout split</span></button>
           </div>
           <div class="lib2-sec" style="gap:16px">
             <div class="h-row"><p class="h-title">Saved collections</p><button class="link" data-collmanage>Manage</button></div>
@@ -1393,15 +1393,15 @@ const LIB = { sel: null };
 function renderWeek() {
   const sel = LIB.sel || HOME.today;
   $('#week').innerHTML = WEEKDAYS.map(([k, short, long, date]) =>
-    `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
+    `<button class="wd${WEEK[k] ? ' set' : ''}" data-wday="${k}" aria-pressed="${k === sel}" aria-label="${long} ${date}${WEEK[k] ? ': ' + HOME_DAYS[WEEK[k]].name : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></button>`).join('');
   const r = WEEK[sel], long = WEEKDAYS.find((w) => w[0] === sel)[2];
   const fresh = !WEEKDAYS.some((w) => WEEK[w[0]]);   // no routine planned yet (first-time user)
   $('#editRt').hidden = fresh;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
-  const sub = HOME.editing ? 'Tap to change the routine' : r ? plannedFor(r) : 'Nothing planned';
+  const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
   $('#dayCard').innerHTML = `<button class="dcard${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-planedit'}>` +
-    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=3" alt="">` +
-    `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}${r && !HOME.editing ? '<img src="assets/nfc/icon-chevron-sm.svg" alt="">' : ''}</span><span class="sb">${sub}</span></button>`;
+    `<img class="bgi" src="assets/nfc/lib-card-${r || 'rest'}.png?v=${r === 'legs' ? 4 : 3}" alt="">` +
+    `<span class="nm">${r ? HOME_DAYS[r].name : 'Rest day'}</span><span class="sb">${sub}</span></button>`;
 }
 function renderLib() {
   renderWeek();
