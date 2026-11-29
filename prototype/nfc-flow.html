@@ -672,7 +672,9 @@
   .pick-head .x { position: absolute; left: -6px; top: 15px; width: 40px; height: 40px; display: grid; place-items: center; }
   .pick-sec + .coll-row { margin-top: 0; }
   .coll-row + .pick-sec { margin-top: 24px; }
-  .dcard .cvi { position: absolute; right: 0; top: 0; width: 200px; height: 128px; object-fit: cover; -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%); mask-image: linear-gradient(90deg, transparent, #000 45%); }
+  .dcard .cv-ph { position: absolute; left: 139px; top: 0; width: 221px; height: 128px; overflow: hidden; clip-path: polygon(0 0, 100% 0, 100% 100%, 33.4px 100%); }
+  .dcard .cv-ph img { position: absolute; left: 0; top: 0; width: 251px; height: 128px; object-fit: cover; filter: grayscale(1) contrast(.8) brightness(1.2); }   /* Figma image adjust: sat 0, contrast -1, exposure +.37 */
+  .dcard .ovl { position: absolute; left: 0; top: 0; width: 358px; height: 128px; }
   .pick-sec { margin: 8px 0 4px; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
 
   /* edit plan <-> view: one continuous motion */
@@ -1484,7 +1486,20 @@ const LIB = { sel: null };
 // edit plan mode: changes go to a draft until "Save changes"
 const nameOf = (key) => (dayOf(key) || {}).name || 'Rest day';
 // day-card art: Shellwe routines have a Figma export; a saved collection shows its cover photo, faded in from the right
-const cardArt = (r) => HOME_DAYS[r] ? `<img class="bgi" src="assets/nfc/lib-card-${r}.png?v=5" alt="">` : `<img class="cvi" src="${coverOf(r)}" alt="">`;
+// (Figma 54:7665: the photo sits in a slanted window on the right, under an exported blend + halftone edge)
+const cardArt = (r) => HOME_DAYS[r] ? `<img class="bgi" src="assets/nfc/lib-card-${r}.png?v=5" alt="">`
+  : `<span class="cv-ph"><img src="${coverOf(r)}" alt=""></span><img class="ovl" src="assets/nfc/lib-card-overlay.png?v=1" alt="">`;
+// a collection has no illustration of its own: Home borrows the closest of the six Shellwe ones (shared exercises, then muscles)
+function artKeyOf(key) {
+  if (HOME_DAYS[key]) return key;
+  const d = dayOf(key); if (!d) return 'rest';
+  const names = new Set(d.items.map((x) => x[0]));
+  let best = 'legs', top = -1;
+  for (const k of Object.keys(HOME_DAYS)) { if (k === 'rest') continue; const r = HOME_DAYS[k];
+    const sc = r.items.filter((x) => names.has(x[0])).length * 3 + (names.has(r.more) ? 3 : 0) + r.muscles.filter((m) => d.muscles.includes(m)).length;
+    if (sc > top) { top = sc; best = k; } }
+  return best;
+}
 const LED = { on: false, draft: null, sel: null, drag: null };
 const DASH_HEX = WD_HEX.replace('<svg ', '<svg class="dash" ');
 function renderWeekEdit() {
@@ -1593,7 +1608,7 @@ function renderLib() {
 function renderHome() {
   const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
   const key = WEEK[HOME.today] || 'rest', d = dayOf(key) || HOME_DAYS.rest;
-  $('#h2Art').src = d.art ? 'assets/nfc/' + d.art + '?v=2x' : d.cover;
+  $('#h2Art').src = 'assets/nfc/' + HOME_DAYS[artKeyOf(key)].art + '?v=2x';
   $('#h2Date').textContent = `${long}, November ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
   const nx = nextPlanned(HOME.today), nxd = nx && dayOf(WEEK[nx[0]]);
@@ -1604,8 +1619,8 @@ function renderHome() {
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Workout split</span></button>`)
     : `<button class="h2-head" data-go="routine/${key}" aria-label="Open ${d.name}"><span><b class="h-title">${d.name}</b><span class="cap">${countOf(key)} exercises</span></span><img src="assets/nfc/home2-head-chevron.svg" alt=""></button>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
-      d.items.map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${TARGET[n] || m}</span></span></button>`).join('') +
-      `</div></div><button class="h2-more link" data-go="routine/${key}"><span>+1 view all</span></button>`;
+      d.items.slice(0, 3).map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${TARGET[n] || m}</span></span></button>`).join('') +
+      `</div></div>` + (countOf(key) > 3 ? `<button class="h2-more link" data-go="routine/${key}"><span>+${countOf(key) - 3} view all</span></button>` : '');
   const used = new Set(d.items.map((x) => x[0]));
   const alts = BR_ITEMS.filter((x) => x.kind === 'workout' && !used.has(x.n) && x.m.some((m) => d.muscles.includes(m))).slice(0, 3);
   $('#h2Switch').innerHTML = alts.map((x) => brRow({ ...x, meta: targetOf(x) })).join('');
