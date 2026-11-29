@@ -59,7 +59,7 @@
   .hit { position: absolute; z-index: 3; width: 44px; height: 44px; display: grid; place-items: center; }
   .hit img { width: 24px; height: 24px; display: block; }
   .title-bar { left: 0; width: 390px; top: 55px; text-align: center; font-weight: 500; font-size: 16px; line-height: 18px; pointer-events: none; }   /* never blocks the back and save buttons */
-  .label { font-weight: 600; font-size: 14px; line-height: 18px; letter-spacing: .01em; text-transform: uppercase; color: var(--ink-muted); }
+  .label { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .link { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
   button.h-title { text-align: left; }
   .rt-lime .hit img { filter: invert(1); }
@@ -128,7 +128,7 @@
   .x-focus { display: flex; flex-direction: column; gap: 8px; }
   .lastline { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-radius: 14px; background: var(--surface-100); }
   .lastline .a { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
-  .lastline .b { font-weight: 600; font-size: 14px; line-height: 18px; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .lastline .b { font-weight: 600; font-size: 14px; line-height: 18px; font-variant-numeric: tabular-nums; }
   .setlog { display: flex; flex-direction: column; gap: 12px; }
   .setrows { display: flex; flex-direction: column; gap: 8px; }
   .setrow { display: flex; gap: 8px; align-items: center; }
@@ -160,7 +160,7 @@
   .progress i.done { background: #fff; }
   .progress i.now b { position: absolute; left: 0; top: 0; height: 3px; width: 0; background: #fff; animation: fill var(--dur, 4s) linear forwards; }
   @keyframes fill { to { width: 100%; } }
-  .count { left: 16px; top: 72px; font-weight: 600; font-size: 14px; line-height: 18px; text-transform: uppercase; }
+  .count { left: 16px; top: 72px; font-weight: 600; font-size: 14px; line-height: 18px; }
   .s-story .fade { left: 0; top: 500px; width: 390px; height: 344px; background: linear-gradient(to bottom, rgba(34,34,34,0) 12%, rgba(34,34,34,.35) 22%, #222 35%); }
   .s-story .cap { left: 16px; top: 635px; font-size: 14px; line-height: 18px; color: rgba(255,255,255,.6); }
   .s-story .ex { left: 16px; top: 653px; width: 320px; font-weight: 500; font-size: 20px; line-height: 30px; }
@@ -197,7 +197,7 @@
   .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
   .h-top { display: flex; justify-content: space-between; align-items: center; }
   .h-gym { display: flex; align-items: center; gap: 5px; }
-  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 14px; line-height: 18px; text-transform: uppercase; color: var(--ink-muted); }
+  .h-gym span { display: flex; align-items: center; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .h-title { font-weight: 600; font-size: 20px; line-height: 26px; }
   .h-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .h-card { height: 154px; border-radius: 20px; background: var(--surface-100); padding: 12px 16px; display: flex; flex-direction: column; justify-content: flex-end; text-align: left; }
@@ -239,7 +239,7 @@
   .day { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; }
   .day .dn { padding: 0 4px; border-radius: 999px; }
   .day.today .dn { background: var(--accent); color: var(--on-accent); }
-  .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 14px; line-height: 16px; text-transform: uppercase; }
+  .day .slot { width: 100%; height: 60px; border-radius: 8px; background: var(--surface-100); display: grid; place-items: center; font-weight: 600; font-size: 14px; line-height: 16px; }
   .day .slot.set { background: var(--inverse); color: var(--on-inverse); }
   .week.editing .slot { outline: 1.5px dashed var(--line-strong); outline-offset: 2px; }
   .rt { display: flex; gap: 12px; align-items: center; padding: 12px 0; text-align: left; width: 100%; }
@@ -554,7 +554,7 @@
   .lib2-col { position: absolute; left: 16px; top: 241px; width: 358px; display: flex; flex-direction: column; gap: 36px; padding-bottom: 110px; }
   .lib2-sec { display: flex; flex-direction: column; gap: 12px; }
   .wk2 { display: flex; justify-content: space-between; }
-  .wd { width: 47px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 12px; line-height: 16px; text-transform: uppercase; color: var(--ink-muted); }
+  .wd { width: 47px; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
   .wd .hx { position: relative; width: 52px; height: 52px; display: grid; place-items: center; }
   .wd .hx svg { position: absolute; inset: 0; width: 52px; height: 52px; }
   .wd .hx path { fill: transparent; transition: fill .2s; }
@@ -793,9 +793,9 @@
           <div class="br-head">
             <h1 class="br-title">Browse</h1>
             <div class="br-loc">
-              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC GYM</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
               <div class="br-tip" id="brTip" role="status"><img class="ptr" src="assets/nfc/br-tip-pointer.svg" alt="">Filter by location<button data-brtipx aria-label="Dismiss"><img src="assets/nfc/br-tip-close.svg" alt=""></button></div>
-              <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC GYM</button><button role="menuitemradio" data-brwhere="all">All locations</button></div>
+              <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button></div>
             </div>
           </div>
           <div class="tabs" role="tablist"><button role="tab" data-brtab="machine" aria-selected="true">Machines</button><button role="tab" data-brtab="workout" aria-selected="false">Workouts</button></div>
@@ -848,7 +848,7 @@
             <button aria-label="Profile"><img src="assets/nfc/home2-avatar.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC GYM<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
         </div>
         <div class="h2-hello"><p id="h2Date">Monday, November 23</p><h1 id="h2Title">Ready for<br>Leg Day?</h1></div>
         <div class="h2-col">
@@ -1284,18 +1284,18 @@ function renderBrowse() {
   const k = BR.tab, plural = noun(k, 2);
   $$('[data-brtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.brtab === k));
   $('#brSearch').placeholder = 'Search ' + plural;
-  $('#brLocLbl').textContent = BR.loc === 'gym' ? 'ECC GYM' : 'All locations';
+  $('#brLocLbl').textContent = BR.loc === 'gym' ? 'ECC Gym' : 'All locations';
   $$('#brMenu [data-brwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.brwhere === BR.loc));
   $('#brHome').hidden = BR.find; $('#brFind').hidden = !BR.find; $('[data-brclear]').hidden = !BR.find;
   const pool = brPool(k, BR.loc);
   $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/br-cat-icon.svg" alt=""></span>${c}</button>`).join('');
   $('#brFeat').innerHTML = k === 'machine'
-    ? '<span class="tx"><span class="label">New at ECC GYM</span><b>Adductor Machine</b></span>'
+    ? '<span class="tx"><span class="label">New at ECC Gym</span><b>Adductor Machine</b></span>'
     : '<img src="assets/nfc/card-rdl.jpg" alt=""><span class="tx"><span class="label">Try this week</span><b>Romanian Deadlifts</b></span>';
   $('#brFeat').dataset.go = k === 'machine' ? '' : 'exercise';
   $('#brListTitle').textContent = BR.all ? (k === 'machine' ? 'All machines' : 'All workouts') : 'Popular at your gym';
   $('[data-brall]').textContent = BR.all ? 'Show less' : 'View all'; $('#brAllMeta').hidden = !BR.all;
-  $('#brCount').textContent = `${pool.length} ${noun(k, pool.length)}` + (BR.loc === 'gym' ? ' at ECC GYM' : '');
+  $('#brCount').textContent = `${pool.length} ${noun(k, pool.length)}` + (BR.loc === 'gym' ? ' at ECC Gym' : '');
   $('#brSortLbl').textContent = SORTS[BR.sort];
   const popular = POPULAR[k].map((n) => pool.find((x) => x.n === n)).filter(Boolean);
   $('#brRows').innerHTML = (BR.all ? brSorted(pool, BR.sort) : popular).map(brRow).join('');
@@ -1320,7 +1320,7 @@ function renderCat() {
   $('#catSearch').placeholder = `Search ${c.toLowerCase()} ${plural}`;
   const chip = (attr, label, on) => `<button class="chip" ${attr} aria-pressed="${on}">${label}</button>`;
   $('#catChips').innerHTML = `<button class="chip" data-catsort>${SORTS[BR.catSort]}<img src="assets/nfc/br-chip-chevron.svg" alt=""></button>` +
-    chip('data-catloc', 'ECC GYM', BR.catLoc) +
+    chip('data-catloc', 'ECC Gym', BR.catLoc) +
     ['Beginner', 'Intermediate', 'Advanced'].map((l) => chip(`data-catlv="${l}"`, l, BR.catLv.has(l))).join('') +
     (k === 'workout' ? ['Push', 'Pull'].map((l) => chip(`data-catpp="${l}"`, l, BR.catPP.has(l))).join('') : '');
   const q = $('#catSearch').value.trim().toLowerCase();
