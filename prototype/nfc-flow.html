@@ -450,9 +450,18 @@
   .h2-ai img { width: 79px; height: 73px; display: block; }
   /* ask sheet: the hexagon is Shellwe's helper chat */
   .ask-wrap .scrim { z-index: 8; }
-  .ask-sheet { left: 0; bottom: 0; width: 390px; height: 560px; z-index: 9; padding: 12px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
-               transition: transform .3s cubic-bezier(.2,.8,.2,1); }
-  .ask-sheet .grab { align-self: center; width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
+  /* near-full-screen panel that grows out of the hexagon button (bottom right): the clip opens from the button's box,
+     a lime wash (the button's colour) fades off, then the content settles in */
+  .ask-sheet { left: 8px; top: 54px; width: 374px; height: 782px; z-index: 9; padding: 20px 16px 16px; border-radius: 28px; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
+               clip-path: inset(0 round 28px); transition: clip-path .52s cubic-bezier(.32,.72,0,1); }
+  .ask-sheet::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; transition: opacity .38s ease .06s; z-index: 1; }
+  .ask-sheet > * { transition: opacity .3s ease .16s, transform .42s cubic-bezier(.32,.72,0,1) .12s; }
+  .ask-off .ask-sheet { clip-path: inset(634px 3px 75px 292px round 36px); pointer-events: none; transition-duration: .4s; }
+  .ask-off .ask-sheet::before { opacity: 1; transition: opacity .2s ease .1s; }
+  .ask-off .ask-sheet > * { opacity: 0; transform: translateY(14px); transition: opacity .12s ease, transform .3s ease; }
+  .ask-head .x { margin-left: auto; width: 40px; height: 40px; margin-right: -8px; flex: none; display: grid; place-items: center; }
+  .screen:has(.ask-wrap:not(.ask-off)) .h2-ai { opacity: 0; transform: scale(.9); }
+  .h2-ai { transition: opacity .25s, transform .35s cubic-bezier(.32,.72,0,1); }
   .ask-head { display: flex; align-items: center; gap: 12px; }
   .ask-head .ask-ic { width: 44px; height: 44px; flex: none; display: grid; place-items: center; }   /* temporary: Shellwe glyph (Figma 1:3064) instead of the mascot */
   .ask-head .ask-ic img { width: 25px; height: 23px; }
@@ -468,7 +477,6 @@
   .ask-in { padding-left: 18px; }
   .ask-send { width: 36px; height: 36px; border-radius: 50%; background: var(--inverse); flex: none; display: grid; place-items: center; }
   .ask-off .scrim { opacity: 0; pointer-events: none; }
-  .ask-off .ask-sheet { transform: translateY(110%); }
 
 
   /* routine playlist: play adds the progress rail; the current guide opens big under its row */
@@ -704,6 +712,7 @@
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
     .led-in *, .led-out * { animation: none !important; }
+    .ask-sheet, .ask-sheet::before, .ask-sheet > * { transition: none !important; }
   }
 </style>
 </head>
@@ -960,8 +969,7 @@
       <div class="ask-wrap ask-off">
         <button class="abs scrim" data-askclose aria-label="Close"></button>
         <div class="abs ask-sheet" role="dialog" aria-label="Ask Shellwe">
-          <span class="grab"></span>
-          <div class="ask-head"><span class="ask-ic"><img src="assets/nfc/ask-glyph.svg" alt=""></span><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div></div>
+          <div class="ask-head"><span class="ask-ic"><img src="assets/nfc/ask-glyph.svg" alt=""></span><div><b>Ask Shellwe</b><span>Questions about machines, form or your plan</span></div><button class="x" data-askclose aria-label="Close"><img src="assets/nfc/icon-x-ink.svg" alt="" width="24" height="24"></button></div>
           <div class="ask-log" id="askLog"><p class="bot">Hi Yelim! What do you want to know?</p></div>
           <div class="ask-sugg" id="askSugg"></div>
           <label class="br-search ask-in"><input id="askInput" placeholder="Ask anything" autocomplete="off"><button class="ask-send" data-asksend aria-label="Send"><img src="assets/nfc/icon-arrow-up-white.svg" alt="" width="20" height="20"></button></label>
