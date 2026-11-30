@@ -30,7 +30,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* ---------- device frame: iPhone 390 x 844, scaled to fit ---------- */
   .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
   .device { width: 390px; height: 844px; position: relative; flex: none; transform-origin: center; }
-  .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
   .app .panel { display: none !important; }
   .app .stage-wrap { gap: 0; }
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
@@ -142,6 +142,18 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .setrow .chk { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line-strong); display: grid; place-items: center; }
   .setrow .chk[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); }
   .setrow .chk img { width: 24px; height: 24px; }
+  /* sets card (Figma 1:887 · 18:3293) */
+  .sets-card { width: 358px; padding: 19px 16px 16px; border-radius: var(--radius-lg); background: var(--surface-100); display: flex; flex-direction: column; gap: 13px; }
+  .sets-card .last { display: flex; align-items: center; gap: 8px; padding-left: 1px; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .sets-grid { display: grid; grid-template-columns: 46px 116px 120px 44px; row-gap: 8px; align-items: center; }
+  .sets-grid .label { line-height: 16px; }
+  .sets-grid .n { font-weight: 600; font-size: 15px; line-height: 22px; color: var(--ink-muted); font-variant-numeric: tabular-nums; }
+  .sets-grid input { width: 106px; height: 44px; border: 0; border-radius: 12px; background: var(--bg); padding: 0 14px; font: 600 17px/22px var(--font); color: var(--ink); font-variant-numeric: tabular-nums; outline: none; }
+  .sets-grid input::placeholder { color: var(--ink-subtle); }
+  .sets-grid input:focus { box-shadow: 0 0 0 1.5px var(--ink); }
+  .sets-grid .chk { width: 44px; height: 44px; border-radius: 50%; background: var(--bg); display: grid; place-items: center; }
+  .sets-grid .chk[aria-pressed="true"] { background: var(--inverse); }
+  .sets-grid .chk img { width: 20px; height: 20px; }
   .sethead { display: flex; gap: 8px; } .sethead span:nth-child(1) { width: 40px; } .sethead span:nth-child(2), .sethead span:nth-child(3) { width: 126px; }
   .scrim { left: 0; top: 0; width: 390px; height: 844px; background: var(--ink); opacity: .4; transition: opacity .25s; }
   .sheet { left: 0; top: 579px; width: 390px; padding: 12px 16px 40px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
@@ -740,6 +752,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* iPhone keyboard (system UI mock): slides up while the Browse search is focused */
   .kb { position: absolute; left: 0; bottom: 0; width: 390px; height: 291px; z-index: 8; background: #d1d4db; padding: 8px 3px 0; display: flex; flex-direction: column; gap: 11px;
         font-family: -apple-system, system-ui, sans-serif; transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .kb:not(.on) { visibility: hidden; transition: transform .32s cubic-bezier(.2,.8,.2,1), visibility 0s .32s; }
   .kb.on { transform: none; }
   .kb-row { display: flex; justify-content: center; gap: 6px; }
   .kb button { height: 42px; min-width: 0; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 #898a8d; color: #000; font-size: 22.5px; line-height: 1; display: grid; place-items: center; flex: none; }
@@ -852,16 +865,13 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
               <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
               <div class="fact" style="gap:12px"><img src="assets/nfc/icon-level.svg?v=o" alt="" width="22" height="22">Beginner</div></div></div>
             <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
-            <div class="setlog" style="gap:16px">
-              <p class="h-sec">Set log</p>
-              <div class="setlog">
-                <div class="lastline"><span class="a">Last time · Nov 18</span><span class="b">3 × 10 · 40 kg</span></div>
-                <div class="setrows">
-                  <div class="sethead label"><span>Set</span><span>Kg</span><span>Reps</span></div>
-                  <div class="setrow"><span class="n">01</span><input id="s1k" inputmode="decimal" value="40" aria-label="Set 1 kg"><input id="s1r" inputmode="numeric" value="10" aria-label="Set 1 reps"><button class="chk" aria-pressed="true" aria-label="Set 1 done"><img src="assets/nfc/icon-check-on.svg" alt=""></button></div>
-                  <div class="setrow"><span class="n">02</span><input id="s2k" inputmode="decimal" placeholder="40" aria-label="Set 2 kg"><input id="s2r" inputmode="numeric" placeholder="10" aria-label="Set 2 reps"><button class="chk" aria-pressed="false" aria-label="Set 2 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
-                  <div class="setrow"><span class="n">03</span><input id="s3k" inputmode="decimal" placeholder="40" aria-label="Set 3 kg"><input id="s3r" inputmode="numeric" placeholder="10" aria-label="Set 3 reps"><button class="chk" aria-pressed="false" aria-label="Set 3 done"><img src="assets/nfc/icon-check-off.svg" alt=""></button></div>
-                </div>
+            <div class="sets-card">   <!-- Figma 18:3293 -->
+              <p class="last"><img src="assets/nfc/icon-history-muted.svg" alt="" width="18" height="18">Last time, Mon 23 Nov</p>
+              <div class="sets-grid">
+                <span class="label">Set</span><span class="label">kg</span><span class="label">Reps</span><span></span>
+                <span class="n">01</span><input id="s1k" inputmode="decimal" value="40" aria-label="Set 1 kg"><input id="s1r" inputmode="numeric" value="10" aria-label="Set 1 reps"><button class="chk" aria-pressed="true" aria-label="Set 1 done"><img src="assets/nfc/icon-check20-white.svg" alt=""></button>
+                <span class="n">02</span><input id="s2k" inputmode="decimal" placeholder="40" aria-label="Set 2 kg"><input id="s2r" inputmode="numeric" placeholder="10" aria-label="Set 2 reps"><button class="chk" aria-pressed="false" aria-label="Set 2 done"><img src="assets/nfc/icon-check20-subtle.svg" alt=""></button>
+                <span class="n">03</span><input id="s3k" inputmode="decimal" placeholder="40" aria-label="Set 3 kg"><input id="s3r" inputmode="numeric" placeholder="10" aria-label="Set 3 reps"><button class="chk" aria-pressed="false" aria-label="Set 3 done"><img src="assets/nfc/icon-check20-subtle.svg" alt=""></button>
               </div>
             </div>
           </div>
@@ -1891,7 +1901,7 @@ document.addEventListener('click', (e) => {
   if ('logon' in t.dataset) { go('get-app'); return; }
   if ('store' in t.dataset) { state.signedIn = true; $('#signedIn').checked = true; toast('Opened in the Shellwe app'); go('exercise'); return; }
   if (t.classList.contains('chip')) { $$('.chip', t.parentElement).forEach((c) => c.setAttribute('aria-pressed', c === t)); return; }
-  if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'; return; }
+  if (t.classList.contains('chk')) { const on = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', on); t.querySelector('img').src = t.closest('.sets-grid') ? (on ? 'assets/nfc/icon-check20-white.svg' : 'assets/nfc/icon-check20-subtle.svg') : (on ? 'assets/nfc/icon-check-on.svg' : 'assets/nfc/icon-check-off.svg'); return; }
   if (t.classList.contains('save')) { setSaved(t, !state.saved); COLL.target = t; toast(state.saved ? 'Saved' : 'Removed from your library', state.saved ? 'coll' : null); return; }
 });
 $('#signedIn').addEventListener('change', (e) => { state.signedIn = e.target.checked; });
