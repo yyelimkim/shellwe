@@ -393,11 +393,11 @@
   .br-clear[hidden] { display: none; }
   #brHome { display: flex; flex-direction: column; gap: 40px; margin-top: 28px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
-  .br-tiles { display: grid; grid-template-columns: repeat(4, 76px); justify-content: center; column-gap: 12px; row-gap: 18px; }   /* 4 + 4, centred, circles stay 76px */
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 68px); justify-content: center; column-gap: 12px; row-gap: 18px; }   /* 4 + 4, centred */
   .br-tiles::-webkit-scrollbar { display: none; }
-  .br-cat { width: 76px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
-  .br-cat .ic { width: 76px; height: 76px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
-  .br-cat .ic img { width: auto; height: auto; display: block; transform: scale(1.2); }   /* Figma 73:8583–8590, native 30px frames */
+  .br-cat { width: 68px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  .br-cat .ic { width: 68px; height: 68px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
+  .br-cat .ic img { width: auto; height: auto; display: block; transform: scale(1.067); }   /* 32px, same share of the circle as before */   /* Figma 73:8583–8590, native 30px frames */
   .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
   .br-tile img { width: 20px; height: 20px; flex: none; }
   .br-feat { position: relative; height: 150px; border-radius: var(--radius-lg); background: var(--model-ground); overflow: hidden; text-align: left; }
