@@ -900,7 +900,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-top .wk2 .wd.ed .hx img { position: relative; width: 16px; height: 16px; }
   .pl-none { padding: 24px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-save .btn:disabled { opacity: .35; }
-  .pl-facts { display: flex; flex-direction: column; gap: 10px; }
+  .pl-facts { display: flex; flex-direction: column; gap: 10px; max-height: 140px; overflow: hidden; transition: max-height .32s cubic-bezier(.2,.8,.2,1), opacity .22s ease, margin-top .32s cubic-bezier(.2,.8,.2,1); }
+  .pl-top.min .pl-facts { max-height: 0; opacity: 0; margin-top: -24px; }   /* scrolling the cards up tucks the four info lines away; scrolling back up brings them back */
+  .pl-top { transition: padding-bottom .32s cubic-bezier(.2,.8,.2,1); }
+  .pl-top.min { padding-bottom: 20px; }
   .pl-facts p { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-facts img { width: 20px; height: 20px; flex: none; }
   .pl-days-list { padding: 40px 16px 0; display: flex; flex-direction: column; gap: 15px; }
@@ -2167,7 +2170,7 @@ const PL_GOALS = [
 ];
 const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
 const PL = { step: 0, shown: null, from: 'library', days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true, timer: null };
-function plReset() { Object.assign(PL, { plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
+function plReset() { Object.assign(PL, { factsHidden: false, plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
 const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[1]]; };
 // several goals: take each goal's routines in turn, so every goal gets a day early in the week
 const plGoal = () => { const l = plGoalList(); if (l.length === 1) return l[0];
@@ -2236,7 +2239,7 @@ function plStepHTML(st) {
         `</select></label><span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></div>`
       : `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('')
     : '<p class="pl-none">No workout days yet. Tap a day above to add one.</p>';
-  return '<div class="pl-step pl-plan"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
+  return `<div class="pl-step pl-plan"><div class="pl-top${PL.factsHidden ? ' min' : ''}">` + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
     `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-ink.svg" alt="">${plDays(days.length)} a week</p>` +
     `<p><img src="assets/nfc/icon-clock-ink.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
     `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-ink.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
@@ -2252,6 +2255,14 @@ document.addEventListener('change', (e) => {
   const P = PL.plan; [P[from], P[to]] = [P[to] || null, P[from]];
   plRefreshPlan();
 });
+// Your routine: hide the info lines while scrolling down the cards, show them again when scrolling up (or back at the top)
+document.addEventListener('scroll', (e) => {
+  const sc = e.target; if (!(sc instanceof Element) || !sc.matches('.pl-plan .pl-scroll')) return;
+  const y = sc.scrollTop, last = +(sc.dataset.y || 0); sc.dataset.y = y;
+  const top = sc.closest('.pl-plan').querySelector('.pl-top');
+  if (y > last + 4 && y > 24) { PL.factsHidden = true; top.classList.add('min'); }
+  else if (y < last - 4 || y <= 0) { PL.factsHidden = false; top.classList.remove('min'); }
+}, true);
 function plRefreshPlan() {
   const old = $('#plStage .pl-plan'); if (!old) return; const y = old.querySelector('.pl-scroll').scrollTop;
   const tmp = document.createElement('div'); tmp.innerHTML = plStepHTML(6); const ns = tmp.firstChild;
