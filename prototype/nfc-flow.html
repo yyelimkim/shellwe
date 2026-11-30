@@ -589,7 +589,7 @@
   .dcard { position: relative; display: block; width: 358px; height: 128px; border-radius: var(--radius-lg); background: var(--surface-100); overflow: hidden; text-align: left; }
   .dcard .bgi { position: absolute; left: 0; top: -1px; width: 358px; height: 129px; }   /* Figma card export: cover + fade + dot shader (2x) */
   .dcard .nm { position: absolute; left: 18px; top: 67px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; line-height: 26px; color: var(--ink); }
-  .dcard .nm img { width: 7px; height: 12px; }
+  .dcard .nm img { width: 7.5px; height: 13.5px; }   /* Lucide chevron-right, --ink-subtle */
   .dcard .sb { position: absolute; left: 18px; top: 94px; width: 170px; font-size: 14px; line-height: 18px; color: var(--ink); }
   .dcard.rest { background: var(--line); }   /* rest day reads as "off" */
   .dcard.rest .bgi { filter: brightness(.919); }   /* export has a baked #f7f7f7 ground: .919 lands it on --line #e3e3e3 */
@@ -601,7 +601,7 @@
   .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
   .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
-  .edit-pl { display: flex; align-items: center; gap: 6px; padding: 10px 15px 10px 17px; border-radius: var(--radius-pill); background: var(--surface-100); font-weight: 600; font-size: 14px; line-height: 16px; color: var(--ink-muted); flex: none; }   /* Figma 46:5938 */
+  .edit-pl { display: flex; align-items: center; gap: 6px; padding: 10px 15px 10px 17px; border-radius: var(--radius-pill); background: var(--surface-100); font-weight: 600; font-size: 14px; line-height: 16px; color: color-mix(in srgb, var(--ink) 50%, var(--ink-muted)); flex: none; }   /* Figma 46:5938; text one step darker than --ink-muted */
   .coll-head .back { width: 24px; height: 24px; margin-right: 8px; flex: none; }
   .coll-head h2 { flex: 1; }
   .coll-row .day3 { width: 64px; height: 64px; border-radius: var(--radius-sm); background: var(--surface-100); flex: none; display: grid; place-items: center; font-weight: 600; font-size: 15px; line-height: 20px; }
@@ -1641,7 +1641,7 @@ function renderWeek() {
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
   $('#dayCard').innerHTML = `<button class="dcard${r ? '' : ' rest'}${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
     (r ? cardArt(r) : `<img class="bgi" src="assets/nfc/lib-card-rest.png?v=5" alt="">`) +
-    `<span class="nm">${nameOf(r)}</span><span class="sb">${sub}</span></button>`;
+    `<span class="nm">${nameOf(r)}${HOME.editing ? '' : '<img src="assets/nfc/icon-chevron-right-subtle.svg" alt="">'}</span><span class="sb">${sub}</span></button>`;
 }
 function renderLib() {
   renderWeek();
