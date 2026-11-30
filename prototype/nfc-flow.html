@@ -857,11 +857,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-focus { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }   /* 16 + 24 = 40 from the goal tiles */
   .pl-focus .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   /* intro */
-  .pl-intro .lime { position: absolute; left: 0; top: 0; width: 390px; height: calc(440px + var(--dyn, 0) * 1px); background: var(--accent); overflow: hidden; }   /* taller hero, straight edge */
+  .pl-intro .lime { position: absolute; left: 0; top: 0; width: 390px; height: calc(440px + var(--dyn, 0) * .6px); background: var(--accent); overflow: hidden; }   /* taller hero, straight edge */
   .pl-intro .hero { position: absolute; left: 50%; top: 0; height: 440px; width: auto; transform: translateX(-50%); }   /* 2x art scaled to fill the taller hero */
-  .pl-intro .masc { position: absolute; left: 92px; top: calc(178px + var(--dyn, 0) * 1px); width: 206px; height: 213px; transform-origin: 50% 100%; scale: calc(1 + var(--dyn, 0) / 480); }   /* sits low in the hero; on a short phone the hero shortens and the mascot shrinks from its feet */
+  .pl-intro .masc { position: absolute; left: 92px; top: calc(178px + var(--dyn, 0) * .6px); width: 206px; height: 213px; transform-origin: 50% 100%; scale: calc(1 + var(--dyn, 0) * .6 / 480); }   /* sits low in the hero; on a short phone the hero shortens and the mascot shrinks from its feet */
   .pl-intro .pl-head { position: absolute; left: 0; right: 0; top: 0; height: 96px; }
-  .pl-intro .copy { position: absolute; left: 16px; top: calc(480px + var(--dyn, 0) * 1px); width: 358px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .pl-intro .copy { position: absolute; left: 16px; top: calc(480px + var(--dyn, 0) * .6px); width: 358px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
   .pl-intro .copy h2 { font-weight: 600; font-size: 28px; line-height: 34px; }
   .pl-intro .copy p { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-intro .pl-foot { position: absolute; left: 0; right: 0; bottom: 0; }   /* buttons at the bottom, like the question steps */
