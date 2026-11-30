@@ -932,7 +932,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .hw.vol-up { left: -16px; top: 210px; height: 62px; }
   .hw.vol-dn { left: -16px; top: 284px; height: 62px; }
   .hw.power { right: -16px; top: 250px; height: 98px; }
-  @media (max-width: 500px) { .sbar .island, .sbar .icons, .hw, .time { display: none !important; } }   /* a real phone has its own status bar, clock included */
+  @media (max-width: 500px) { .sbar .island, .sbar .icons, .hw, .time, .kb { display: none !important; } }   /* a real phone has its own status bar, clock included */
   .capture .sbar, .capture .hw { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -1725,10 +1725,14 @@ $('#brSearch').addEventListener('input', (e) => { BR.q = e.target.value; renderB
     else if ('kbgo' in b.dataset) { if (inp.id === 'askInput') document.querySelector('[data-asksend]').click(); else inp.blur(); }
   });
   ['brSearch', 'askInput'].forEach((id) => { const f = document.getElementById(id);
-    f.addEventListener('focus', () => { inp = f; kb.querySelector('[data-kbgo]').textContent = id === 'askInput' ? 'send' : 'search';
+    f.addEventListener('focus', () => { if (innerWidth <= 500) return;   // on a real phone its own keyboard comes up instead of the drawn one
+      inp = f; kb.querySelector('[data-kbgo]').textContent = id === 'askInput' ? 'send' : 'search';
       kb.classList.add('on'); kb.setAttribute('aria-hidden', 'false'); document.getElementById('phone').classList.add('kb-up'); });
     f.addEventListener('blur', () => { kb.classList.remove('on'); kb.setAttribute('aria-hidden', 'true'); document.getElementById('phone').classList.remove('kb-up'); });
   });
+  // the phone's own keyboard: return sends in Ask, and closes the keyboard in search
+  document.getElementById('askInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.querySelector('[data-asksend]').click(); } });
+  document.getElementById('brSearch').addEventListener('keydown', (e) => { if (e.key === 'Enter') e.target.blur(); });
   // tapping a suggestion or send in Ask keeps the field focused, so the keyboard stays up
   document.querySelector('.ask-sheet').addEventListener('pointerdown', (e) => { if (e.target.closest('[data-askq], [data-asksend]')) e.preventDefault(); });
 })();
