@@ -173,6 +173,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
   /* ---------- 5 · story (Figma 822:1957) ---------- */
   .s-story { background: #000; color: #fff; }
+  .s-story .clip video, .s-story .clip img { transition: opacity .18s ease; }
+  .warming .clip video, .warming .clip img { opacity: 0; transition: none; }
+  .warming .clip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
+                          border: 2px solid rgba(17,17,17,.12); border-top-color: var(--ink-muted); animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   .s-story .clip { left: -2px; top: 0; width: 392px; height: 723px; border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
   .s-story .clip video, .s-story .clip img { width: 100%; height: 100%; object-fit: cover; display: block;
     transform: scale(1.02); transform-origin: 50% 0; }   /* stretch the clip down so its floor edge sits under the fade */
@@ -1370,7 +1375,12 @@ function load(swap) {
   });
   loadTimers = [
     setTimeout(swap, 160),                                     // switch screens once the stage covers the old one
-    setTimeout(() => el.classList.remove('on'), still ? 260 : START + SWEEP + EACH - 200),
+    setTimeout(() => {
+      el.classList.remove('on');
+      // landing on the guide: a short loading circle sits where the video loop goes, then the loop fades in
+      const st = $('[data-screen="story"].on #storyBody');
+      if (st && !still) { st.classList.add('warming'); setTimeout(() => st.classList.remove('warming'), 100); }
+    }, still ? 260 : START + SWEEP + EACH - 200),
   ];
 }
 
