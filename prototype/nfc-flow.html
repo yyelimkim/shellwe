@@ -916,6 +916,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-days-list { padding: 40px 16px 0; display: flex; flex-direction: column; gap: 15px; }
   .pl-days-list .cards { display: flex; flex-direction: column; gap: 8px; }
   .pl-days-list .cards.editing { gap: 20px; padding: 4px 0; }   /* room for the dashed outlines (3px out) so they never touch */
+  .pl-name { flex: 1; min-width: 0; margin-right: 12px; display: flex; align-items: center; gap: 8px; padding-bottom: 3px; border-bottom: 1.5px dashed var(--line-strong); cursor: text; }
+  .pl-name input { flex: 1; min-width: 0; border: 0; padding: 0; background: none; font: 600 20px/26px var(--font); color: var(--ink); outline: none; }
+  .pl-name img { width: 18px; height: 18px; flex: none; opacity: .7; }
+  .pl-name:focus-within { border-bottom-style: solid; border-bottom-color: var(--ink); }
   .pl-edit-hint { margin-top: -3px; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .dcard .nm, .dcard .sb { max-width: 176px; white-space: normal; z-index: 1; pointer-events: none; }   /* text stays left of the illustration */
   .dcard .dc-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
@@ -1236,7 +1240,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
         <h1 class="lib2-title">Yelim’s Library</h1>
         <div class="lib2-col">
           <div class="lib2-sec">
-            <div class="h-row"><p class="h-title">Workout split 1</p><button class="edit-pl" id="editRt" data-libedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
+            <div class="h-row"><p class="h-title" id="libPlanName">Workout split 1</p><button class="edit-pl" id="editRt" data-libedit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>
             <div class="wk2" id="week"></div>
             <div id="dayCard"></div>
           </div>
@@ -2177,7 +2181,7 @@ const PL_GOALS = [
 ];
 const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
 const PL = { step: 0, shown: null, from: 'library', days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true, timer: null };
-function plReset() { Object.assign(PL, { factsHidden: false, plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
+function plReset() { Object.assign(PL, { name: '', factsHidden: false, plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
 const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[1]]; };
 // several goals: take each goal's routines in turn, so every goal gets a day early in the week
 const plGoal = () => { const l = plGoalList(); if (l.length === 1) return l[0];
@@ -2250,8 +2254,8 @@ function plStepHTML(st) {
     `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-ink.svg" alt="">${plDays(days.length)} a week</p>` +
     `<p><img src="assets/nfc/icon-clock-ink.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
     `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-ink.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
-    `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p>${ed ? '<button class="edit-pl on" data-pledit>Done<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16"></button>' : '<button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button>'}</div>` +
-    (ed && days.length ? '<p class="pl-edit-hint">Tap a card to change it, or pick a new day.</p>' : '') +
+    `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row">${ed ? `<label class="pl-name"><input data-plname value="${esc(plName6(g))}" maxlength="32" aria-label="Routine name" enterkeyhint="done"><img src="assets/nfc/icon-pencil-ink.svg" alt=""></label>` : `<p class="h-title">${esc(plName6(g))}</p>`}${ed ? '<button class="edit-pl on" data-pledit>Done<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16"></button>' : '<button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button>'}</div>` +
+    (ed && days.length ? '<p class="pl-edit-hint">Tap the name to rename it. Tap a card to change it, or pick a new day.</p>' : '') +
     `<div class="cards${ed ? ' editing' : ''}">${cards}</div></div></div>` +
     `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
     `<button class="btn primary" data-plsave${days.length ? '' : ' disabled'}>Save plan</button></div></div>`;
@@ -2272,6 +2276,10 @@ document.addEventListener('scroll', (e) => {
   if (!min && y > last && y > 0) set(true);              // any swipe down through the cards: tuck the info lines away
   else if (min && (y < last - 6 || y <= 0)) set(false);   // a real scroll back up (or back at the top): bring them back
 }, true);
+const plName6 = (g) => PL.name || `Shell we ${g.verb || 'get started'}?`;   // the routine's name (editable in Edit plan)
+document.addEventListener('input', (e) => { if (e.target.matches?.('[data-plname]')) PL.name = e.target.value; });
+document.addEventListener('focusout', (e) => { if (e.target.matches?.('[data-plname]') && !e.target.value.trim()) { PL.name = ''; e.target.value = plName6(plGoal()); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches?.('[data-plname]')) e.target.blur(); });
 function plRefreshPlan() {
   const old = $('#plStage .pl-plan'); if (!old) return; const y = old.querySelector('.pl-scroll').scrollTop;
   const tmp = document.createElement('div'); tmp.innerHTML = plStepHTML(6); const ns = tmp.firstChild;
@@ -2345,7 +2353,7 @@ function plannerClick(t) {
   if (t.dataset.plwd) { const k = t.dataset.plwd, P = PL.plan; if (P[k]) P[k] = null; else { const used = WEEKDAYS.filter((w) => P[w[0]]).length, seq = plGoal().seq; P[k] = seq[used % seq.length]; } plRefreshPlan(); return true; }
   if (t.dataset.plcard) { const k = t.dataset.plcard, R = CYCLE.filter(Boolean); PL.plan[k] = R[(R.indexOf(PL.plan[k]) + 1) % R.length]; plRefreshPlan(); return true; }
   if ('plsave' in t.dataset) {
-    if (PL.asWeek) { Object.assign(WEEK, PL.plan || plPlan()); renderLib(); renderHome(); }
+    if (PL.asWeek) { Object.assign(WEEK, PL.plan || plPlan()); $('#libPlanName').textContent = plName6(plGoal()); renderLib(); renderHome(); }
     go('library'); setTimeout(() => toast(PL.asWeek ? 'Your weekly plan is saved' : 'Plan saved'), 300); return true;
   }
   return false;
