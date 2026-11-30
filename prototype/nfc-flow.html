@@ -1353,8 +1353,10 @@ const HEX = (() => {
     return { x, y: uy + 25, cx: x + 30.5, cy: uy + 25 + 27.3, alpha: 0.2 * (1 - t) };
   });
 })();
-$('#loader svg').innerHTML = `<defs><path id="hx" d="M41.77 0C44.93 0 47.85 1.69 49.44 4.42L60.08 22.86C61.66 25.59 61.66 28.97 60.08 31.7L49.44 50.14C47.85 52.87 44.93 54.56 41.77 54.56H20.49C17.33 54.56 14.41 52.87 12.83 50.14L2.19 31.7C0.61 28.97 0.61 25.59 2.19 22.86L12.83 4.42C14.41 1.69 17.33 0 20.49 0H41.77Z"/></defs>`
-  + HEX.map((h) => `<use href="#hx" x="${h.x}" y="${h.y.toFixed(2)}" fill="#fff" fill-opacity="${h.alpha.toFixed(3)}"/>`).join('');
+$('#loader svg').innerHTML = `<defs><path id="hx" d="M41.77 0C44.93 0 47.85 1.69 49.44 4.42L60.08 22.86C61.66 25.59 61.66 28.97 60.08 31.7L49.44 50.14C47.85 52.87 44.93 54.56 41.77 54.56H20.49C17.33 54.56 14.41 52.87 12.83 50.14L2.19 31.7C0.61 28.97 0.61 25.59 2.19 22.86L12.83 4.42C14.41 1.69 17.33 0 20.49 0H41.77Z"/>`
+  // a thin gradient lining on every hexagon: brightest along the top edge, gone by the bottom
+  + `<linearGradient id="hxEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".55" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>`
+  + HEX.map((h) => `<use href="#hx" x="${h.x}" y="${h.y.toFixed(2)}" fill="#fff" fill-opacity="${h.alpha.toFixed(3)}" stroke="url(#hxEdge)" stroke-width="1" stroke-opacity="${Math.min(1, h.alpha * 2.4).toFixed(3)}"/>`).join('');
 let loading = [], loadTimers = [];
 function load(swap) {
   const el = $('#loader'), hexes = $$('use', el);
@@ -1363,9 +1365,11 @@ function load(swap) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const START = 120, SWEEP = 520, EACH = 720;
   loading = still ? [] : hexes.map((u, i) => {
-    const h = HEX[i], lead = 70 * Math.exp(-(((h.cx - 260) / 130) ** 2));
+    // mostly a top-down sweep, with a little seeded scatter: each hex is nudged ±60ms, and about one in ten "seeds" ahead of its row
+    const h = HEX[i], r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = (Math.sin(i * 78.233) * 12543.123) % 1;
+    const jitter = (Math.abs(r1) - 0.5) * 120, seed = Math.abs(r2) < 0.1 ? 150 : 0;
     return u.animate([{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }],
-      { duration: EACH, delay: START + (h.cy / 844) * SWEEP - lead, easing: 'ease-in-out', fill: 'both' });
+      { duration: EACH, delay: Math.max(0, START + (h.cy / 844) * SWEEP + jitter - seed), easing: 'ease-in-out', fill: 'both' });
   });
   loadTimers = [
     setTimeout(swap, 160),                                     // switch screens once the stage covers the old one
