@@ -924,7 +924,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .dcard .dc-day select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }   /* the native picker sits on top, the pill shows the day */
   .dcard .dc-day:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .pl-save { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+  .pl-save { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; background: var(--bg); box-shadow: 0 -18px 22px 4px var(--bg); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
   .pl-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; line-height: 22px; text-align: left; width: 100%; }
   .pl-toggle i { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--line); transition: background-color .2s; }
   .pl-toggle i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
