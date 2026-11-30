@@ -632,8 +632,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .dcard .bgi { position: absolute; left: 0; top: -1px; width: 358px; height: 129px; }   /* Figma card export: cover + fade + dot shader (2x) */
   .dcard .nm { position: absolute; left: 18px; top: 67px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; line-height: 26px; color: var(--ink); }
   .dcard .nm img { width: 7.5px; height: 13.5px; }   /* Lucide chevron-right, --ink-subtle */
-  .dcard .nm img { animation: chevNudge 1.6s cubic-bezier(.45,0,.55,1) infinite; }   /* gentle nudge to the right, then rest */
-  @keyframes chevNudge { 0%, 55%, 100% { transform: translateX(0); } 27% { transform: translateX(4px); } }
+  .dcard .nm img { animation: chevNudge 2.2s cubic-bezier(.45,0,.55,1) infinite; }   /* gentle nudge to the right, then rest */
+  @keyframes chevNudge { 0%, 55%, 100% { transform: translateX(0); } 27% { transform: translateX(2px); } }
   @media (prefers-reduced-motion: reduce) { .dcard .nm img { animation: none; } }
   .dcard .sb { position: absolute; left: 18px; top: 94px; width: 170px; font-size: 14px; line-height: 18px; color: var(--ink); }
   .dcard.rest { background: var(--line); }   /* rest day reads as "off" */
@@ -1872,7 +1872,7 @@ function renderHome() {
   $('#h2Today').innerHTML = key === 'rest'
     ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
-      (nx ? `<button class="h2-rest" data-go="routine/${WEEK[nx[0]]}"><b>Peek at ${nx[2]}</b><span>${nxd.name} · ${countOf(WEEK[nx[0]])} exercises</span></button>`
+      (nx ? ''
           : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Workout split</span></button>`)
     : `<button class="h2-head" data-go="routine/${key}" aria-label="Open ${d.name}"><span><b class="h-title">${d.name}</b><span class="cap">${countOf(key)} exercises</span></span><img src="assets/nfc/home2-head-chevron.svg" alt=""></button>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
