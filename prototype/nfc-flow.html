@@ -1404,6 +1404,19 @@ function slide(from, to, dir, done) {
   sliding = anims;
   anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
 }
+// full-screen modals (Get the app) come up from the bottom and go back down, over the screen they opened from
+const MODAL = new Set(['get-app']);
+function sheetSlide(from, to, up, done) {
+  if (sliding) sliding.forEach((a) => a.finish());
+  const ease = { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' };
+  const top = up ? to : from, under = up ? from : to;
+  to.classList.add('on'); top.style.zIndex = 5; under.style.zIndex = 4;
+  const anims = up
+    ? [to.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], ease), from.animate([{ filter: 'brightness(1)' }, { filter: 'brightness(.9)' }], ease)]
+    : [from.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], ease), to.animate([{ filter: 'brightness(.9)' }, { filter: 'brightness(1)' }], ease)];
+  sliding = anims;
+  anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
+}
 function show(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { tickClock(); syncSbar(); }));
   const cur = $('.screen.on')?.dataset.screen;
@@ -1411,6 +1424,9 @@ function show(id) {
   if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
   const a = DEPTH[cur], b = DEPTH[id];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!CAPTURE && !reduce && cur && cur !== id && (MODAL.has(id) || MODAL.has(cur))) {
+    sheetSlide($(`[data-screen="${cur}"]`), $(`[data-screen="${id}"]`), MODAL.has(id), swap); return;
+  }
   if (!CAPTURE && !reduce && cur && cur !== id && a != null && b != null && a !== b) {
     slide($(`[data-screen="${cur}"]`), $(`[data-screen="${id}"]`), b > a ? 1 : -1, swap);
   } else swap();
