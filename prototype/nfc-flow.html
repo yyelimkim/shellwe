@@ -892,6 +892,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* your plan */
   .pl-plan .pl-top { flex: none; }
   .pl-plan .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 150px; }
+  .pl-plan .pl-scroll > .pl-days-list { min-height: calc(100% + 1px); }   /* always a little scroll, even with one card, so the panel can collapse */
   .pl-plan .pl-scroll::-webkit-scrollbar { display: none; }
   .pl-top { background: var(--surface-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 111px 16px 28px; display: flex; flex-direction: column; gap: 24px; position: relative; }
   .pl-top .pl-head { position: absolute; left: 0; right: 0; top: 0; }
@@ -2265,9 +2266,11 @@ document.addEventListener('change', (e) => {
 document.addEventListener('scroll', (e) => {
   const sc = e.target; if (!(sc instanceof Element) || !sc.matches('.pl-plan .pl-scroll')) return;
   const y = sc.scrollTop, last = +(sc.dataset.y || 0); sc.dataset.y = y;
-  const top = sc.closest('.pl-plan').querySelector('.pl-top');
-  if (y > last + 4 && y > 24) { PL.factsHidden = true; top.classList.add('min'); }
-  else if (y < last - 4 || y <= 0) { PL.factsHidden = false; top.classList.remove('min'); }
+  if (Date.now() < +(sc.dataset.lock || 0)) return;   // the panel is still opening/closing: its height change moves the scroll, ignore that
+  const top = sc.closest('.pl-plan').querySelector('.pl-top'), min = top.classList.contains('min');
+  const set = (on) => { PL.factsHidden = on; top.classList.toggle('min', on); sc.dataset.lock = Date.now() + 380; };
+  if (!min && y > last && y > 0) set(true);              // any swipe down through the cards: tuck the info lines away
+  else if (min && (y < last - 6 || y <= 0)) set(false);   // a real scroll back up (or back at the top): bring them back
 }, true);
 function plRefreshPlan() {
   const old = $('#plStage .pl-plan'); if (!old) return; const y = old.querySelector('.pl-scroll').scrollTop;
