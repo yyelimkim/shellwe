@@ -164,9 +164,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .sets-grid .chk img { width: 20px; height: 20px; }
   .sethead { display: flex; gap: 8px; } .sethead span:nth-child(1) { width: 40px; } .sethead span:nth-child(2), .sethead span:nth-child(3) { width: 126px; }
   .scrim { left: 0; top: 0; width: 390px; height: 844px; background: var(--ink); opacity: .4; transition: opacity .25s; }
-  .sheet { left: 0; top: 579px; width: 390px; padding: 12px 16px 40px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 16px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }
+  .sheet { left: 0; top: auto; bottom: 0; width: 390px; padding: 12px 16px 34px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 8px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }   /* buttons 8 apart, like the end card */
   .sheet .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
-  .sheet .txt { width: 100%; display: flex; flex-direction: column; gap: 4px; }
+  .sheet .grab { margin-bottom: 12px; }
+  .sheet .txt { width: 100%; display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }   /* 24 from the copy to the first button */
   .sheet .tt { font-weight: 600; font-size: 20px; line-height: 26px; }
   .sheet .bd { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .sheet-off .scrim { opacity: 0; pointer-events: none; }
