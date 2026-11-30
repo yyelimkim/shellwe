@@ -1337,6 +1337,12 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
 <script>
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// No flashing images: when code rewrites a section with exactly what is already there, keep the existing nodes
+// (re-created <img> elements blink while they redraw). Compared in the browser's own serialization, so the check is exact.
+(() => { const d = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML'); const tpl = document.createElement('template');
+  Object.defineProperty(Element.prototype, 'innerHTML', { configurable: true, get() { return d.get.call(this); },
+    set(v) { if (typeof v === 'string' && v && !this.closest?.('svg') && !/<input|<textarea|<video/i.test(v)) { d.set.call(tpl, v); if (d.get.call(tpl) === d.get.call(this)) return; }
+      d.set.call(this, v); } }); })();
 const STEPS = [
   { tip: 'Set the bar at mid-thigh. Feet hip-width apart, knees soft.', clip: 'assets/rdl/step-1', dur: 5.9 },
   { tip: 'Pull your shoulders back and down before you start.', clip: 'assets/rdl/step-2', dur: 4.0 },
