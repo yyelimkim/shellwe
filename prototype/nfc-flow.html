@@ -404,6 +404,9 @@
   .br-feat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .br-feat .tx { position: absolute; left: 16px; bottom: 14px; display: flex; flex-direction: column; }
   .br-feat .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .br-feat.gym { height: 154px; background: var(--accent); }   /* Figma 75:8598: lime card, photo + halftone art baked at 2x */
+  .br-feat.gym .tx { left: 19px; bottom: 17px; width: 143px; }
+  .br-feat.gym .tx b { color: var(--on-accent); }
   .br-sec { display: flex; flex-direction: column; gap: 12px; }
   .br-sec .meta { display: flex; justify-content: space-between; align-items: center; }
   .br-sec .meta[hidden] { display: none; }
@@ -1417,9 +1420,10 @@ function renderBrowse() {
   const pool = brPool(k, BR.loc);
   $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/cat-${c.toLowerCase().replace(' ', '')}.svg" alt=""></span>${c}</button>`).join('');
   $('#brFeat').innerHTML = k === 'machine'
-    ? '<span class="tx"><span class="label">New at ECC Gym</span><b>Adductor Machine</b></span>'
+    ? '<img src="assets/nfc/br-feat-adductor.png" alt=""><span class="tx"><span class="label">New at ECC Gym</span><b>Adductor Machine</b></span>'
     : '<img src="assets/nfc/card-rdl.jpg" alt=""><span class="tx"><span class="label">Try this week</span><b>Romanian Deadlifts</b></span>';
   $('#brFeat').dataset.go = k === 'machine' ? '' : 'exercise';
+  $('#brFeat').classList.toggle('gym', k === 'machine');
   $('#brListTitle').textContent = BR.all ? (k === 'machine' ? 'All machines' : 'All workouts') : 'Popular at your gym';
   $('[data-brall]').textContent = BR.all ? 'Show less' : 'View all'; $('#brAllMeta').hidden = !BR.all;
   $('#brCount').textContent = `${pool.length} ${noun(k, pool.length)}` + (BR.loc === 'gym' ? ' at ECC Gym' : '');
