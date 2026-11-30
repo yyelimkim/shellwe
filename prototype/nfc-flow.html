@@ -729,6 +729,24 @@
   .led-out .ed-h { animation: ledHOut .2s ease-in both; }
   .led-out .frost, .led-out .swap, .led-out .trash, .led-out .wd .hx > img { animation: ledOutF .18s ease-in both; }
   .led-out .ed-card { outline-color: transparent; transition: outline-color .18s; }
+  /* iPhone keyboard (system UI mock): slides up while the Browse search is focused */
+  .kb { position: absolute; left: 0; bottom: 0; width: 390px; height: 291px; z-index: 8; background: #d1d4db; padding: 8px 3px 0; display: flex; flex-direction: column; gap: 11px;
+        font-family: -apple-system, system-ui, sans-serif; transform: translateY(100%); transition: transform .32s cubic-bezier(.2,.8,.2,1); -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+  .kb.on { transform: none; }
+  .kb-row { display: flex; justify-content: center; gap: 6px; }
+  .kb button { height: 42px; min-width: 0; border-radius: 5px; background: #fff; box-shadow: 0 1px 0 #898a8d; color: #000; font-size: 22.5px; line-height: 1; display: grid; place-items: center; flex: none; }
+  .kb .k { width: 33px; }
+  .kb .fn { width: 42px; background: #abb0bc; }
+  .kb .fn.wide { width: 87px; font-size: 16px; }
+  .kb .sp { width: 182px; font-size: 16px; }
+  .kb .go { background: var(--inverse); color: var(--on-inverse); }
+  .kb .shift[aria-pressed="true"] { background: #fff; }
+  .kb button:active { background: #abb0bc; }
+  .kb .fn:active { background: #fff; }
+  .kb .r2 { padding: 0 19px; }
+  .kb .r3 { justify-content: space-between; padding: 0 3px; }
+  .kb .r3 .mid { display: flex; gap: 6px; }
+  .kb .r4 { justify-content: space-between; padding: 0 3px; }
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
@@ -1081,6 +1099,7 @@
     <div class="coll-wrap off" id="planWrap"><button class="coll-scrim" data-planclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="planT"><button class="grab" data-planclose aria-label="Close"></button><div class="coll-head"><button class="back" id="planBack" data-planback aria-label="Back" hidden><img src="assets/nfc/icon-back.svg" alt="" width="24" height="24"></button><h2 id="planT">Edit workout split</h2></div><div id="planList"></div></div></div>
     <div class="coll-wrap off" id="pickWrap"><button class="coll-scrim" data-pickclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="pickT"><div class="pick-head"><button class="x" data-pickclose aria-label="Close"><img src="assets/nfc/icon-x-ink.svg" alt="" width="24" height="24"></button><h2 id="pickT">Select a collection</h2></div><div id="pickList"></div></div></div>
     <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
+    <div class="kb" id="kb" aria-hidden="true"></div>
   </div></div>
 
   <nav class="panel" aria-label="Prototype sections">
@@ -1464,6 +1483,28 @@ function renderCat() {
 }
 $('#brSearch').addEventListener('focus', () => { BR.find = true; $('#brTip').hidden = true; renderBrowse(); });
 $('#brSearch').addEventListener('input', (e) => { BR.q = e.target.value; renderBrowse(); });
+// ---- iPhone keyboard: shows while the Browse search has focus; taps type into it
+(() => {
+  const kb = document.getElementById('kb'), inp = document.getElementById('brSearch');
+  const keys = (str) => [...str].map((c) => `<button class="k" data-kbk="${c}">${c}</button>`).join('');
+  kb.innerHTML = `<div class="kb-row">${keys('qwertyuiop')}</div><div class="kb-row r2">${keys('asdfghjkl')}</div>` +
+    `<div class="kb-row r3"><button class="fn shift" data-kbshift aria-pressed="false"><img src="assets/nfc/kb-shift.svg" alt="Shift"></button><div class="mid">${keys('zxcvbnm')}</div><button class="fn" data-kbdel><img src="assets/nfc/kb-delete.svg" alt="Delete"></button></div>` +
+    `<div class="kb-row r4"><button class="fn wide">123</button><button class="sp" data-kbk=" ">space</button><button class="fn wide go" data-kbgo>search</button></div>`;
+  let shift = false;
+  const setShift = (on) => { shift = on; kb.querySelector('[data-kbshift]').setAttribute('aria-pressed', on); kb.querySelectorAll('.k').forEach((b) => { b.textContent = on ? b.dataset.kbk.toUpperCase() : b.dataset.kbk; }); };
+  const put = (v) => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); };
+  kb.addEventListener('pointerdown', (e) => e.preventDefault());   // keep focus in the field, like a real keyboard
+  kb.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+    if (b.dataset.kbk) { put(inp.value + (shift ? b.dataset.kbk.toUpperCase() : b.dataset.kbk)); if (shift) setShift(false); }
+    else if ('kbshift' in b.dataset) setShift(!shift);
+    else if ('kbdel' in b.dataset) put(inp.value.slice(0, -1));
+    else if ('kbgo' in b.dataset) inp.blur();
+  });
+  inp.addEventListener('focus', () => { kb.classList.add('on'); kb.setAttribute('aria-hidden', 'false'); });
+  inp.addEventListener('blur', () => { kb.classList.remove('on'); kb.setAttribute('aria-hidden', 'true'); });
+})();
+
 $('#catSearch').addEventListener('input', renderCat);
 renderBrowse();
 function browseClick(t) {
