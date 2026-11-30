@@ -884,6 +884,16 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-facts img { width: 20px; height: 20px; flex: none; }
   .pl-days-list { padding: 40px 16px 0; display: flex; flex-direction: column; gap: 15px; }
   .pl-days-list .cards { display: flex; flex-direction: column; gap: 8px; }
+  .pl-days-list .cards.editing { gap: 20px; padding: 4px 0; }   /* room for the dashed outlines (3px out) so they never touch */
+  .pl-edit-hint { margin-top: -3px; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .dcard .nm, .dcard .sb { max-width: 176px; white-space: normal; z-index: 1; pointer-events: none; }   /* text stays left of the illustration */
+  .dcard .dc-hit { position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+  .dcard .dc-day { position: absolute; left: 14px; top: 14px; z-index: 2; }
+  .dcard .dc-day { display: flex; align-items: center; height: 32px; padding: 0 30px 0 12px; border: 1px solid var(--line); border-radius: var(--radius-pill);
+                   background: var(--bg) url(assets/nfc/home-chevron2.svg) right 10px center / 12px 12px no-repeat; font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink); }
+  .dcard .dc-day select { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; font-size: 16px; }   /* the native picker sits on top, the pill shows the day */
+  .dcard .dc-day:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .pl-save { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
   .pl-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; line-height: 22px; text-align: left; width: 100%; }
   .pl-toggle i { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--line); transition: background-color .2s; }
@@ -2159,7 +2169,10 @@ function plStepHTML(st) {
     ? `<button class="wd ed${plan[k] ? ' set' : ''}" data-plwd="${k}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) + '. Tap to remove' : '. Tap to add a workout'}">${short[0]}<span class="hx">${WD_HEX}${plan[k] ? `<b>${date}</b>` : '<img src="assets/nfc/icon-plus-subtle.svg" alt="">'}</span></button>`
     : `<div class="wd${plan[k] ? ' set' : ''}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></div>`).join('');
   const cards = days.length ? days.map((w) => { const r = plan[w[0]];
-    return ed ? `<button class="dcard editing" data-plcard="${w[0]}" aria-label="${w[2]}: ${nameOf(r)}. Tap to change the routine">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">Tap to change the routine</span></button>`
+    return ed ? `<div class="dcard editing">${cardArt(r)}<button class="dc-hit" data-plcard="${w[0]}" aria-label="${w[2]}: ${nameOf(r)}. Tap to change the routine"></button>` +
+        `<label class="dc-day"><span class="v" aria-hidden="true">${w[2]}</span><span class="sr">Move ${nameOf(r)} to</span><select data-plmove="${w[0]}">` +
+        WEEKDAYS.map(([k2, , long2]) => `<option value="${k2}"${k2 === w[0] ? ' selected' : ''}>${long2}${k2 !== w[0] && plan[k2] ? ' (swap with ' + nameOf(plan[k2]) + ')' : ''}</option>`).join('') +
+        `</select></label><span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></div>`
       : `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('')
     : '<p class="pl-none">No workout days yet. Tap a day above to add one.</p>';
   return '<div class="pl-step pl-plan"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
@@ -2167,10 +2180,17 @@ function plStepHTML(st) {
     `<p><img src="assets/nfc/icon-clock-ink.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
     `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-ink.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
     `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p>${ed ? '<button class="edit-pl on" data-pledit>Done<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16"></button>' : '<button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button>'}</div>` +
-    `<div class="cards">${cards}</div></div></div>` +
+    (ed && days.length ? '<p class="pl-edit-hint">Tap a card to change it, or pick a new day.</p>' : '') +
+    `<div class="cards${ed ? ' editing' : ''}">${cards}</div></div></div>` +
     `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
     `<button class="btn primary" data-plsave${days.length ? '' : ' disabled'}>Save plan</button></div></div>`;
 }
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('select[data-plmove]'); if (!sel || !PL.plan) return;
+  const from = sel.dataset.plmove, to = sel.value; if (from === to) return;
+  const P = PL.plan; [P[from], P[to]] = [P[to] || null, P[from]];
+  plRefreshPlan();
+});
 function plRefreshPlan() {
   const old = $('#plStage .pl-plan'); if (!old) return; const y = old.querySelector('.pl-scroll').scrollTop;
   const tmp = document.createElement('div'); tmp.innerHTML = plStepHTML(6); const ns = tmp.firstChild;
