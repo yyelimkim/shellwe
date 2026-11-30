@@ -484,6 +484,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .h2-hello h1 { font-weight: 600; font-size: 28px; line-height: 31px; color: var(--ink); }
   .h2-col { position: absolute; left: 16px; top: 328px; width: 358px; display: flex; flex-direction: column; gap: 40px; padding-bottom: 32px; }
   .h2-sec { display: flex; flex-direction: column; gap: 12px; }
+  #h2Today[hidden] { display: none; }
   .h2-sec .sub { font-size: 14px; line-height: 17px; color: var(--ink-muted); }
   .h2-tl { display: flex; justify-content: space-between; align-items: center; }
   .h2-tl > img { width: 18px; height: 234px; flex: none; }
@@ -1888,11 +1889,12 @@ function renderHome() {
   $('#h2Date').textContent = `${long}, ${when.toLocaleDateString('en-US', { month: 'long' })} ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
   const nx = nextPlanned(HOME.today), nxd = nx && dayOf(WEEK[nx[0]]);
-  $('#h2Today').innerHTML = key === 'rest'
+  const fresh = !WEEKDAYS.some((w) => WEEK[w[0]]);   // first-time user: nothing planned at all, so no today section
+  $('#h2Today').hidden = fresh;
+  $('#h2Today').innerHTML = fresh ? '' : key === 'rest'
     ? `<div class="h-row"><p class="h-title">Rest day</p><span class="sub">${nx ? `Next: ${nxd.name}, ${nx[2]}` : 'Nothing planned this week'}</span></div>` +
       `<div class="h2-rest"><b>Muscles grow while you rest</b><span>Nothing planned today. A short walk or a stretch is plenty.</span></div>` +
-      (nx ? ''
-          : `<button class="h2-rest" data-go="library"><b>Plan your week</b><span>Pick a routine for each gym day in Workout split</span></button>`)
+      ''   // no "Plan your week" card: a first-time user gets a hero for that instead (being designed)
     : `<button class="h2-head" data-go="routine/${key}" aria-label="Open ${d.name}"><span><b class="h-title">${d.name}</b><span class="cap">${countOf(key)} exercises</span></span><img src="assets/nfc/home2-head-chevron.svg" alt=""></button>` +
       `<div class="h2-tl"><img src="assets/nfc/home2-rail.svg" alt=""><div class="h2-cards">` +
       d.items.slice(0, 3).map(([n, m, img]) => `<button class="h2-card" data-go="routine/${key}"><span class="th"><img src="${img}" alt=""></span><span><b>${n}</b><span>${TARGET[n] || m}</span></span></button>`).join('') +
