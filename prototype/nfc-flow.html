@@ -1850,9 +1850,10 @@ function renderWeek() {
   $('#editRt').hidden = fresh;
   if (fresh && !HOME.editing) { $('#dayCard').innerHTML = `<button class="swc" data-planner><b>Build your first routine</b><span>Use the routine planner to plan your week.</span></button>`; return; }
   const sub = HOME.editing ? 'Tap to change the routine' : r ? long + ' plan' : 'Nothing planned';
-  $('#dayCard').innerHTML = `<button class="dcard${r ? '' : ' rest'}${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : 'data-libedit'}>` +
+  const tag = r || HOME.editing ? 'button' : 'div';   // a rest day outside edit mode is just a label: no chevron, nothing to open
+  $('#dayCard').innerHTML = `<${tag} class="dcard${r ? '' : ' rest'}${HOME.editing ? ' editing' : ''}" ${HOME.editing ? `data-wk="${sel}"` : r ? `data-go="routine/${r}"` : ''}>` +
     (r ? cardArt(r) : `<img class="bgi" src="assets/nfc/lib-card-rest.png?v=5" alt="">`) +
-    `<span class="nm">${nameOf(r)}${HOME.editing ? '' : '<img src="assets/nfc/icon-chevron-right-subtle.svg" alt="">'}</span><span class="sb">${sub}</span></button>`;
+    `<span class="nm">${nameOf(r)}${r && !HOME.editing ? '<img src="assets/nfc/icon-chevron-right-subtle.svg" alt="">' : ''}</span><span class="sb">${sub}</span></${tag}>`;
 }
 function renderLib() {
   renderWeek();
