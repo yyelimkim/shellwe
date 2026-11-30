@@ -855,7 +855,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-plan .pl-top { flex: none; }
   .pl-plan .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 150px; }
   .pl-plan .pl-scroll::-webkit-scrollbar { display: none; }
-  .pl-top { background: var(--surface-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 111px 16px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+  .pl-top { background: var(--surface-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 111px 16px 28px; display: flex; flex-direction: column; gap: 24px; position: relative; }
   .pl-top .pl-head { position: absolute; left: 0; right: 0; top: 0; }
   .pl-top .wk2 .wd .hx path { fill: transparent; }
   .pl-top .wk2 .wd.set { color: var(--ink); }
@@ -868,7 +868,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-top .wk2 .wd.ed .hx img { position: relative; width: 16px; height: 16px; }
   .pl-none { padding: 24px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-save .btn:disabled { opacity: .35; }
-  .pl-facts { display: flex; flex-direction: column; gap: 6px; }
+  .pl-facts { display: flex; flex-direction: column; gap: 10px; }
   .pl-facts p { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-facts img { width: 20px; height: 20px; flex: none; }
   .pl-days-list { padding: 40px 16px 0; display: flex; flex-direction: column; gap: 15px; }
@@ -2067,14 +2067,14 @@ const PL_GOALS = [
   { k: 'weight', name: 'Lose weight', icon: 'fullbody', verb: 'lose weight', seq: ['legs', 'push', 'pull', 'glutes', 'abs'] },
   { k: 'muscle', name: 'Build muscle', icon: 'arms', verb: 'build muscle', seq: ['push', 'pull', 'legs', 'glutes', 'abs'] },
   { k: 'strength', name: 'Get stronger', icon: 'back', verb: 'get stronger', seq: ['legs', 'pull', 'push', 'glutes', 'abs'] },
-  { k: 'glutes', name: 'Grow glutes', icon: 'glutes', verb: 'grow glutes', seq: ['glutes', 'pull', 'legs', 'push', 'abs'] },
-  { k: 'legs', name: 'Stronger legs', icon: 'legs', verb: 'train legs', seq: ['legs', 'push', 'glutes', 'pull', 'abs'] },
-  { k: 'core', name: 'Strong core', icon: 'abs', verb: 'train your core', seq: ['abs', 'legs', 'push', 'pull', 'glutes'] },
+  { k: 'active', name: 'Stay active', icon: 'goal-active', verb: 'stay active', seq: ['legs', 'push', 'pull', 'abs', 'glutes'] },
+  { k: 'endurance', name: 'Endurance', icon: 'goal-endurance', verb: 'build endurance', seq: ['legs', 'pull', 'push', 'abs', 'glutes'] },
+  { k: 'posture', name: 'Better posture', icon: 'goal-posture', verb: 'stand taller', seq: ['pull', 'abs', 'glutes', 'legs', 'push'] },
 ];
 const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
 const PL = { step: 0, shown: null, from: 'library', days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true, timer: null };
 function plReset() { Object.assign(PL, { plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
-const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[3]]; };
+const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[1]]; };
 // several goals: take each goal's routines in turn, so every goal gets a day early in the week
 const plGoal = () => { const l = plGoalList(); if (l.length === 1) return l[0];
   const seq = []; for (let i = 0; i < 5; i++) l.forEach((g) => seq.push(g.seq[i]));
@@ -2109,7 +2109,7 @@ function plPane(st) {
   if (st === 3) return ph('Level illustration') + `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
     `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
   return ph('Goal illustration') + `<div class="pl-q"><h2>What are your goals?</h2><p class="sub">Pick as many as you like.</p><div class="pl-goals" role="group" aria-label="Goals">${PL_GOALS.map((g) =>
-    `<button class="pl-goal" data-plgoal="${g.k}" aria-pressed="${PL.goals.has(g.k)}"><img src="assets/nfc/cat-${g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
+    `<button class="pl-goal" data-plgoal="${g.k}" aria-pressed="${PL.goals.has(g.k)}"><img src="assets/nfc/${g.icon.startsWith('goal-') ? 'icon-' + g.icon : 'cat-' + g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
     `<div class="pl-focus"${PL.goals.size ? '' : ' hidden'}><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
     `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`;
 }
@@ -2140,9 +2140,9 @@ function plStepHTML(st) {
       : `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('')
     : '<p class="pl-none">No workout days yet. Tap a day above to add one.</p>';
   return '<div class="pl-step pl-plan"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
-    `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-muted.svg" alt="">${plDays(days.length)} a week</p>` +
-    `<p><img src="assets/nfc/icon-clock-muted.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
-    `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-muted.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
+    `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-ink.svg" alt="">${plDays(days.length)} a week</p>` +
+    `<p><img src="assets/nfc/icon-clock-ink.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
+    `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-ink.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
     `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p>${ed ? '<button class="edit-pl on" data-pledit>Done<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16"></button>' : '<button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button>'}</div>` +
     `<div class="cards">${cards}</div></div></div>` +
     `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
