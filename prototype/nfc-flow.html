@@ -2049,7 +2049,7 @@ document.addEventListener('click', (e) => {
   if ('plback' in t.dataset) { state.pl = null; go('routine'); return; }
 
   if ('rback' in t.dataset) { go(state.routineFrom || 'library'); return; }
-  if ('exit' in t.dataset && state.pl != null) { state.pl = null; go('routine'); return; }   // leaving a full-screen guide: back to the playlist
+  if ('exit' in t.dataset && state.pl != null) { state.pl = null; needsLoad = true; go('routine'); return; }   // leaving a full-screen guide: back to the playlist
   if (t.dataset.card) {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
@@ -2059,7 +2059,7 @@ document.addEventListener('click', (e) => {
   if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
   if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
-  if ('exit' in t.dataset) { go(state.signedIn ? 'after-in' : 'after-guest'); return; }
+  if ('exit' in t.dataset) { needsLoad = true; go(state.signedIn ? 'after-in' : 'after-guest'); return; }   // leaving the guide plays the hexagon transition, like entering it
   if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
   if ('sheetClose' in t.dataset) { $('[data-screen="after-guest"]').classList.add('sheet-off'); return; }
   if ('logon' in t.dataset) { go('get-app'); return; }
