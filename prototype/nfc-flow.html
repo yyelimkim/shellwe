@@ -21,7 +21,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   :root {
     --bg: #ffffff; --ink: #111111; --ink-muted: #646464; --ink-subtle: #9e9e9e; --surface-100: #f7f7f7; --surface-200: #f2f2f2;
     --line: #e3e3e3; --line-strong: #8a8a8a; --model-ground: #f2f2f2;
-    --stage: #222222; --on-stage: #f2f2f2; --on-stage-muted: #a3a3a3; --inverse: #111111; --on-inverse: #ffffff;
+    --stage: #222222; --on-stage: #f2f2f2; --on-stage-muted: #a3a3a3; --inverse: #111111; --on-inverse: #ffffff; --stage-raised: #2e2e2e;
     --accent: #e5f476; --on-accent: #111111;
     --radius-sm: 8px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 24px; --radius-pill: 999px;   /* xl = bottom sheets */
     --font: "Host Grotesk", system-ui, -apple-system, sans-serif;
@@ -197,19 +197,16 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .mascot img { width: 111px; height: 114.6px; display: block; }
 
   /* ---------- 6 · end card (Figma 727:176) ---------- */
-  .s-end { background: var(--stage); color: var(--on-stage); }
+  .s-end { background: var(--stage-raised); color: var(--on-stage); }   /* Figma 102:10737 */
+  .s-end .hero-end { left: 0; top: 102px; width: 390px; height: 443px; }   /* lime halftone hexagon + cheering mascot, baked from Figma */
   .s-end .time { color: var(--on-stage); }
   .s-end .progress i { background: var(--on-stage); }
   .s-end .count { color: var(--on-stage); }
-  .s-end .bg { left: -91px; top: 0; width: 572px; height: 678px; opacity: .24; overflow: hidden; }
-  .s-end .bg img { position: absolute; left: 0; top: -11.29%; width: 100%; height: 134.29%; max-width: none; }
   .s-end .fade { left: 0; top: 564px; width: 390px; height: 280px; background: linear-gradient(to bottom, rgba(34,34,34,0) 2.428%, #222 44.185%); }
-  .s-end .done { left: 16px; top: 333px; width: 358px; display: flex; flex-direction: column; gap: 5px; text-align: center; }
+  .s-end .done { left: 16px; top: 515px; width: 358px; display: flex; flex-direction: column; gap: 17px; align-items: center; text-align: center; }
   /* brand title face: Riant Display (Adobe Fonts) from the local install, Host Grotesk if it is missing */
   .s-end .done h1 { font-family: "Riant Display", var(--font); font-weight: 700; font-size: 30px; line-height: 36px; }
-  .s-end .done p { font-size: 15px; line-height: 22px; color: #fff; }
-  .s-end .cap { left: 16px; top: 635px; font-size: 14px; line-height: 18px; color: #fff; }
-  .s-end .ex { left: 16px; top: 653px; font-weight: 500; font-size: 20px; line-height: 30px; color: #fff; }
+  .s-end .done p { font-size: 15px; line-height: 22px; color: var(--on-stage); max-width: 302px; }
   .s-end .acts { left: 16px; top: 697px; display: flex; flex-direction: column; gap: 8px; }
   #endMain img { width: 16px; height: 16px; margin-left: 6px; filter: invert(1); }
 
@@ -970,15 +967,13 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
     <!-- 6 · End card (Figma 727:176) -->
     <section class="screen s-end" data-screen="end" aria-label="Guide done">
-      <div class="abs bg"><img src="assets/nfc/smith-render.png" alt=""></div>
+      <img class="abs hero-end" src="assets/nfc/end-hero.png" alt="">
       <div class="abs time">9:41</div>
       <div class="abs progress"><i></i><i></i><i></i><i></i><i></i></div>
       <p class="abs count">05 / 05</p>
       <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-stage.svg" alt=""></button>
       <div class="abs fade"></div>
-      <div class="abs done"><h1>Shell Yeah!</h1><p>Now you know how to do Romanian Deadlifts</p></div>
-      <p class="abs cap">Smith Machine</p>
-      <p class="abs ex">Romanian Deadlifts</p>
+      <div class="abs done"><h1>Shell Yeah!</h1><p>Now you know how to do a Romanian Deadlift on the Smith Machine!</p></div>
       <div class="abs acts">
         <button class="btn stage" data-again>Watch again</button>
         <button class="btn tap" id="endMain" data-exit>Exit guide</button>
@@ -1441,9 +1436,8 @@ const plName = () => state.pl == null ? 'Romanian Deadlifts' : PLAYLIST[state.pl
 const plCap = () => state.pl == null ? 'Smith Machine, Dumbbell' : `${PL_NAME} · ${state.pl + 1} of ${PLAYLIST.length}`;
 function syncEnd() {
   const b = $('#endMain'); delete b.dataset.exit; delete b.dataset.plnext; delete b.dataset.go; delete b.dataset.plback;
-  $('.s-end .done p').textContent = `Now you know how to do ${plName()}`;
-  $('.s-end .ex').textContent = plName();
-  $('.s-end .cap').textContent = state.pl == null ? 'Smith Machine' : plCap();
+  const n = plName(), one = /[^s]s$/.test(n) ? 'a ' + n.slice(0, -1) : n;   // "Romanian Deadlifts" -> "a Romanian Deadlift"
+  $('.s-end .done p').textContent = `Now you know how to do ${one} on the Smith Machine!`;
   if (state.pl == null) { b.dataset.exit = ''; b.textContent = 'Exit guide'; }
   else { b.dataset.plback = ''; delete b.dataset.go; b.textContent = 'Back to playlist'; }
 }
