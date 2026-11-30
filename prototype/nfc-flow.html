@@ -610,10 +610,12 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
   /* ---------- real phone heights: bottom-anchored parts ride the real bottom edge (--dy is 0 on the laptop) ---------- */
   .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .tip, .mascot, .s-end .fade, .s-end .acts,
-  .s-app .stores, .s-app .later, .h2-ai { translate: 0 var(--dy); }
+  .s-app .stores, .s-app .later, .h2-ai, .s-end .done { translate: 0 var(--dy); }
+  /* end card on a short screen: the hexagon shrinks a little and lifts so the text and buttons keep their room */
+  .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 700); translate: 0 calc(var(--dy) * .15); }
   /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
   [data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"] { overflow-y: auto; scrollbar-width: none; }
-  [data-screen="exercise"] > [data-start], [data-screen="after-guest"] > [data-start], .start-b { position: fixed; translate: 0 var(--dy); z-index: 4; }
+  [data-screen="exercise"] > [data-start], [data-screen="after-guest"] > [data-start], .start-b { position: fixed; translate: 0 var(--dy); z-index: 4; box-shadow: 0 -20px 24px 6px var(--bg); }   /* soft white fade so scrolled content tucks under it */
   .loader svg { overflow: visible; }
 
   /* ---------- loader + toast ---------- */
@@ -2329,12 +2331,13 @@ function fit() {
   const ph = $('#phone');
   if (small) {   // on a phone: fill the width, and lay out to the real height so the tab bar and bottom buttons sit on the real bottom edge
     const s = innerWidth / 393, H = innerHeight / s;            // device units
-    ph.style.setProperty('--dy', `${(H * 844 / 852 - 844).toFixed(2)}px`);
+    const dy = H * 844 / 852 - 844;   // real height minus the design height (negative on short screens)
+    ph.style.setProperty('--dy', `${dy.toFixed(2)}px`); ph.style.setProperty('--dyn', Math.min(0, dy).toFixed(2));   // --dyn only ever shrinks things
     Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0', height: `${H}px` });
     Object.assign(w.style, { position: 'absolute', display: 'block', height: `${innerHeight}px`, overflow: 'hidden' });
     return;
   }
-  ph.style.removeProperty('--dy'); d.style.height = '';
+  ph.style.removeProperty('--dy'); ph.style.removeProperty('--dyn'); d.style.height = '';
   const s = Math.min(1, (innerHeight - 48) / 852);
   Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(852 * s - 852) / 2}px ${(393 * s - 393) / 2}px` });
   Object.assign(w.style, { position: '', display: '', height: '', overflow: '' });
