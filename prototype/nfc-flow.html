@@ -859,6 +859,13 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-top .wk2 .wd.set { color: var(--ink); }
   .pl-top .wk2 .wd.set .hx path { fill: var(--accent); }
   .pl-top .wk2 .wd.set .hx b { color: var(--on-accent); }
+  .pl-top .wk2 .wd.ed .hx path { fill: var(--bg); }          /* edit: blank day on the grey panel */
+  .pl-top .wk2 .wd.ed.set .hx path { fill: var(--accent); }
+  .pl-top .wk2 .wd.ed { color: var(--ink-muted); }
+  .pl-top .wk2 .wd.ed.set { color: var(--ink); }
+  .pl-top .wk2 .wd.ed .hx img { position: relative; width: 16px; height: 16px; }
+  .pl-none { padding: 24px 0; text-align: center; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .pl-save .btn:disabled { opacity: .35; }
   .pl-facts { display: flex; flex-direction: column; gap: 6px; }
   .pl-facts p { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-facts img { width: 20px; height: 20px; flex: none; }
@@ -870,6 +877,20 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-toggle i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
   .pl-toggle[aria-checked="true"] i { background: var(--inverse); }
   .pl-toggle[aria-checked="true"] i::after { transform: translateX(18px); }
+  /* ---------- iPhone hardware: Dynamic Island, status icons, side buttons ---------- */
+  .time { left: 0 !important; width: 132px; text-align: center; }   /* the clock sits centred left of the island, like iOS */
+  .sbar { position: absolute; inset: 0 0 auto 0; height: 54px; z-index: 30; pointer-events: none; color: var(--ink); transition: color .2s; }
+  .sbar .island { position: absolute; left: 50%; top: 11px; width: 125px; height: 37px; margin-left: -62.5px; border-radius: 20px; background: #000; }
+  .sbar .icons { position: absolute; right: 26px; top: 19px; display: flex; align-items: center; gap: 7px; }
+  .sbar svg { display: block; }
+  .hw { position: absolute; width: 4px; border-radius: 2px; background: #1c1c1c; }
+  .hw.action { left: -16px; top: 150px; height: 32px; }
+  .hw.vol-up { left: -16px; top: 210px; height: 62px; }
+  .hw.vol-dn { left: -16px; top: 284px; height: 62px; }
+  .hw.power { right: -16px; top: 250px; height: 98px; }
+  @media (max-width: 500px) { .sbar .island, .sbar .icons, .hw { display: none; } }   /* a real phone has its own */
+  .capture .sbar, .capture .hw { display: none; }
+
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
@@ -880,7 +901,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 </head>
 <body>
 <div class="stage-wrap">
-  <div class="device" id="device"><div class="phone" id="phone">
+  <div class="device" id="device"><i class="hw action"></i><i class="hw vol-up"></i><i class="hw vol-dn"></i><i class="hw power"></i><div class="phone" id="phone">
 
     <!-- 1 · On scan (Figma 819:1875 → 819:1863): the hex ring settles and the logomark appears -->
     <section class="screen s-scan" data-screen="scan" aria-label="Opening the guide">
@@ -1223,6 +1244,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <div class="coll-wrap off" id="pickWrap"><button class="coll-scrim" data-pickclose aria-label="Close"></button><div class="coll" role="dialog" aria-labelledby="pickT"><div class="pick-head"><button class="x" data-pickclose aria-label="Close"><img src="assets/nfc/icon-x-ink.svg" alt="" width="24" height="24"></button><h2 id="pickT">Select a collection</h2></div><div id="pickList"></div></div></div>
     <div class="coll-wrap off" id="collWrap"><button class="coll-scrim" data-collclose aria-label="Close"></button><div class="coll" role="dialog" aria-label="Add to collection"><button class="grab" data-collclose aria-label="Close"></button><div class="coll-head"><h2>Add to collection</h2><button data-collnew>New collection</button></div><div id="collList"></div></div></div>
     <div class="kb" id="kb" aria-hidden="true"></div>
+    <div class="sbar" id="sbar" aria-hidden="true"><div class="island"></div><div class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.4c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .6 3.7l1.2 1.2A8.7 8.7 0 0 1 8 2.4Zm0 3.4c1.5 0 2.8.6 3.8 1.5L13 6.1A7.2 7.2 0 0 0 8 4.1a7.2 7.2 0 0 0-5 2l1.2 1.2c1-.9 2.3-1.5 3.8-1.5Zm0 3.4c.6 0 1.2.2 1.6.6L8 11.4 6.4 9.8c.4-.4 1-.6 1.6-.6Z" fill="currentColor"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" fill-opacity=".4"/></svg></div></div>
   </div></div>
 
   <nav class="panel" aria-label="Prototype sections">
@@ -1343,6 +1365,7 @@ function slide(from, to, dir, done) {
   anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
 }
 function show(id) {
+  requestAnimationFrame(() => requestAnimationFrame(() => { tickClock(); syncSbar(); }));
   const cur = $('.screen.on')?.dataset.screen;
   const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
   if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
@@ -2048,7 +2071,7 @@ const PL_GOALS = [
 ];
 const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
 const PL = { step: 0, shown: null, from: 'library', days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true, timer: null };
-function plReset() { Object.assign(PL, { step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
+function plReset() { Object.assign(PL, { plan: null, edit: false, step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
 const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[3]]; };
 // several goals: take each goal's routines in turn, so every goal gets a day early in the week
 const plGoal = () => { const l = plGoalList(); if (l.length === 1) return l[0];
@@ -2105,18 +2128,28 @@ function plStepHTML(st) {
       '<div class="list"><h2>Building your week…</h2><ul>' + items.map((t) => `<li><i><img src="assets/nfc/icon-check-white.svg" alt=""></i>${t}</li>`).join('') + '</ul></div></div>';
   }
   // 6 · your plan: summary fixed at the top, day cards scroll
-  const plan = plPlan(), g = plGoal(), days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len) || PL_LEN[1];
-  const wk = WEEKDAYS.map(([k, short, long, date]) => `<div class="wd${plan[k] ? ' set' : ''}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></div>`).join('');
-  const cards = days.map((w) => { const r = plan[w[0]];
-    return `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('');
+  const plan = PL.plan || (PL.plan = plPlan()), g = plGoal(), len = PL_LEN.find((x) => x[0] === PL.len) || PL_LEN[1], ed = PL.edit;
+  const days = WEEKDAYS.filter((w) => plan[w[0]]);
+  const wk = WEEKDAYS.map(([k, short, long, date]) => ed
+    ? `<button class="wd ed${plan[k] ? ' set' : ''}" data-plwd="${k}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) + '. Tap to remove' : '. Tap to add a workout'}">${short[0]}<span class="hx">${WD_HEX}${plan[k] ? `<b>${date}</b>` : '<img src="assets/nfc/icon-plus-subtle.svg" alt="">'}</span></button>`
+    : `<div class="wd${plan[k] ? ' set' : ''}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></div>`).join('');
+  const cards = days.length ? days.map((w) => { const r = plan[w[0]];
+    return ed ? `<button class="dcard editing" data-plcard="${w[0]}" aria-label="${w[2]}: ${nameOf(r)}. Tap to change the routine">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">Tap to change the routine</span></button>`
+      : `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('')
+    : '<p class="pl-none">No workout days yet. Tap a day above to add one.</p>';
   return '<div class="pl-step pl-plan"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
     `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-muted.svg" alt="">${plDays(days.length)} a week</p>` +
     `<p><img src="assets/nfc/icon-clock-muted.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
     `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-muted.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
-    `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p><button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>` +
+    `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p>${ed ? '<button class="edit-pl on" data-pledit>Done<img src="assets/nfc/icon-check-on-inverse.svg" alt="" width="16" height="16"></button>' : '<button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button>'}</div>` +
     `<div class="cards">${cards}</div></div></div>` +
     `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
-    '<button class="btn primary" data-plsave>Save plan</button></div></div>';
+    `<button class="btn primary" data-plsave${days.length ? '' : ' disabled'}>Save plan</button></div></div>`;
+}
+function plRefreshPlan() {
+  const old = $('#plStage .pl-plan'); if (!old) return; const y = old.querySelector('.pl-scroll').scrollTop;
+  const tmp = document.createElement('div'); tmp.innerHTML = plStepHTML(6); const ns = tmp.firstChild;
+  old.replaceWith(ns); ns.querySelector('.pl-scroll').scrollTop = y;
 }
 const PL_EASE = 'cubic-bezier(.2,.8,.2,1)';
 function plSlide(oldEl, newEl, dir) {
@@ -2165,7 +2198,7 @@ function plannerClick(t) {
     plReset(); $('#plStage').innerHTML = ''; go('planner'); return true;
   }
   if (!t.closest('[data-screen="planner"]')) return false;
-  if ('plback' in t.dataset) { if (PL.step === 0) { go(PL.from); return true; } PL.step = PL.step === 6 ? 4 : PL.step - 1; renderPlanner(-1); return true; }
+  if ('plback' in t.dataset) { if (PL.step === 0) { go(PL.from); return true; } if (PL.step === 6) { PL.plan = null; PL.edit = false; } PL.step = PL.step === 6 ? 4 : PL.step - 1; renderPlanner(-1); return true; }
   if ('plnext' in t.dataset) { if (!plAnswered(PL.step)) return true; PL.step++; renderPlanner(1); return true; }
   if ('plself' in t.dataset) { go('library'); setTimeout(() => { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); }, 50); return true; }
   if (t.dataset.plday) { const k = t.dataset.plday; if (PL.days.has(k)) PL.days.delete(k); else PL.days.add(k); renderPlanner(); return true; }
@@ -2182,14 +2215,21 @@ function plannerClick(t) {
   }
   if (t.dataset.plfocus) { const f = t.dataset.plfocus; if (PL.focus.has(f)) PL.focus.delete(f); else PL.focus.add(f); renderPlanner(); return true; }
   if ('pltoggle' in t.dataset) { PL.asWeek = !PL.asWeek; t.setAttribute('aria-checked', PL.asWeek); return true; }
-  if ('pledit' in t.dataset) { const plan = plPlan(), first = plDayList()[0][0]; go('library'); setTimeout(() => { LED.on = true; LED.draft = plan; LED.sel = first; renderWeek(); }, 50); return true; }
+  if ('pledit' in t.dataset) { PL.edit = !PL.edit; plRefreshPlan(); return true; }   // edit right here, on the plan
+  if (t.dataset.plwd) { const k = t.dataset.plwd, P = PL.plan; if (P[k]) P[k] = null; else { const used = WEEKDAYS.filter((w) => P[w[0]]).length, seq = plGoal().seq; P[k] = seq[used % seq.length]; } plRefreshPlan(); return true; }
+  if (t.dataset.plcard) { const k = t.dataset.plcard, R = CYCLE.filter(Boolean); PL.plan[k] = R[(R.indexOf(PL.plan[k]) + 1) % R.length]; plRefreshPlan(); return true; }
   if ('plsave' in t.dataset) {
-    if (PL.asWeek) { Object.assign(WEEK, plPlan()); renderLib(); renderHome(); }
+    if (PL.asWeek) { Object.assign(WEEK, PL.plan || plPlan()); renderLib(); renderHome(); }
     go('library'); setTimeout(() => toast(PL.asWeek ? 'Your weekly plan is saved' : 'Plan saved'), 300); return true;
   }
   return false;
 }
 
+
+// status bar: real clock in every screen's time slot; icons take the colour of the visible screen's clock
+function tickClock() { if (CAPTURE) return; const d = new Date(), t = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); $$('.time').forEach((e) => { e.textContent = t; }); }
+function syncSbar() { const tm = $('.screen.on .time') || $('.screen.on > .time'); $('#sbar').style.color = tm ? getComputedStyle(tm).color : ''; }
+if (!CAPTURE) { tickClock(); setInterval(tickClock, 15000); }
 // ---------------------------------------------------------------- fit 390 x 844 to the window
 function fit() {
   const small = innerWidth <= 500;
