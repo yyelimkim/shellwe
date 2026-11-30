@@ -37,7 +37,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
      Screens are laid out on the 390 x 844 design grid; the phone scales that grid up 0.8% / 0.9% to the iPhone 15 screen. ---------- */
   .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
   .device { width: 393px; height: 852px; position: relative; flex: none; transform-origin: center; }
-  .phone { position: absolute; left: 0; top: 0; width: 390px; height: 844px; scale: calc(393 / 390) calc(852 / 844); transform-origin: 0 0; border-radius: 54.58px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  .phone { --dy: 0px; position: absolute; left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); scale: calc(393 / 390) calc(852 / 844); transform-origin: 0 0; border-radius: 54.58px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
   .app .panel { display: none !important; }
   .app .stage-wrap { gap: 0; }
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
@@ -88,8 +88,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
   /* ---------- 1 · on scan (Figma 819:1875 → 819:1863) ---------- */
   .s-scan { background: #000; }
-  .s-scan .art { left: 0; top: 0; width: 390px; height: 844px; object-fit: cover; }
-  .s-scan .dim { left: 0; top: 0; width: 390px; height: 844px;
+  .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
+  .s-scan .dim { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy));
     background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,.38) 100%), rgba(0,0,0,.66); }
   .s-scan .time { color: #fff; }
   .s-scan .ring { left: 99px; top: 334px; width: 194px; height: 175px; }
@@ -128,7 +128,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
   .fact img { flex: none; }
   .h-sec { font-weight: 600; font-size: 17px; line-height: 22px; }
-  .x-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .x-scroll { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); overflow-y: auto; scrollbar-width: none; }
   .fixbar { position: absolute; left: 0; top: 0; width: 390px; height: 92px; background: var(--bg); z-index: 2; pointer-events: none; }   /* top bar stays put; content scrolls under it */
   .fixbar ~ .time, .fixbar ~ .title-bar { z-index: 3; }
   .fixbar ~ .x-scroll { z-index: 1; }
@@ -164,7 +164,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .sets-grid .chk[aria-pressed="true"] { background: var(--inverse); }
   .sets-grid .chk img { width: 20px; height: 20px; }
   .sethead { display: flex; gap: 8px; } .sethead span:nth-child(1) { width: 40px; } .sethead span:nth-child(2), .sethead span:nth-child(3) { width: 126px; }
-  .scrim { left: 0; top: 0; width: 390px; height: 844px; background: var(--ink); opacity: .4; transition: opacity .25s; }
+  .scrim { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); background: var(--ink); opacity: .4; transition: opacity .25s; }
   .sheet { left: 0; top: auto; bottom: 0; width: 390px; padding: 12px 16px 34px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 8px; align-items: center; transition: transform .3s cubic-bezier(.2,.8,.2,1); }   /* buttons 8 apart, like the end card */
   .sheet .grab { width: 36px; height: 4px; border-radius: var(--radius-pill); background: var(--line-strong); }
   .sheet .grab { margin-bottom: 12px; }
@@ -181,7 +181,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .warming .clip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
                           border: 2px solid rgba(17,17,17,.12); border-top-color: var(--ink-muted); animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .s-story .clip { left: -2px; top: 0; width: 392px; height: 723px; border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
+  .s-story .clip { left: -2px; top: 0; width: 392px; height: calc(723px + var(--dy)); border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
   .s-story .clip video, .s-story .clip img { width: 100%; height: 100%; object-fit: cover; display: block;
     transform: scale(1.02); transform-origin: 50% 0; }   /* stretch the clip down so its floor edge sits under the fade */
   .s-story .top { left: 0; top: 0; width: 390px; height: 140px; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0)); }
@@ -195,7 +195,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-story .fade { left: 0; top: 500px; width: 390px; height: 344px; background: linear-gradient(to bottom, rgba(34,34,34,0) 12%, rgba(34,34,34,.35) 22%, #222 35%); }
   .s-story .cap { left: 16px; top: 635px; font-size: 14px; line-height: 18px; color: rgba(255,255,255,.6); }
   .s-story .ex { left: 16px; top: 653px; width: 320px; font-weight: 500; font-size: 20px; line-height: 30px; }
-  .tapzones { position: absolute; left: 0; top: 90px; width: 390px; height: 754px; display: flex; }
+  .tapzones { position: absolute; left: 0; top: 90px; width: 390px; height: calc(754px + var(--dy)); display: flex; }
   .tapzones button { flex: 130; } .tapzones button:last-child { flex: 260; }
   .tip { left: 116px; top: 695px; width: 258px; height: 114px; border-radius: 17px; border: .5px solid #4a4a4a; background: linear-gradient(#232323, #262626);
          padding: 12px 15px; text-align: left; display: flex; align-items: center; transition: opacity .2s, transform .2s; transform-origin: left bottom; }
@@ -234,7 +234,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   #h2Scroll { background: linear-gradient(var(--bg), var(--bg)) 0 300px / 100% 100% no-repeat local; }
   #libScroll { background: linear-gradient(var(--bg), var(--bg)) 0 213px / 100% 100% no-repeat local; }
   [data-screen="routine"] .r-scroll { background: linear-gradient(var(--bg), var(--bg)) 0 340px / 100% 100% no-repeat local; }
-  .h-scroll { left: 0; top: 0; width: 390px; height: 768px; overflow-y: auto; scrollbar-width: none; }
+  .h-scroll { left: 0; top: 0; width: 390px; height: calc(768px + var(--dy)); overflow-y: auto; scrollbar-width: none; }
   .h-scroll::-webkit-scrollbar { display: none; }
   .h-col { position: absolute; left: 16px; top: 52px; width: 358px; display: flex; flex-direction: column; gap: 16px; padding-bottom: 32px; }
   .h-top { display: flex; justify-content: space-between; align-items: center; }
@@ -303,7 +303,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .empty .msg b { font-weight: 600; font-size: 24px; line-height: 30px; }   /* Title 1 (Figma 7:1056) */
   .empty .msg span { width: 300px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }   /* Body */
   .btn.outline { width: auto; background: var(--bg); border: 1px solid var(--ink); color: var(--ink); }
-  .r-scroll { left: 0; top: 0; width: 390px; height: 844px; overflow-y: auto; scrollbar-width: none; }
+  .r-scroll { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); overflow-y: auto; scrollbar-width: none; }
   .r-scroll::-webkit-scrollbar { display: none; }
   .r-hero { width: 396px; height: 340px; margin-left: -6px; background: var(--model-ground); overflow: hidden; }
   .r-hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -513,11 +513,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .ask-wrap .scrim { z-index: 8; }
   /* near-full-screen panel that grows out of the hexagon button (bottom right): the clip opens from the button's box,
      a lime wash (the button's colour) fades off, then the content settles in */
-  .ask-sheet { left: 0; top: 54px; width: 390px; height: 790px; z-index: 9; padding: 20px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
+  .ask-sheet { left: 0; top: 54px; width: 390px; height: calc(790px + var(--dy)); z-index: 9; padding: 20px 16px 28px; border-radius: var(--radius-xl) var(--radius-xl) 0 0; background: var(--bg); display: flex; flex-direction: column; gap: 14px;
                clip-path: inset(0 round var(--radius-xl) var(--radius-xl) 0 0); transition: clip-path .52s cubic-bezier(.32,.72,0,1), visibility 0s; }
   .ask-sheet::before { content: ""; position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; transition: opacity .38s ease .06s; z-index: 1; }
   .ask-sheet > * { transition: opacity .3s ease .16s, transform .42s cubic-bezier(.32,.72,0,1) .12s; }
-  .ask-off .ask-sheet { clip-path: inset(648.5px 28.5px 97.5px 317.5px round 22px); pointer-events: none; visibility: hidden;
+  .ask-off .ask-sheet { clip-path: inset(calc(648.5px + var(--dy)) 28.5px 97.5px 317.5px round 22px); pointer-events: none; visibility: hidden;
                         transition: clip-path .4s cubic-bezier(.32,.72,0,1), visibility 0s .4s; }
   .ask-off .ask-sheet::before { opacity: 1; transition: opacity .2s ease .1s; }
   .ask-off .ask-sheet > * { opacity: 0; transform: translateY(14px); transition: opacity .12s ease, transform .3s ease; }
@@ -607,6 +607,14 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .log-grid .ok img { width: 20px; height: 20px; }
   .log-off .scrim { opacity: 0; pointer-events: none; }
   .log-off .log-sheet { transform: translateY(110%); }
+
+  /* ---------- real phone heights: bottom-anchored parts ride the real bottom edge (--dy is 0 on the laptop) ---------- */
+  .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .tip, .mascot, .s-end .fade, .s-end .acts,
+  .s-app .stores, .s-app .later, .h2-ai { translate: 0 var(--dy); }
+  /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
+  [data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"] { overflow-y: auto; scrollbar-width: none; }
+  [data-screen="exercise"] > [data-start], [data-screen="after-guest"] > [data-start], .start-b { position: fixed; translate: 0 var(--dy); z-index: 4; }
+  .loader svg { overflow: visible; }
 
   /* ---------- loader + toast ---------- */
   .loader { position: absolute; inset: 0; z-index: 6; background: var(--stage); opacity: 0; pointer-events: none; transition: opacity .16s ease; }
@@ -857,7 +865,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-intro .link { font-size: 15px; line-height: 20px; }
   /* building */
   .pl-build { background: var(--accent); }
-  .pl-build .bg { position: absolute; inset: 0; width: 390px; height: 844px; }
+  .pl-build .bg { position: absolute; inset: 0; width: 390px; height: calc(844px + var(--dy)); }
   /* hexagon + logomark move like the NFC scan screen (same timing and easing; the pulse is scaled to this bigger hexagon so it clears the list) */
   .pl-build .ring { position: absolute; left: 92px; top: 134px; width: 200px; height: 221px; animation: plPulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
   .pl-build .mark { position: absolute; left: 175px; top: 229px; width: 37px; height: 33px; animation: mark 1.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
@@ -2318,12 +2326,15 @@ if (!CAPTURE) { tickClock(); setInterval(tickClock, 15000); }
 // ---------------------------------------------------------------- fit the iPhone 15 (393 x 852) to the window
 function fit() {
   const small = innerWidth <= 500, d = $('#device'), w = $('.stage-wrap');
-  if (small) {   // on a phone: always fill the full width; if the browser bars leave less than 844 of height, the page scrolls a little
-    const s = innerWidth / 393;
-    Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0' });
-    Object.assign(w.style, { position: 'absolute', display: 'block', height: `${Math.ceil(852 * s)}px`, overflow: 'hidden' });
+  const ph = $('#phone');
+  if (small) {   // on a phone: fill the width, and lay out to the real height so the tab bar and bottom buttons sit on the real bottom edge
+    const s = innerWidth / 393, H = innerHeight / s;            // device units
+    ph.style.setProperty('--dy', `${(H * 844 / 852 - 844).toFixed(2)}px`);
+    Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0', height: `${H}px` });
+    Object.assign(w.style, { position: 'absolute', display: 'block', height: `${innerHeight}px`, overflow: 'hidden' });
     return;
   }
+  ph.style.removeProperty('--dy'); d.style.height = '';
   const s = Math.min(1, (innerHeight - 48) / 852);
   Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(852 * s - 852) / 2}px ${(393 * s - 393) / 2}px` });
   Object.assign(w.style, { position: '', display: '', height: '', overflow: '' });
