@@ -16,5 +16,16 @@
       "source": "/assets/rdl/:path*",
       "destination": "/prototype/assets/rdl/:path*"
     }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)\\.(png|jpg|jpeg|svg|webp|gif|mp4)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, stale-while-revalidate=604800"
+        }
+      ]
+    }
   ]
 }
