@@ -746,8 +746,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .ed-card { position: relative; width: 358px; height: 128px; border-radius: var(--radius-lg); outline: 1px dashed var(--line); outline-offset: 2px; }
   .ed-card .dcard { position: absolute; inset: 0; }
   .ed-card .frost { position: absolute; inset: 0; background: rgba(227,227,227,.7); -webkit-backdrop-filter: blur(3.1px); backdrop-filter: blur(3.1px); }
-  .ed-card .swap { position: absolute; left: 0; right: 0; top: 53px; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink); }
-  .ed-card .swap img { width: 21px; height: 21px; }
+  .ed-card .swap { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink); }
+  .ed-card .swap img { width: 28px; height: 28px; }   /* icon only, centred on the card (the name already shows on the card) */
   .ed-card .trash { position: absolute; right: 4px; top: 3px; width: 40px; height: 40px; display: grid; place-items: center; }
   .ed-card .trash img { width: 20px; height: 20px; }
   .ed-add { position: absolute; inset: 0; border-radius: inherit; background: var(--surface-100); display: flex; justify-content: center; align-items: center; gap: 8px; font-weight: 600; font-size: 17px; line-height: 22px; color: var(--ink-muted); }
@@ -1842,7 +1842,7 @@ function renderWeekEdit() {
   $('#dayCard').innerHTML = `<p class="ed-h">Edit ${long} plan</p><div class="ed-card">` + (r
     ? `<button class="dcard" data-pick aria-label="Switch ${long}'s plan, now ${nameOf(r)}">${cardArt(r)}` +
       `<span class="nm">${nameOf(r)}</span><span class="sb">${long} plan</span><span class="frost"></span>` +
-      `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt="">${nameOf(r)}</span></button>` +
+      `<span class="swap"><img src="assets/nfc/icon-switch-ink.svg" alt=""></span></button>` +
       `<button class="trash" data-plclear aria-label="Remove ${long}'s plan"><img src="assets/nfc/icon-trash-ink.svg" alt=""></button>`
     : `<button class="ed-add" data-pick><img src="assets/nfc/icon-plus-muted.svg" alt="">Add a plan</button>`) + '</div>' +
     `<button class="plan-new" data-planner><img class="bg" src="assets/nfc/lib-planner-bg.png?v=1" alt=""><span>Start new plan based on your needs</span><img class="chev" src="assets/nfc/home2-head-chevron.svg" alt="" width="6" height="12"></button>`;
