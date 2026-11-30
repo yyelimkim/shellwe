@@ -763,7 +763,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .plan-new .bg { position: absolute; left: 0; top: 0; width: 360px; height: 62px; transform-origin: 100% 50%; animation: planDots 1.8s ease-in-out infinite alternate; }   /* lime + halftone corner, 2x export; the card itself is lime, so only the dots pulse */
   @keyframes planDots { from { opacity: .35; transform: scale(1); } to { opacity: 1; transform: scale(1.06); } }
   @media (prefers-reduced-motion: reduce) { .plan-new .bg { animation: none; } }
-  .plan-new span { position: relative; font-weight: 500; font-size: 17px; line-height: 22px; color: var(--on-accent); }
+  .plan-new span { position: relative; font-weight: 400; font-size: 17px; line-height: 22px; color: var(--on-accent); }
   .plan-new .chev { position: relative; }
   .led-in .plan-new { animation: ledPop .36s cubic-bezier(.2,.8,.2,1) both .14s; }
   .led-out .plan-new { animation: ledOutF .18s ease-in both; }
