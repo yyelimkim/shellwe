@@ -131,6 +131,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .fixbar { position: absolute; left: 0; top: 0; width: 390px; height: 92px; background: var(--bg); z-index: 2; pointer-events: none; }   /* top bar stays put; content scrolls under it */
   .fixbar ~ .time, .fixbar ~ .title-bar { z-index: 3; }
   .fixbar ~ .x-scroll { z-index: 1; }
+  [data-screen="after-in"] .fixbar { background: var(--bg) url(assets/nfc/ex-top-bg.png) 0 0 / 390px 437px no-repeat; }   /* same lime top as the exercise page; the bar keeps its slice while the page scrolls */
   .x-scroll::-webkit-scrollbar { display: none; }
   .x-body { position: relative; height: 1136px; }
   .x-stack { position: absolute; left: 16px; top: 95px; width: 358px; display: flex; flex-direction: column; gap: 19px; }
@@ -1009,6 +1010,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
       <p class="abs title-bar">Romanian Deadlifts</p>
       <button class="hit save" style="left:340px;top:42px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
       <div class="abs x-scroll"><div class="x-body">
+        <img class="abs ex-bg" src="assets/nfc/ex-top-bg.png" alt="">
         <div class="x-stack">
           <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
           <div class="x-blocks">
