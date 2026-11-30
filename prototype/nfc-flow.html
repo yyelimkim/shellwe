@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>NFC Flow</title>
 <link rel="icon" href="../assets/brand/shellwe-logomark.svg">
+<script>/* app-only mode: the deployed site root ("/") or ?app shows just the phone, no side panel */
+if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).has('app')) document.documentElement.classList.add('app');</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -29,6 +31,8 @@
   .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
   .device { width: 390px; height: 844px; position: relative; flex: none; transform-origin: center; }
   .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  .app .panel { display: none !important; }
+  .app .stage-wrap { gap: 0; }
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
 
   /* ---------- panel (desktop only) ---------- */

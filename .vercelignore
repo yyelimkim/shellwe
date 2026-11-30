@@ -1,0 +1,7 @@
+# Deploy only the prototype app. The 3D model viewer, models and working files stay local.
+/index.html
+/scratch-leg-press.html
+/models
+/video
+/reference
+/tools
