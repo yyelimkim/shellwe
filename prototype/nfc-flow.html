@@ -2338,13 +2338,15 @@ function fit() {
   const ph = $('#phone');
   if (small) {   // on a phone: fill the width, and lay out to the real height so the tab bar and bottom buttons sit on the real bottom edge
     const s = innerWidth / 393, H = innerHeight / s;            // device units
-    const dy = H * 844 / 852 - 844;   // real height minus the design height (negative on short screens)
+    const CUT = 40;   // the phone shows its own status bar, so the band where the drawn clock sat is trimmed off the top
+    ph.style.top = `${-CUT * 852 / 844}px`;
+    const dy = H * 844 / 852 + CUT - 844;   // real height (plus the trimmed band) minus the design height
     ph.style.setProperty('--dy', `${dy.toFixed(2)}px`); ph.style.setProperty('--dyn', Math.min(0, dy).toFixed(2));   // --dyn only ever shrinks things
     Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0', height: `${H}px` });
     Object.assign(w.style, { position: 'absolute', display: 'block', height: `${innerHeight}px`, overflow: 'hidden' });
     return;
   }
-  ph.style.removeProperty('--dy'); ph.style.removeProperty('--dyn'); d.style.height = '';
+  ph.style.removeProperty('--dy'); ph.style.removeProperty('--dyn'); ph.style.top = ''; d.style.height = '';
   const s = Math.min(1, (innerHeight - 48) / 852);
   Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(852 * s - 852) / 2}px ${(393 * s - 393) / 2}px` });
   Object.assign(w.style, { position: '', display: '', height: '', overflow: '' });
