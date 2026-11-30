@@ -2127,7 +2127,7 @@ function plPane(st) {
     `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
   if (st === 3) return '<div class="pl-ph art" aria-hidden="true"><img src="assets/nfc/pl-level.png" alt=""></div>' + `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
     `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
-  return ph('Goal illustration') + `<div class="pl-q"><h2>What are your goals?</h2><p class="sub">Pick as many as you like.</p><div class="pl-goals" role="group" aria-label="Goals">${PL_GOALS.map((g) =>
+  return '<div class="pl-ph art" aria-hidden="true"><img src="assets/nfc/pl-goals.png" alt=""></div>' + `<div class="pl-q"><h2>What are your goals?</h2><p class="sub">Pick as many as you like.</p><div class="pl-goals" role="group" aria-label="Goals">${PL_GOALS.map((g) =>
     `<button class="pl-goal" data-plgoal="${g.k}" aria-pressed="${PL.goals.has(g.k)}"><img src="assets/nfc/${g.icon.startsWith('goal-') ? 'icon-' + g.icon : 'cat-' + g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
     `<div class="pl-focus"${PL.goals.size ? '' : ' hidden'}><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
     `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`;
