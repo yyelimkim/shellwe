@@ -334,6 +334,12 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .card::before { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; border: 2px solid var(--line); pointer-events: none;
                   background: url(assets/nfc/card-sel-hex.png) 0 0 / 100% 100% no-repeat; background-origin: border-box; opacity: 0; transition: opacity .2s; }
   .card[aria-pressed="true"]::before { opacity: 1; }
+  /* branch card-selected-alt (Figma 97:10706): selected card turns lime: lime base, lime fade + halftone blob instead of the ring and hexagon */
+  .card { transition: background-color .2s; }
+  .card::before { border: 0; background-image: url(assets/nfc/card-sel-lime.png); }
+  .card::after { transition: opacity .2s; }
+  .card[aria-pressed="true"] { background: var(--accent); }
+  .card[aria-pressed="true"]::after { opacity: 0; }
   .start-b { left: 16px; top: 760px; display: none; gap: 5px; }
   .start-b img { width: 16px; height: 16px; margin-left: 4px; }
   .mv-b .start-b { display: flex; }
