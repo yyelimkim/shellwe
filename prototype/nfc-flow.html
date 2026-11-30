@@ -397,7 +397,7 @@
   .br-tiles::-webkit-scrollbar { display: none; }
   .br-cat { width: 76px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .br-cat .ic { width: 76px; height: 76px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
-  .br-cat .ic img { width: 24px; height: 24px; }
+  .br-cat .ic img { width: auto; height: auto; display: block; }   /* Figma 73:8583–8590, native 30px frames */
   .br-tile { height: 52px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; align-items: center; gap: 10px; padding-left: 16px; font-weight: 600; font-size: 15px; line-height: 20px; text-align: left; }
   .br-tile img { width: 20px; height: 20px; flex: none; }
   .br-feat { position: relative; height: 150px; border-radius: var(--radius-lg); background: var(--model-ground); overflow: hidden; text-align: left; }
@@ -1415,7 +1415,7 @@ function renderBrowse() {
   $$('#brMenu [data-brwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.brwhere === BR.loc));
   $('#brHome').hidden = BR.find; $('#brFind').hidden = !BR.find; $('[data-brclear]').hidden = !BR.find;
   const pool = brPool(k, BR.loc);
-  $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/br-cat-icon.svg" alt=""></span>${c}</button>`).join('');
+  $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/cat-${c.toLowerCase().replace(' ', '')}.svg" alt=""></span>${c}</button>`).join('');
   $('#brFeat').innerHTML = k === 'machine'
     ? '<span class="tx"><span class="label">New at ECC Gym</span><b>Adductor Machine</b></span>'
     : '<img src="assets/nfc/card-rdl.jpg" alt=""><span class="tx"><span class="label">Try this week</span><b>Romanian Deadlifts</b></span>';
