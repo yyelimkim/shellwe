@@ -410,6 +410,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .br-menu.on { display: flex; }
   .br-menu button { text-align: left; padding: 10px 12px; border-radius: var(--radius-sm); font-size: 15px; line-height: 20px; }
   .br-menu button[aria-checked="true"] { font-weight: 600; background: var(--surface-100); }
+  .br-menu .add { display: flex; align-items: center; gap: 8px; color: var(--ink-muted); }
   .br-search { height: 44px; border-radius: var(--radius-pill); background: var(--surface-100); display: flex; align-items: center; gap: 8px; padding: 0 6px 0 16px; }
   .br-search > img { width: 24px; height: 24px; flex: none; }
   .br-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: var(--ink); outline: none; }
@@ -1078,9 +1079,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
           <div class="br-head">
             <h1 class="br-title">Browse</h1>
             <div class="br-loc">
-              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span id="brLocLbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+              <button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span class="loc-lbl" id="brLocLbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
               <div class="br-tip" id="brTip" role="status"><img class="ptr" src="assets/nfc/br-tip-pointer.svg" alt="">Filter by location<button data-brtipx aria-label="Dismiss"><img src="assets/nfc/br-tip-close.svg" alt=""></button></div>
-              <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button></div>
+              <div class="br-menu" id="brMenu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button><button class="add" data-addloc><img src="assets/nfc/icon-plus-subtle.svg" alt="" width="16" height="16">Add location</button></div>
             </div>
           </div>
           <div class="tabs" role="tablist"><button role="tab" data-brtab="machine" aria-selected="true">Machines</button><button role="tab" data-brtab="workout" aria-selected="false">Workouts</button></div>
@@ -1132,7 +1133,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
             <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+          <div class="br-loc"><button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span class="loc-lbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button><div class="br-menu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button><button class="add" data-addloc><img src="assets/nfc/icon-plus-subtle.svg" alt="" width="16" height="16">Add location</button></div></div>
         </div>
       <div class="abs h-scroll" id="h2Scroll">
         <div class="h2-hero"><img id="h2Art" src="assets/nfc/hero-legs.png?v=2x" alt=""></div>
@@ -1182,7 +1183,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
             <button aria-label="Profile"><img src="assets/nfc/home-pfp.svg" alt="" width="40" height="40"></button>
             <button class="nfc" data-go="tag" aria-label="Tag an NFC sticker"><img src="assets/nfc/icon-nfc.svg" alt="" width="24" height="24"></button>
           </div>
-          <button class="hv-gym" aria-label="Change gym"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18">ECC Gym<img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button>
+          <div class="br-loc"><button class="hv-gym" data-brloc aria-haspopup="menu" aria-label="Change location"><img src="assets/nfc/home-pin2.svg" alt="" width="18" height="18"><span class="loc-lbl">ECC Gym</span><img src="assets/nfc/home-chevron2.svg" alt="" width="14" height="14"></button><div class="br-menu" role="menu"><button role="menuitemradio" data-brwhere="gym">ECC Gym</button><button role="menuitemradio" data-brwhere="all">All locations</button><button class="add" data-addloc><img src="assets/nfc/icon-plus-subtle.svg" alt="" width="16" height="16">Add location</button></div></div>
         </div>
       <div class="abs h-scroll" id="libScroll">
         <div class="lib2-hero"><img src="assets/nfc/lib-hero.png?v=3" alt=""></div>
@@ -1590,8 +1591,7 @@ function renderBrowse() {
   const k = BR.tab, plural = noun(k, 2);
   $$('[data-brtab]').forEach((b) => b.setAttribute('aria-selected', b.dataset.brtab === k));
   $('#brSearch').placeholder = 'Search ' + plural;
-  $('#brLocLbl').textContent = BR.loc === 'gym' ? 'ECC Gym' : 'All locations';
-  $$('#brMenu [data-brwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.brwhere === BR.loc));
+  syncLoc();
   $('#brHome').hidden = BR.find; $('#brFind').hidden = !BR.find; $('[data-brclear]').hidden = !BR.find;
   const pool = brPool(k, BR.loc);
   $('#brTiles').innerHTML = CATS.map((c) => `<button class="br-cat" data-brcat="${c}"><span class="ic"><img src="assets/nfc/cat-${c.toLowerCase().replace(' ', '')}.svg" alt=""></span>${c}</button>`).join('');
@@ -1620,6 +1620,10 @@ function renderBrowse() {
   $('#brFind').innerHTML = `<div class="br-say"><img class="nf" src="assets/nfc/br-mascot-notfound.svg" alt=""><div class="tx"><h2>No ${plural} called \u201c${esc(BR.q.trim())}\u201d</h2>` +
     `<p>Check the spelling, or search by muscle instead.</p>` +
     (otherHits ? `<button class="btn outline" data-brtab="${other}">See ${otherHits} ${noun(other, otherHits)}</button>` : '') + `</div></div>`;
+}
+function syncLoc() {   // one location for the whole app: Home, Library and Browse share it
+  $$('.loc-lbl').forEach((l) => { l.textContent = BR.loc === 'gym' ? 'ECC Gym' : 'All locations'; });
+  $$('.br-menu [data-brwhere]').forEach((b) => b.setAttribute('aria-checked', b.dataset.brwhere === BR.loc));
 }
 function renderCat() {
   const k = BR.tab, c = BR.cat, plural = noun(k, 2);
@@ -1665,9 +1669,11 @@ $('#brSearch').addEventListener('input', (e) => { BR.q = e.target.value; renderB
 $('#catSearch').addEventListener('input', renderCat);
 renderBrowse();
 function browseClick(t) {
-  if (!t.closest('.br-loc')) $('#brMenu').classList.remove('on');
-  if ('brloc' in t.dataset) { $('#brTip').hidden = true; $('#brMenu').classList.toggle('on'); return true; }
-  if (t.dataset.brwhere) { BR.loc = t.dataset.brwhere; $('#brMenu').classList.remove('on'); renderBrowse(); return true; }
+  const menu = t.closest('.br-loc')?.querySelector('.br-menu');
+  $$('.br-menu.on').forEach((m) => { if (m !== menu) m.classList.remove('on'); });
+  if ('brloc' in t.dataset) { $('#brTip').hidden = true; menu.classList.toggle('on'); return true; }
+  if (t.dataset.brwhere) { BR.loc = t.dataset.brwhere; menu.classList.remove('on'); renderBrowse(); syncLoc(); return true; }
+  if ('addloc' in t.dataset) { menu.classList.remove('on'); toast('Add location: not built yet'); return true; }
   if ('brtipx' in t.dataset) { $('#brTip').hidden = true; return true; }
   if (t.dataset.brtab) { BR.tab = t.dataset.brtab; renderBrowse(); return true; }
   if ('brclear' in t.dataset) { BR.q = ''; BR.find = false; $('#brSearch').value = ''; $('#brSearch').blur(); renderBrowse(); return true; }
