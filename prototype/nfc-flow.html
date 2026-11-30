@@ -618,9 +618,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .tip, .mascot, .s-end .fade, .s-end .acts,
   .s-app .stores, .s-app .later, .h2-ai, .s-end .done { translate: 0 var(--dy); }
   /* end card on a short screen: the hexagon shrinks a little and lifts so the text and buttons keep their room */
-  .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 700); translate: 0 calc(var(--dy) * .15); }
+  .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 450); translate: 0 calc(var(--dyn, 0) * .2px); }
   /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
   [data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"] { overflow-y: auto; scrollbar-width: none; }
+  [data-screen="exercise"]::after, [data-screen="machine"]::after, [data-screen="after-guest"]::after { content: ""; position: absolute; left: 0; top: 843px; width: 1px; height: 1px; }   /* keeps the button's room at the end, so the last content scrolls clear of it */
   [data-screen="exercise"] > [data-start], [data-screen="after-guest"] > [data-start], .start-b { position: fixed; translate: 0 var(--dy); z-index: 4; box-shadow: 0 -20px 24px 6px var(--bg); }   /* soft white fade so scrolled content tucks under it */
   .loader svg { overflow: visible; }
 
