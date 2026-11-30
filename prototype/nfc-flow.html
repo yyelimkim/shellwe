@@ -1365,9 +1365,9 @@ function load(swap) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const START = 120, SWEEP = 520, EACH = 720;
   loading = still ? [] : hexes.map((u, i) => {
-    // mostly a top-down sweep, with a little seeded scatter: each hex is nudged ±60ms, and about one in ten "seeds" ahead of its row
+    // mostly a top-down sweep, with a little seeded scatter: each hex is nudged ±25ms, and about one in twenty-five "seeds" a little ahead of its row
     const h = HEX[i], r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = (Math.sin(i * 78.233) * 12543.123) % 1;
-    const jitter = (Math.abs(r1) - 0.5) * 120, seed = Math.abs(r2) < 0.1 ? 150 : 0;
+    const jitter = (Math.abs(r1) - 0.5) * 50, seed = Math.abs(r2) < 0.04 ? 90 : 0;
     return u.animate([{ opacity: 0 }, { opacity: 1, offset: 0.28 }, { opacity: 1, offset: 0.62 }, { opacity: 0 }],
       { duration: EACH, delay: Math.max(0, START + (h.cy / 844) * SWEEP + jitter - seed), easing: 'ease-in-out', fill: 'both' });
   });
