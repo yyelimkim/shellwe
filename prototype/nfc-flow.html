@@ -632,6 +632,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .dcard .bgi { position: absolute; left: 0; top: -1px; width: 358px; height: 129px; }   /* Figma card export: cover + fade + dot shader (2x) */
   .dcard .nm { position: absolute; left: 18px; top: 67px; display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 20px; line-height: 26px; color: var(--ink); }
   .dcard .nm img { width: 7.5px; height: 13.5px; }   /* Lucide chevron-right, --ink-subtle */
+  .dcard .nm img { animation: chevNudge 1.6s cubic-bezier(.45,0,.55,1) infinite; }   /* gentle nudge to the right, then rest */
+  @keyframes chevNudge { 0%, 55%, 100% { transform: translateX(0); } 27% { transform: translateX(4px); } }
+  @media (prefers-reduced-motion: reduce) { .dcard .nm img { animation: none; } }
   .dcard .sb { position: absolute; left: 18px; top: 94px; width: 170px; font-size: 14px; line-height: 18px; color: var(--ink); }
   .dcard.rest { background: var(--line); }   /* rest day reads as "off" */
   .dcard.rest .bgi { filter: brightness(.919); }   /* export has a baked #f7f7f7 ground: .919 lands it on --line #e3e3e3 */
