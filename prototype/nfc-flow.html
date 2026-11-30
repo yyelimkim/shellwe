@@ -452,7 +452,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* keyboard up: centre the message in the 350px between the search bar (203) and the keyboard (553) */
   .phone.kb-up .br-say { height: 350px; padding-top: 0; justify-content: center; gap: 24px; }
   .phone.kb-up .br-say img { width: 110px; height: 114px; }
-  .br-say img.nf { width: 181px; height: 135px; }   /* not found: Figma 95:10556 */
+  .br-say img.nf { width: 181px; height: 135px; -webkit-mask-image: linear-gradient(#000 62%, transparent 96%); mask-image: linear-gradient(#000 62%, transparent 96%); }   /* not found: Figma 95:10556; the fade hides the hard edge the export leaves at the bottom */
   .phone.kb-up .br-say img.nf { width: 160px; height: 119px; }
   #brResults { margin-top: 22px; }
   /* category page (Figma 18:2747) */
