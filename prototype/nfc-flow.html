@@ -2123,7 +2123,7 @@ function plPane(st) {
       return `<button class="wd" data-plday="${k}" aria-pressed="${on}" aria-label="${long}">${long[0]}<span class="hx">${WD_HEX}<img src="assets/nfc/${on ? 'icon-check-ink' : 'icon-plus-subtle'}.svg" alt=""></span></button>`; }).join('');
     return '<div class="pl-ph art" aria-hidden="true"><img src="assets/nfc/pl-days.png" alt=""></div>' + `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`;
   }
-  if (st === 2) return ph('Timer illustration') + `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
+  if (st === 2) return '<div class="pl-ph art" aria-hidden="true"><img src="assets/nfc/pl-length.png" alt=""></div>' + `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
     `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
   if (st === 3) return ph('Level illustration') + `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
     `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
