@@ -810,6 +810,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-foot { flex: none; padding: 8px 16px 32px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
   .pl-foot .btn:disabled { opacity: .35; }
   .pl-ph { position: relative; flex: none; height: 210px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; display: grid; place-items: center; }
+  .pl-ph.art { background: var(--accent); }
+  .pl-ph.art img { position: absolute; left: 0; top: 50%; width: 100%; height: auto; transform: translateY(-50%); }   /* Figma 110:11062 (358 x 241), centred in the 210px slot */
   .pl-ph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .pl-ph svg path { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
   .pl-ph span { position: relative; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--model-ground); font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
@@ -2119,7 +2121,7 @@ function plPane(st) {
   if (st === 1) {
     const days = WEEKDAYS.map(([k, , long]) => { const on = PL.days.has(k);
       return `<button class="wd" data-plday="${k}" aria-pressed="${on}" aria-label="${long}">${long[0]}<span class="hx">${WD_HEX}<img src="assets/nfc/${on ? 'icon-check-ink' : 'icon-plus-subtle'}.svg" alt=""></span></button>`; }).join('');
-    return ph('Calendar illustration') + `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`;
+    return '<div class="pl-ph art" aria-hidden="true"><img src="assets/nfc/pl-days.png" alt=""></div>' + `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`;
   }
   if (st === 2) return ph('Timer illustration') + `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
     `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
