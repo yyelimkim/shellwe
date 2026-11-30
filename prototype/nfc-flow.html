@@ -921,7 +921,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .hw.vol-up { left: -16px; top: 210px; height: 62px; }
   .hw.vol-dn { left: -16px; top: 284px; height: 62px; }
   .hw.power { right: -16px; top: 250px; height: 98px; }
-  @media (max-width: 500px) { .sbar .island, .sbar .icons, .hw { display: none; } }   /* a real phone has its own */
+  @media (max-width: 500px) { .sbar .island, .sbar .icons, .hw, .time { display: none !important; } }   /* a real phone has its own status bar, clock included */
   .capture .sbar, .capture .hw { display: none; }
 
   @media (prefers-reduced-motion: reduce) {
