@@ -1323,6 +1323,7 @@ const state = { step: 0, tipHidden: false, saved: false, signedIn: !NFC_ENTRY };
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
+const LOADER_FULL = true;   // false = the design's sparse cluster (Figma 1:1422)
 const HEX = (() => {
   // the hexes in the design (51), with its empty spots (top-left corners inside the Union, which sits at 0, 25)
   const cells = [[-1,180],[-1,240],[0,719],[50,91],[50,150],[50,210],[50,269],[101,179],[101,239],[101,298],[102,485],
@@ -1333,8 +1334,11 @@ const HEX = (() => {
     // a little more fill, on the same grid, leaving the design's empty spots open
     [-1,299],[50,328],[101,120],[101,358],[152,328],[152,387],[203,477],[305,357],[305,416],[356,208],[356,268],
     [356,327],[407,296],[458,266],[152,515],[368,632]];
+  // full version: every spot on the design's grid filled, edge to edge (columns 50.93 apart; even columns start at 1, odd at 30.3; rows 59.55 apart)
+  const full = [];
+  for (let i = 0; i < 8; i++) for (let k = -1; k < 15; k++) full.push([Math.round((-1 + 50.93 * i) * 100) / 100, Math.round(((i % 2 ? 30.3 : 1) + 59.55 * k) * 100) / 100]);
   const gx = -17.37 - 430.13, gy = 773.78 + 48.72, gl = gx * gx + gy * gy;
-  return cells.map(([x, uy]) => {
+  return (LOADER_FULL ? full : cells).map(([x, uy]) => {
     const t = Math.min(1, Math.max(0, ((x + 30.5 - 430.13) * gx + (uy + 27.3 + 48.72) * gy) / gl));
     return { x, y: uy + 25, cx: x + 30.5, cy: uy + 25 + 27.3, alpha: 0.2 * (1 - t) };
   });
