@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "artboard": { "w": 390, "h": 300, "background": null },
+  "shader": { "dotSpacing": 6, "dotSize": 13.75, "thresholdBias": -0.06, "colorPreservation": 1, "patternAngle": 0,
+    "dotColorMode": 1, "inkColor": "#c1cd6b", "inkAlpha": 1, "showBackground": false,
+    "gradX1": 46.13, "gradY1": 20.85, "gradX2": 52.1, "gradY2": 58.94, "gradMin": 8, "gradMax": 22, "gradAmount": 0.79 },
+  "shapes": [{ "id": "s1", "name": "Hexagon", "type": "polygon", "sides": 6, "x": 95, "y": 40, "w": 200, "h": 220, "rotation": -17, "scale": 1,
+    "opacity": 1, "visible": true, "radius": 22, "fill": { "type": "solid", "color": "#ffffff", "alpha": 1, "angle": 90, "stops": [[0, "#ffffff", 1], [1, "#ffffff", 0]] } }],
+  "motion": { "tracks": [
+    { "target": "shader.dotSize", "wave": "sine", "from": 10, "to": 14, "period": 2.4, "phase": 0, "delay": 0, "on": true },
+    { "target": "shape:s1.scale", "wave": "ease", "from": 1.18, "to": 1, "period": 1.4, "phase": 0, "delay": 0, "on": true },
+    { "target": "shape:s1.rotation", "wave": "saw", "from": -17, "to": 343, "period": 7, "phase": 0, "delay": 0, "on": true }
+  ] }
+}

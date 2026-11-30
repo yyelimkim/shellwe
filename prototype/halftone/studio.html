@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halftone Studio</title>
+<link rel="icon" href="../../assets/brand/favicon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&display=swap">
+<style>
+  :root { --bg: #ffffff; --ink: #111111; --muted: #646464; --line: #e3e3e3; --soft: #f5f5f5; --blue: #1e88ff; --page: #e9e9e9; --accent: #e5f476; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 13px/18px "Host Grotesk", system-ui, sans-serif; color: var(--ink); background: var(--page); }
+  button, input, select { font: inherit; color: inherit; }
+  button { border: 0; background: none; padding: 0; cursor: pointer; }
+  .app { display: grid; grid-template-columns: 228px 1fr 340px; height: 100vh; }
+  aside { background: var(--bg); overflow-y: auto; }
+  aside.left { border-right: 1px solid var(--line); padding: 14px 12px; display: flex; flex-direction: column; gap: 16px; }
+  aside.right { border-left: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 15px; font-weight: 600; }
+  h2 { margin: 0 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .tools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .tools button { height: 34px; border-radius: 8px; background: var(--soft); font-weight: 500; font-size: 12px; }
+  .tools button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .tools kbd { font: inherit; opacity: .5; margin-left: 3px; }
+  .layers { display: flex; flex-direction: column; gap: 2px; }
+  .layer { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+  .layer:hover { background: var(--soft); }
+  .layer[aria-selected="true"] { background: #e8f1ff; }
+  .layer .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .layer button { width: 22px; height: 22px; border-radius: 6px; color: var(--muted); }
+  .layer button:hover { background: #fff; color: var(--ink); }
+  .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn { height: 30px; padding: 0 12px; border-radius: 8px; background: var(--soft); font-weight: 500; }
+  .btn:hover { background: #ececec; }
+  .btn.primary { background: var(--ink); color: #fff; }
+  .btn.small { height: 26px; padding: 0 9px; font-size: 12px; }
+  .stage { position: relative; overflow: auto; display: grid; place-items: center; padding: 40px; }
+  .board { position: relative; box-shadow: 0 0 0 1px rgba(0,0,0,.08), 0 10px 40px rgba(0,0,0,.12); }
+  .board.checker { background-color: #fff; background-image: linear-gradient(45deg, #eee 25%, transparent 25%), linear-gradient(-45deg, #eee 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #eee 75%), linear-gradient(-45deg, transparent 75%, #eee 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+  .board canvas, .board svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .board svg { overflow: visible; touch-action: none; }
+  .hud { position: absolute; left: 12px; bottom: 12px; display: flex; gap: 6px; align-items: center; background: var(--bg); border-radius: 10px; padding: 6px 8px; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+  .hud input[type=range] { width: 220px; }
+  .hud .t { width: 52px; font-variant-numeric: tabular-nums; color: var(--muted); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 14px 16px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "▾"; color: var(--muted); }
+  details:not([open]) summary::after { content: "▸"; }
+  .sec { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .f { display: grid; grid-template-columns: 112px 1fr 70px 24px; gap: 6px; align-items: center; }
+  .f.n2 { grid-template-columns: 112px 1fr 1fr; }
+  .f.n4 { grid-template-columns: 112px 1fr 1fr; }
+  .f label, .lbl { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .f input[type=range] { width: 100%; accent-color: var(--blue); }
+  .num, .txt, select { height: 30px; border: 0; border-radius: 8px; background: var(--soft); padding: 0 8px; width: 100%; min-width: 0; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pair { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 8px; padding: 0 8px; height: 30px; }
+  .pair span { color: var(--muted); font-size: 12px; }
+  .pair input { border: 0; background: none; width: 100%; min-width: 0; height: 28px; font-variant-numeric: tabular-nums; }
+  .color { display: flex; align-items: center; gap: 6px; background: var(--soft); border-radius: 8px; padding: 0 6px; height: 30px; }
+  .color input[type=color] { width: 20px; height: 20px; border: 0; padding: 0; background: none; border-radius: 4px; }
+  .color input[type=text] { border: 0; background: none; width: 100%; min-width: 0; text-transform: uppercase; }
+  .anim { width: 24px; height: 24px; border-radius: 6px; color: var(--muted); font-size: 14px; }
+  .anim:hover { background: var(--soft); color: var(--blue); }
+  .anim.on { color: var(--blue); }
+  .switch { position: relative; width: 36px; height: 20px; border-radius: 10px; background: var(--line); }
+  .switch::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .switch[aria-checked="true"] { background: var(--blue); }
+  .switch[aria-checked="true"]::after { transform: translateX(16px); }
+  .track { background: var(--soft); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .track .top { display: flex; gap: 6px; align-items: center; }
+  .track .top select { flex: 1; background: #fff; }
+  .track .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .track .grid .pair { background: #fff; }
+  .track canvas { width: 100%; height: 34px; background: #fff; border-radius: 6px; }
+  .empty { color: var(--muted); padding: 4px 0; }
+  .hint { color: var(--muted); font-size: 12px; line-height: 16px; }
+  textarea { width: 100%; height: 90px; border: 0; border-radius: 8px; background: var(--soft); padding: 8px; font: 11px/15px ui-monospace, Menlo, monospace; resize: vertical; }
+  .toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 9px 14px; border-radius: 10px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="left">
+    <div><h1>Halftone Studio</h1><p class="hint">Figma's "Color halftone dots" shader over your own shapes, with motion. Exports a file Shellwe plays with <code>&lt;sw-halftone&gt;</code>.</p></div>
+    <div><h2>Tools</h2><div class="tools" id="tools">
+      <button data-tool="select" aria-pressed="true">Move<kbd>V</kbd></button>
+      <button data-tool="rect">Rect<kbd>R</kbd></button>
+      <button data-tool="ellipse">Ellipse<kbd>O</kbd></button>
+      <button data-tool="polygon">Polygon<kbd>Y</kbd></button>
+      <button data-tool="pen">Pen<kbd>P</kbd></button>
+      <button data-act="import-svg">SVG…</button>
+    </div><p class="hint" id="toolHint" style="margin-top:6px"></p></div>
+    <div><h2>Layers</h2><div class="layers" id="layers"></div>
+      <div class="row-btns" style="margin-top:8px"><button class="btn small" data-act="dup">Duplicate</button><button class="btn small" data-act="del">Delete</button></div></div>
+    <div><h2>Overlay</h2><div class="row-btns"><button class="btn small" data-act="outlines" id="outlinesBtn">Outlines: on</button><button class="btn small" data-act="gradline" id="gradBtn">Gradient line: on</button></div></div>
+  </aside>
+
+  <main class="stage" id="stage">
+    <div class="board" id="board"><canvas id="cv"></canvas><svg id="ov" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div class="hud"><button class="btn small primary" id="playBtn" data-act="play">Pause</button><input type="range" id="scrub" min="0" max="10" step="0.01" value="0"><span class="t" id="tLbl">0.00s</span>
+      <select id="zoomSel" style="width:80px"><option value="0.5">50%</option><option value="1" selected>100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="fit">Fit</option></select></div>
+  </main>
+
+  <aside class="right" id="right">
+    <details open><summary>Shader · Color halftone dots</summary><div class="sec" id="shaderSec"></div></details>
+    <details open><summary>Motion</summary><div class="sec" id="motionSec"></div></details>
+    <details open><summary>Shape</summary><div class="sec" id="shapeSec"></div></details>
+    <details><summary>Artboard</summary><div class="sec" id="artSec"></div></details>
+    <details open><summary>Export to Shellwe</summary><div class="sec" id="exportSec"></div></details>
+  </aside>
+</div>
+<input type="file" id="svgFile" accept=".svg,image/svg+xml" hidden>
+<input type="file" id="jsonFile" accept=".json,application/json" hidden>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { HalftoneRenderer, SHADER_PARAMS, GRAD_PARAMS, SHAPE_ANIM_PROPS, WAVES, defaultEffect, evaluate, trackValue, waveAt } from './halftone.js';
+
+const $ = (s, r = document) => r.querySelector(s);
+const KEY = 'shellwe-halftone-studio';
+let fx; try { fx = JSON.parse(localStorage.getItem(KEY)) || defaultEffect(); } catch { fx = defaultEffect(); }
+let selId = fx.shapes[0] && fx.shapes[0].id, tool = 'select', zoom = 1, playing = true, t = 0, last = performance.now();
+let showOutlines = true, showGrad = true, pen = null, drag = null, fileName = 'effect';
+const cv = $('#cv'), ov = $('#ov'), board = $('#board'), R = new HalftoneRenderer(cv);
+const uid = () => 's' + Math.random().toString(36).slice(2, 7);
+const sel = () => fx.shapes.find((s) => s.id === selId);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(fx)); } catch {} };
+const toast = (m) => { const e = $('#toast'); e.textContent = m; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); };
+const round = (v, s = 0.01) => Math.round(v / s) * s;
+const fmt = (v) => (Math.abs(v) < 1e-9 ? 0 : +(+v).toFixed(3));
+
+// ---------------------------------------------------------------- render loop
+function layoutBoard() {
+  const a = fx.artboard;
+  if ($('#zoomSel').value === 'fit') { const st = $('#stage').getBoundingClientRect(); zoom = Math.max(0.1, Math.min((st.width - 80) / a.w, (st.height - 120) / a.h)); }
+  board.style.width = a.w * zoom + 'px'; board.style.height = a.h * zoom + 'px';
+  board.classList.toggle('checker', !a.background); board.style.backgroundColor = a.background || '';
+  ov.setAttribute('viewBox', `0 0 ${a.w} ${a.h}`);
+}
+function draw() {
+  const dpr = Math.min(3, devicePixelRatio || 1), a = fx.artboard, s = zoom * dpr;
+  const live = evaluate(fx, t);
+  const scaled = { ...live, shapes: live.shapes.map((sh) => ({ ...sh, x: sh.x * zoom, y: sh.y * zoom, w: sh.w * zoom, h: sh.h * zoom, radius: (sh.radius || 0) * zoom })) };
+  R.draw(scaled, Math.round(a.w * s), Math.round(a.h * s), s);
+  drawOverlay(live);
+}
+function frame(now) {
+  const dt = (now - last) / 1000; last = now;
+  if (playing) { t += dt; const max = +$('#scrub').max; if (t > max) t = t % max; $('#scrub').value = t; }
+  $('#tLbl').textContent = t.toFixed(2) + 's';
+  draw();
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- overlay: outlines, selection, gradient line, pen
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.appendChild(e); return e; }
+function drawOverlay(live) {
+  ov.innerHTML = '';
+  const k = 1 / zoom, a = fx.artboard;
+  for (const s of live.shapes) {
+    if (s.visible === false) continue;
+    const isSel = s.id === selId;
+    if (!showOutlines && !isSel) continue;
+    const g = el('g', { transform: `translate(${s.x + s.w / 2} ${s.y + s.h / 2}) rotate(${s.rotation || 0}) scale(${s.scale == null ? 1 : s.scale})` }, ov);
+    el('rect', { x: -s.w / 2, y: -s.h / 2, width: s.w, height: s.h, fill: 'none', stroke: isSel ? '#1e88ff' : 'rgba(0,0,0,.25)', 'stroke-width': k * (isSel ? 1.5 : 1), 'stroke-dasharray': isSel ? '' : `${4 * k} ${3 * k}` }, g);
+    if (isSel && tool === 'select') {
+      el('line', { x1: 0, y1: -s.h / 2, x2: 0, y2: -s.h / 2 - 24 * k, stroke: '#1e88ff', 'stroke-width': k }, g);
+      el('circle', { cx: 0, cy: -s.h / 2 - 24 * k, r: 5 * k, fill: '#fff', stroke: '#1e88ff', 'stroke-width': 1.5 * k, 'data-h': 'rot', style: 'cursor:grab' }, g);
+      [['nw', -1, -1], ['ne', 1, -1], ['sw', -1, 1], ['se', 1, 1]].forEach(([h, sx, sy]) =>
+        el('rect', { x: sx * s.w / 2 - 4 * k, y: sy * s.h / 2 - 4 * k, width: 8 * k, height: 8 * k, fill: '#fff', stroke: '#1e88ff', 'stroke-width': 1.5 * k, 'data-h': h, style: `cursor:${h === 'nw' || h === 'se' ? 'nwse' : 'nesw'}-resize` }, g));
+    }
+  }
+  if (showGrad) {
+    const sd = live.shader, x1 = sd.gradX1 / 100 * a.w, y1 = sd.gradY1 / 100 * a.h, x2 = sd.gradX2 / 100 * a.w, y2 = sd.gradY2 / 100 * a.h;
+    el('line', { x1, y1, x2, y2, stroke: '#ff3d7f', 'stroke-width': 1.5 * k, 'stroke-dasharray': `${5 * k} ${3 * k}` }, ov);
+    el('circle', { cx: x1, cy: y1, r: 6 * k, fill: '#fff', stroke: '#ff3d7f', 'stroke-width': 2 * k, 'data-h': 'g1', style: 'cursor:move' }, ov);
+    el('circle', { cx: x2, cy: y2, r: 6 * k, fill: '#ff3d7f', stroke: '#fff', 'stroke-width': 2 * k, 'data-h': 'g2', style: 'cursor:move' }, ov);
+  }
+  if (pen && pen.pts.length) {
+    el('polyline', { points: pen.pts.concat(pen.hover ? [pen.hover] : []).map((p) => p.join(',')).join(' '), fill: 'none', stroke: '#1e88ff', 'stroke-width': 1.5 * k }, ov);
+    pen.pts.forEach((p, i) => el('circle', { cx: p[0], cy: p[1], r: (i === 0 ? 5 : 3) * k, fill: i === 0 ? '#1e88ff' : '#fff', stroke: '#1e88ff', 'stroke-width': 1.5 * k }, ov));
+  }
+  if (drag && drag.kind === 'create') {
+    const { x, y, w, h } = drag.box;
+    el('rect', { x, y, width: w, height: h, fill: 'rgba(30,136,255,.08)', stroke: '#1e88ff', 'stroke-width': k }, ov);
+  }
+}
+
+// ---------------------------------------------------------------- pointer: select, move, resize, rotate, gradient handles, create, pen
+const pt = (e) => { const r = ov.getBoundingClientRect(); return [(e.clientX - r.left) / zoom, (e.clientY - r.top) / zoom]; };
+function toLocal(s, [x, y]) { const cx = s.x + s.w / 2, cy = s.y + s.h / 2, a = -((s.rotation || 0) * Math.PI) / 180, dx = x - cx, dy = y - cy; return [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)]; }
+function hit(p) { for (let i = fx.shapes.length - 1; i >= 0; i--) { const s = fx.shapes[i]; if (s.visible === false) continue; const k = s.scale || 1; const [lx, ly] = toLocal(s, p); if (Math.abs(lx) <= s.w * k / 2 && Math.abs(ly) <= s.h * k / 2) return s; } return null; }
+ov.addEventListener('pointerdown', (e) => {
+  const p = pt(e), h = e.target.getAttribute && e.target.getAttribute('data-h');
+  ov.setPointerCapture(e.pointerId);
+  if (h === 'g1' || h === 'g2') { drag = { kind: h }; return; }
+  if (tool === 'pen') {
+    if (!pen) pen = { pts: [] };
+    if (pen.pts.length > 2 && Math.hypot(p[0] - pen.pts[0][0], p[1] - pen.pts[0][1]) < 8 / zoom) { finishPen(true); return; }
+    pen.pts.push(p); return;
+  }
+  if (tool !== 'select') { drag = { kind: 'create', p0: p, box: { x: p[0], y: p[1], w: 0, h: 0 } }; return; }
+  const s = sel();
+  if (h && s) { drag = { kind: h, s0: { ...s }, p0: p }; return; }
+  const hs = hit(p);
+  if (hs) { selId = hs.id; drag = { kind: 'move', s0: { ...hs }, p0: p }; refreshPanels(); }
+  else { selId = null; refreshPanels(); }
+});
+ov.addEventListener('pointermove', (e) => {
+  const p = pt(e), a = fx.artboard;
+  if (pen) { pen.hover = p; }
+  if (!drag) return;
+  if (drag.kind === 'g1' || drag.kind === 'g2') {
+    const [kx, ky] = drag.kind === 'g1' ? ['gradX1', 'gradY1'] : ['gradX2', 'gradY2'];
+    fx.shader[kx] = round(p[0] / a.w * 100); fx.shader[ky] = round(p[1] / a.h * 100); syncShaderInputs(); return;
+  }
+  if (drag.kind === 'create') { const [x0, y0] = drag.p0; drag.box = { x: Math.min(x0, p[0]), y: Math.min(y0, p[1]), w: Math.abs(p[0] - x0), h: Math.abs(p[1] - y0) }; if (e.shiftKey) { const m = Math.max(drag.box.w, drag.box.h); drag.box.w = drag.box.h = m; } return; }
+  const s = sel(); if (!s) return;
+  const s0 = drag.s0, dx = p[0] - drag.p0[0], dy = p[1] - drag.p0[1];
+  if (drag.kind === 'move') { s.x = round(s0.x + dx, 0.5); s.y = round(s0.y + dy, 0.5); }
+  else if (drag.kind === 'rot') { const cx = s.x + s.w / 2, cy = s.y + s.h / 2; let ang = Math.atan2(p[1] - cy, p[0] - cx) * 180 / Math.PI + 90; if (e.shiftKey) ang = Math.round(ang / 15) * 15; s.rotation = round(((ang + 540) % 360) - 180, 0.5); }
+  else { // resize in the shape's own axes, opposite corner stays put
+    const a0 = ((s0.rotation || 0) * Math.PI) / 180, cos = Math.cos(a0), sin = Math.sin(a0);
+    const lx = dx * cos + dy * sin, ly = -dx * sin + dy * cos;
+    const sx = drag.kind.includes('e') ? 1 : -1, sy = drag.kind.includes('s') ? 1 : -1;
+    let w = Math.max(2, s0.w + sx * lx), hh = Math.max(2, s0.h + sy * ly);
+    if (e.shiftKey) { const r = s0.w / s0.h; if (w / hh > r) hh = w / r; else w = hh * r; }
+    const dcx = (sx * (w - s0.w)) / 2, dcy = (sy * (hh - s0.h)) / 2;   // centre shift in local axes
+    const cx = s0.x + s0.w / 2 + dcx * cos - dcy * sin, cy = s0.y + s0.h / 2 + dcx * sin + dcy * cos;
+    s.w = round(w, 0.5); s.h = round(hh, 0.5); s.x = round(cx - s.w / 2, 0.5); s.y = round(cy - s.h / 2, 0.5);
+  }
+  refreshShape(false);
+});
+ov.addEventListener('pointerup', () => {
+  if (drag && drag.kind === 'create') {
+    const b = drag.box;
+    if (b.w > 3 && b.h > 3) addShape({ type: tool, x: round(b.x, 0.5), y: round(b.y, 0.5), w: round(b.w, 0.5), h: round(b.h, 0.5) });
+    setTool('select');
+  }
+  if (drag) { save(); refreshPanels(); }
+  drag = null;
+});
+ov.addEventListener('dblclick', () => { if (pen) finishPen(true); });
+function finishPen(closed) {
+  if (!pen || pen.pts.length < 2) { pen = null; return; }
+  const xs = pen.pts.map((p) => p[0]), ys = pen.pts.map((p) => p[1]);
+  const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(1, Math.max(...xs) - x), h = Math.max(1, Math.max(...ys) - y);
+  addShape({ type: 'path', x, y, w, h, closed, radius: 0, points: pen.pts.map(([px, py]) => [(px - x) / w, (py - y) / h]) });
+  pen = null; setTool('select');
+}
+function addShape(o) {
+  const n = fx.shapes.length + 1, names = { rect: 'Rectangle', ellipse: 'Ellipse', polygon: 'Polygon', path: 'Path', svg: 'SVG' };
+  const s = Object.assign({ id: uid(), name: `${names[o.type] || 'Shape'} ${n}`, rotation: 0, scale: 1, opacity: 1, visible: true, radius: o.type === 'polygon' ? 12 : 0, sides: 6,
+    fill: { type: 'solid', color: '#ffffff', alpha: 1, angle: 90, stops: [[0, '#ffffff', 1], [1, '#ffffff', 0]] } }, o);
+  fx.shapes.push(s); selId = s.id; save(); refreshPanels();
+}
+function setTool(tl) {
+  tool = tl; if (tl !== 'pen') pen = null;
+  document.querySelectorAll('#tools [data-tool]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tool === tl));
+  $('#toolHint').textContent = { select: 'Drag a shape to move it. Corners resize (Shift keeps proportions), the top dot rotates (Shift snaps to 15°). Drag the pink dots to move the size gradient.',
+    rect: 'Drag on the canvas to draw. Shift for a square.', ellipse: 'Drag on the canvas to draw. Shift for a circle.', polygon: 'Drag to draw. Set sides and corner radius in Shape.',
+    pen: 'Click to add points. Click the first point, double-click or press Enter to close. Esc cancels.' }[tl];
+}
+
+// ---------------------------------------------------------------- panels
+function field(label, val, { min, max, step, unit = '', onInput, animTarget }) {
+  const w = document.createElement('div'); w.className = 'f';
+  const animOn = animTarget && (fx.motion.tracks || []).some((t) => t.target === animTarget);
+  w.innerHTML = `<label title="${label}">${label}</label><input type="range" min="${min}" max="${max}" step="${step}" value="${val}"><input class="num" value="${fmt(val)}${unit}">` +
+    (animTarget ? `<button class="anim${animOn ? ' on' : ''}" title="Animate ${label}">◇</button>` : '<span></span>');
+  const [r, n] = w.querySelectorAll('input');
+  r.addEventListener('input', () => { n.value = fmt(+r.value) + unit; onInput(+r.value); });
+  n.addEventListener('change', () => { const v = parseFloat(n.value); if (!isNaN(v)) { r.value = v; n.value = fmt(v) + unit; onInput(v); } });
+  if (animTarget) w.querySelector('.anim').addEventListener('click', () => addTrack(animTarget, val, min, max));
+  w._set = (v) => { r.value = v; n.value = fmt(v) + unit; };
+  return w;
+}
+function colorField(label, hex, alpha, onChange) {
+  const w = document.createElement('div'); w.className = 'f n2';
+  w.innerHTML = `<label>${label}</label><div class="color"><input type="color" value="${hex}"><input type="text" value="${hex.slice(1)}"></div><div class="pair"><input value="${Math.round(alpha * 100)}"><span>%</span></div>`;
+  const [c, tx, al] = w.querySelectorAll('input');
+  const emit = () => onChange(c.value, Math.max(0, Math.min(100, parseFloat(al.value) || 0)) / 100);
+  c.addEventListener('input', () => { tx.value = c.value.slice(1); emit(); });
+  tx.addEventListener('change', () => { const v = '#' + tx.value.replace('#', '').slice(0, 6); if (/^#[0-9a-f]{6}$/i.test(v)) { c.value = v; emit(); } });
+  al.addEventListener('change', emit);
+  return w;
+}
+const shaderInputs = {};
+function renderShader() {
+  const sec = $('#shaderSec'), sd = fx.shader; sec.innerHTML = '';
+  const add = (key) => { const [k, label, min, max, step, unit] = SHADER_PARAMS.find((p) => p[0] === key);
+    const f = field(label, sd[k], { min, max, step, unit, animTarget: 'shader.' + k, onInput: (v) => { sd[k] = v; save(); } }); shaderInputs[k] = f; sec.appendChild(f); };
+  ['dotSpacing', 'dotSize', 'thresholdBias', 'colorPreservation', 'patternAngle'].forEach(add);
+  const mode = document.createElement('div'); mode.className = 'f n2';
+  mode.innerHTML = `<label>Dot color mode</label><select style="grid-column: span 2"><option value="0">Source color</option><option value="1">Custom ink</option></select>`;
+  const ms = mode.querySelector('select'); ms.value = String(sd.dotColorMode); ms.addEventListener('change', () => { sd.dotColorMode = +ms.value; save(); }); sec.appendChild(mode);
+  sec.appendChild(colorField('Dot ink color', sd.inkColor, sd.inkAlpha == null ? 1 : sd.inkAlpha, (c, a) => { sd.inkColor = c; sd.inkAlpha = a; save(); }));
+  const bg = document.createElement('div'); bg.className = 'f n2';
+  bg.innerHTML = `<label>Show background</label><button class="switch" role="switch" aria-checked="${!!sd.showBackground}"></button><span></span>`;
+  bg.querySelector('.switch').addEventListener('click', (e) => { sd.showBackground = !sd.showBackground; e.currentTarget.setAttribute('aria-checked', sd.showBackground); save(); }); sec.appendChild(bg);
+  const gl = document.createElement('div'); gl.className = 'f n4';
+  gl.innerHTML = `<label>Size gradient</label>` + GRAD_PARAMS.map(([k, l]) => `<div class="pair"><span>${l}</span><input data-g="${k}" value="${fmt(sd[k])}"><span>%</span></div>`).join('').replace(/(<div class="pair"><span>X2)/, '<span></span>$1');
+  gl.querySelectorAll('[data-g]').forEach((i) => i.addEventListener('change', () => { const v = parseFloat(i.value); if (!isNaN(v)) { sd[i.dataset.g] = v; save(); } }));
+  shaderInputs._grad = gl; sec.appendChild(gl);
+  const ga = document.createElement('div'); ga.className = 'row-btns'; ga.innerHTML = '<span class="hint" style="flex:1">Drag the pink dots on the canvas, or animate the line:</span><button class="btn small">◇ Animate line</button>';
+  ga.querySelector('button').addEventListener('click', () => { addTrack('shader.gradY1', sd.gradY1, -50, 150); addTrack('shader.gradY2', sd.gradY2, -50, 150); });
+  sec.appendChild(ga);
+  ['gradMin', 'gradMax', 'gradAmount'].forEach(add);
+}
+function syncShaderInputs() {
+  const sd = fx.shader;
+  Object.entries(shaderInputs).forEach(([k, f]) => { if (k === '_grad') f.querySelectorAll('[data-g]').forEach((i) => { if (document.activeElement !== i) i.value = fmt(sd[i.dataset.g]); }); else f._set(sd[k]); });
+}
+
+function renderShape() {
+  const sec = $('#shapeSec'), s = sel(); sec.innerHTML = '';
+  if (!s) { sec.innerHTML = '<p class="empty">Select a shape on the canvas or in Layers.</p>'; return; }
+  const nm = document.createElement('div'); nm.className = 'f n2'; nm.innerHTML = `<label>Name</label><input class="txt" style="grid-column: span 2" value="${s.name}">`;
+  nm.querySelector('input').addEventListener('change', (e) => { s.name = e.target.value; save(); renderLayers(); renderMotion(); }); sec.appendChild(nm);
+  const box = document.createElement('div'); box.className = 'f n4';
+  box.innerHTML = '<label>Position, size</label>' + [['x', 'X'], ['y', 'Y'], ['w', 'W'], ['h', 'H']].map(([k, l]) => `<div class="pair"><span>${l}</span><input data-k="${k}" value="${fmt(s[k])}"></div>`).join('').replace(/(<div class="pair"><span>W)/, '<span></span>$1');
+  box.querySelectorAll('[data-k]').forEach((i) => i.addEventListener('change', () => { const v = parseFloat(i.value); if (!isNaN(v)) { s[i.dataset.k] = v; save(); } }));
+  sec.appendChild(box); sec._box = box;
+  const target = (p) => `shape:${s.id}.${p}`;
+  sec.appendChild(field('Rotation', s.rotation || 0, { min: -180, max: 180, step: 0.5, unit: '°', animTarget: target('rotation'), onInput: (v) => { s.rotation = v; save(); } }));
+  sec.appendChild(field('Scale', s.scale == null ? 1 : s.scale, { min: 0.1, max: 3, step: 0.01, animTarget: target('scale'), onInput: (v) => { s.scale = v; save(); } }));
+  sec.appendChild(field('Opacity', s.opacity == null ? 1 : s.opacity, { min: 0, max: 1, step: 0.01, animTarget: target('opacity'), onInput: (v) => { s.opacity = v; save(); } }));
+  if (s.type === 'polygon') sec.appendChild(field('Sides', s.sides || 6, { min: 3, max: 12, step: 1, onInput: (v) => { s.sides = v; save(); } }));
+  if (['rect', 'polygon', 'path'].includes(s.type)) sec.appendChild(field('Corner radius', s.radius || 0, { min: 0, max: 120, step: 0.5, animTarget: target('radius'), onInput: (v) => { s.radius = v; save(); } }));
+  const ft = document.createElement('div'); ft.className = 'f n2';
+  ft.innerHTML = `<label>Fill</label><select style="grid-column: span 2"><option value="solid">Solid</option><option value="linear">Linear gradient</option></select>`;
+  const fs = ft.querySelector('select'); fs.value = s.fill.type; fs.addEventListener('change', () => { s.fill.type = fs.value; save(); renderShape(); }); sec.appendChild(ft);
+  if (s.fill.type === 'solid') sec.appendChild(colorField('Color', s.fill.color, s.fill.alpha == null ? 1 : s.fill.alpha, (c, a) => { s.fill.color = c; s.fill.alpha = a; save(); }));
+  else {
+    s.fill.stops = s.fill.stops || [[0, '#ffffff', 1], [1, '#ffffff', 0]];
+    sec.appendChild(field('Angle', s.fill.angle || 0, { min: 0, max: 360, step: 1, unit: '°', onInput: (v) => { s.fill.angle = v; save(); } }));
+    s.fill.stops.forEach((st, i) => sec.appendChild(colorField(i ? 'End' : 'Start', st[1], st[2], (c, a) => { st[1] = c; st[2] = a; save(); })));
+  }
+  const hint = document.createElement('p'); hint.className = 'hint';
+  hint.textContent = 'Brighter, more opaque fill makes bigger dots (the shader reads light and alpha). Fade the fill or the opacity to thin the dots out.';
+  sec.appendChild(hint);
+}
+function refreshShape(full = true) {
+  if (full) return renderShape();
+  const s = sel(), box = $('#shapeSec')._box; if (!s || !box) return;
+  box.querySelectorAll('[data-k]').forEach((i) => { i.value = fmt(s[i.dataset.k]); });
+}
+
+function renderLayers() {
+  const L = $('#layers'); L.innerHTML = '';
+  [...fx.shapes].reverse().forEach((s) => {
+    const d = document.createElement('div'); d.className = 'layer'; d.setAttribute('aria-selected', s.id === selId);
+    d.innerHTML = `<span class="nm">${s.name}</span><button title="Show / hide">${s.visible === false ? '○' : '●'}</button><button title="Move up">↑</button><button title="Move down">↓</button>`;
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('button'), i = fx.shapes.indexOf(s);
+      if (b && b.title === 'Show / hide') s.visible = s.visible === false;
+      else if (b && b.title === 'Move up' && i < fx.shapes.length - 1) [fx.shapes[i], fx.shapes[i + 1]] = [fx.shapes[i + 1], fx.shapes[i]];
+      else if (b && b.title === 'Move down' && i > 0) [fx.shapes[i], fx.shapes[i - 1]] = [fx.shapes[i - 1], fx.shapes[i]];
+      else selId = s.id;
+      save(); refreshPanels();
+    });
+    L.appendChild(d);
+  });
+  if (!fx.shapes.length) L.innerHTML = '<p class="empty">No shapes yet. Draw one with the tools above.</p>';
+}
+
+// motion
+function targetOptions(cur) {
+  const sh = SHADER_PARAMS.map(([k, l]) => [`shader.${k}`, l]).concat(GRAD_PARAMS.map(([k, l]) => [`shader.${k}`, `Size gradient ${l}`]));
+  let o = '<optgroup label="Shader">' + sh.map(([v, l]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${l}</option>`).join('') + '</optgroup>';
+  fx.shapes.forEach((s) => { o += `<optgroup label="${s.name}">` + SHAPE_ANIM_PROPS.map((p) => { const v = `shape:${s.id}.${p}`; return `<option value="${v}"${v === cur ? ' selected' : ''}>${s.name} · ${p}</option>`; }).join('') + '</optgroup>'; });
+  return o;
+}
+function currentValue(target) {
+  if (target.startsWith('shader.')) return fx.shader[target.slice(7)];
+  const [id, p] = target.slice(6).split('.'); const s = fx.shapes.find((x) => x.id === id); return s ? (s[p] == null ? (p === 'scale' || p === 'opacity' ? 1 : 0) : s[p]) : 0;
+}
+function addTrack(target, val, min = 0, max = 100) {
+  const span = Math.max(Math.abs(val) * 0.25, (max - min) * 0.05) || 1;
+  fx.motion.tracks.push({ target, wave: 'sine', from: fmt(val - span / 2), to: fmt(val + span / 2), period: 2, phase: 0, delay: 0, on: true });
+  save(); renderMotion(); renderShader(); renderShape(); toast('Motion added. Tune it in Motion.');
+}
+function drawCurve(c, tr) {
+  const ctx = c.getContext('2d'), w = c.width = c.clientWidth * 2, h = c.height = c.clientHeight * 2, span = Math.max(+$('#scrub').max, 1);
+  ctx.clearRect(0, 0, w, h); ctx.strokeStyle = '#1e88ff'; ctx.lineWidth = 2; ctx.beginPath();
+  const lo = Math.min(tr.from, tr.to), hi = Math.max(tr.from, tr.to), rng = hi - lo || 1;
+  for (let i = 0; i <= w; i += 2) { const v = trackValue(tr, (i / w) * span); const y = h - 4 - ((v - lo) / rng) * (h - 8); i ? ctx.lineTo(i, y) : ctx.moveTo(i, y); }
+  ctx.stroke();
+  const x = (t / span) * w; ctx.fillStyle = '#ff3d7f'; ctx.fillRect(x - 1, 0, 2, h);
+}
+function renderMotion() {
+  const sec = $('#motionSec'); sec.innerHTML = '';
+  const pre = document.createElement('div'); pre.className = 'row-btns';
+  pre.innerHTML = '<button class="btn small" data-p="breathe">Breathe</button><button class="btn small" data-p="pulse">Scan pulse</button><button class="btn small" data-p="drift">Drift</button><button class="btn small" data-p="spin">Spin</button><button class="btn small" data-p="shimmer">Shimmer</button><button class="btn small primary" data-p="add">+ Track</button>';
+  pre.addEventListener('click', (e) => { const p = e.target.dataset && e.target.dataset.p; if (p) preset(p); });
+  sec.appendChild(pre);
+  const tracks = fx.motion.tracks;
+  if (!tracks.length) { const m = document.createElement('p'); m.className = 'empty'; m.textContent = 'Nothing moves yet. Use a preset, + Track, or the ◇ next to any setting.'; sec.appendChild(m); }
+  tracks.forEach((tr, i) => {
+    const d = document.createElement('div'); d.className = 'track';
+    d.innerHTML = `<div class="top"><button class="switch" role="switch" aria-checked="${tr.on !== false}" title="On / off"></button><select data-k="target">${targetOptions(tr.target)}</select><button class="btn small" data-x>✕</button></div>` +
+      `<div class="grid"><select data-k="wave">${WAVES.map((w) => `<option${w === tr.wave ? ' selected' : ''}>${w}</option>`).join('')}</select>` +
+      `<div class="pair"><span>From</span><input data-k="from" value="${fmt(tr.from)}"></div><div class="pair"><span>To</span><input data-k="to" value="${fmt(tr.to)}"></div>` +
+      `<div class="pair"><span>Every</span><input data-k="period" value="${fmt(tr.period)}"><span>s</span></div><div class="pair"><span>Offset</span><input data-k="phase" value="${fmt(tr.phase || 0)}"></div><div class="pair"><span>Delay</span><input data-k="delay" value="${fmt(tr.delay || 0)}"><span>s</span></div></div><canvas></canvas>` +
+      `<div class="row-btns"><button class="btn small" data-use="from">From = now</button><button class="btn small" data-use="to">To = now</button></div>`;
+    d.querySelector('.switch').addEventListener('click', () => { tr.on = tr.on === false; save(); renderMotion(); });
+    d.querySelector('[data-x]').addEventListener('click', () => { tracks.splice(i, 1); save(); renderMotion(); renderShader(); renderShape(); });
+    d.querySelectorAll('[data-k]').forEach((inp) => inp.addEventListener('change', () => {
+      const k = inp.dataset.k; tr[k] = k === 'target' || k === 'wave' ? inp.value : parseFloat(inp.value) || 0;
+      if (k === 'target') { const v = currentValue(tr.target); tr.from = fmt(v); tr.to = fmt(v); }
+      save(); renderMotion();
+    }));
+    d.querySelectorAll('[data-use]').forEach((b) => b.addEventListener('click', () => { tr[b.dataset.use] = fmt(currentValue(tr.target)); save(); renderMotion(); }));
+    sec.appendChild(d); d._c = d.querySelector('canvas'); d._tr = tr;
+  });
+  const h = document.createElement('p'); h.className = 'hint';
+  h.textContent = 'Waves: sine and ease go there and back; triangle is linear there and back; saw restarts; square flips; once plays a single time. "Offset" (0–1) staggers tracks. "From = now" copies the setting as it is in the panel.';
+  sec.appendChild(h);
+}
+function preset(p) {
+  const s = sel(), sd = fx.shader, T = fx.motion.tracks;
+  if (p === 'add') T.push({ target: 'shader.dotSize', wave: 'sine', from: fmt(sd.dotSize * 0.85), to: fmt(sd.dotSize * 1.1), period: 2, phase: 0, delay: 0, on: true });
+  if (p === 'breathe') T.push({ target: 'shader.dotSize', wave: 'sine', from: fmt(sd.dotSize * 0.75), to: fmt(sd.dotSize), period: 2.4, phase: 0, delay: 0, on: true },
+    { target: 'shader.gradMax', wave: 'sine', from: fmt(sd.gradMax * 0.8), to: fmt(sd.gradMax), period: 2.4, phase: 0, delay: 0, on: true });
+  if (p === 'drift') T.push({ target: 'shader.gradY1', wave: 'sine', from: fmt(sd.gradY1 - 12), to: fmt(sd.gradY1 + 12), period: 5, phase: 0, delay: 0, on: true },
+    { target: 'shader.gradY2', wave: 'sine', from: fmt(sd.gradY2 - 12), to: fmt(sd.gradY2 + 12), period: 5, phase: 0.15, delay: 0, on: true });
+  if (p === 'shimmer') T.push({ target: 'shader.thresholdBias', wave: 'triangle', from: fmt(sd.thresholdBias - 0.12), to: fmt(sd.thresholdBias + 0.12), period: 1.6, phase: 0, delay: 0, on: true });
+  if ((p === 'pulse' || p === 'spin') && !s) { toast('Select a shape first'); return; }
+  if (p === 'pulse') T.push({ target: `shape:${s.id}.scale`, wave: 'ease', from: 1.18, to: 1, period: 1.4, phase: 0, delay: 0, on: true },   // NFC scan: 1.4s, scale + fade
+    { target: `shape:${s.id}.opacity`, wave: 'ease', from: 0.7, to: 1, period: 1.4, phase: 0, delay: 0, on: true });
+  if (p === 'spin') T.push({ target: `shape:${s.id}.rotation`, wave: 'saw', from: fmt(s.rotation || 0), to: fmt((s.rotation || 0) + 360), period: 7, phase: 0, delay: 0, on: true });
+  save(); renderMotion(); renderShader(); renderShape();
+}
+
+function renderArt() {
+  const sec = $('#artSec'), a = fx.artboard; sec.innerHTML = '';
+  const sz = document.createElement('div'); sz.className = 'f n2';
+  sz.innerHTML = `<label>Size</label><div class="pair"><span>W</span><input data-k="w" value="${a.w}"></div><div class="pair"><span>H</span><input data-k="h" value="${a.h}"></div>`;
+  sz.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => { const v = parseFloat(i.value); if (v > 0) { a[i.dataset.k] = v; save(); layoutBoard(); } }));
+  sec.appendChild(sz);
+  const bg = document.createElement('div'); bg.className = 'f n2';
+  bg.innerHTML = `<label>Background</label><div class="color"><input type="color" value="${a.background || '#ffffff'}"><input type="text" value="${(a.background || '').slice(1)}" placeholder="none"></div><button class="btn small">${a.background ? 'Make clear' : 'Add colour'}</button>`;
+  const [c, tx] = bg.querySelectorAll('input');
+  c.addEventListener('input', () => { a.background = c.value; tx.value = c.value.slice(1); save(); layoutBoard(); });
+  bg.querySelector('button').addEventListener('click', () => { a.background = a.background ? null : '#e5f476'; save(); renderArt(); layoutBoard(); });
+  sec.appendChild(bg);
+  const sizes = document.createElement('div'); sizes.className = 'row-btns';
+  sizes.innerHTML = '<span class="hint" style="width:100%">Shellwe sizes:</span>' + [['Phone', 390, 844], ['Hero', 390, 360], ['Card', 358, 128], ['Wide button', 360, 62], ['Square', 300, 300]].map(([l, w, h]) => `<button class="btn small" data-w="${w}" data-h="${h}">${l} ${w}×${h}</button>`).join('');
+  sizes.addEventListener('click', (e) => { const b = e.target.closest('[data-w]'); if (!b) return; a.w = +b.dataset.w; a.h = +b.dataset.h; save(); renderArt(); layoutBoard(); });
+  sec.appendChild(sizes);
+  const h = document.createElement('p'); h.className = 'hint'; h.textContent = 'Leave the background clear when the effect sits on top of a Shellwe surface (for example a lime card): only the dots are drawn.'; sec.appendChild(h);
+}
+
+function renderExport() {
+  const sec = $('#exportSec'); sec.innerHTML = '';
+  const nm = document.createElement('div'); nm.className = 'f n2';
+  nm.innerHTML = `<label>File name</label><div class="pair" style="grid-column: span 2"><input value="${fileName}"><span>.json</span></div>`;
+  nm.querySelector('input').addEventListener('input', (e) => { fileName = e.target.value.replace(/[^\w-]+/g, '-') || 'effect'; code.value = snippet(); });
+  sec.appendChild(nm);
+  const b = document.createElement('div'); b.className = 'row-btns';
+  b.innerHTML = '<button class="btn primary" data-e="save">Save to Shellwe…</button><button class="btn" data-e="download">Download</button><button class="btn" data-e="open">Open…</button><button class="btn" data-e="copy">Copy embed</button><button class="btn" data-e="new">New</button>';
+  b.addEventListener('click', (e) => { const k = e.target.dataset && e.target.dataset.e; if (k) exportAct(k); });
+  sec.appendChild(b);
+  const code = document.createElement('textarea'); code.readOnly = true; code.value = snippet(); sec.appendChild(code);
+  const h = document.createElement('p'); h.className = 'hint';
+  h.innerHTML = 'Save into <b>prototype/assets/nfc/fx/</b>, then paste the embed where it should play. The element fills its box (shapes stretch to it; dot sizes stay in points). It pauses off-screen and when reduce motion is on.';
+  sec.appendChild(h);
+}
+const json = () => JSON.stringify(fx, null, 2);
+const snippet = () => `<!-- once per page -->\n<script type="module" src="halftone/halftone.js"><\/script>\n<!-- where it plays -->\n<sw-halftone src="assets/nfc/fx/${fileName}.json" style="position:absolute; inset:0"></sw-halftone>`;
+async function exportAct(k) {
+  if (k === 'download') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json()], { type: 'application/json' })); a.download = fileName + '.json'; a.click(); }
+  if (k === 'save') {
+    if (!window.showSaveFilePicker) return exportAct('download');
+    try { const h = await showSaveFilePicker({ suggestedName: fileName + '.json', types: [{ description: 'Halftone effect', accept: { 'application/json': ['.json'] } }] });
+      const w = await h.createWritable(); await w.write(json()); await w.close(); fileName = h.name.replace(/\.json$/, ''); renderExport(); toast('Saved ' + h.name); } catch (e) { if (e.name !== 'AbortError') toast('Could not save: ' + e.message); }
+  }
+  if (k === 'open') $('#jsonFile').click();
+  if (k === 'copy') { await navigator.clipboard.writeText(snippet()); toast('Embed copied'); }
+  if (k === 'new') { if (confirm('Start a new effect? The current one is replaced.')) { fx = defaultEffect(); selId = fx.shapes[0].id; save(); refreshAll(); } }
+}
+$('#jsonFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const o = JSON.parse(await f.text()); if (!o.shader || !o.shapes) throw new Error('not a halftone effect'); fx = Object.assign(defaultEffect(), o); fx.motion = fx.motion || { tracks: [] }; selId = fx.shapes[0] && fx.shapes[0].id; fileName = f.name.replace(/\.json$/, ''); save(); refreshAll(); toast('Opened ' + f.name); }
+  catch (err) { toast('Could not open: ' + err.message); }
+  e.target.value = '';
+});
+$('#svgFile').addEventListener('change', async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const doc = new DOMParser().parseFromString(await f.text(), 'image/svg+xml'), svg = doc.querySelector('svg');
+  if (!svg) { toast('No SVG found'); return; }
+  let vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+  if (vb.length !== 4 || vb.some(isNaN)) vb = [0, 0, parseFloat(svg.getAttribute('width')) || 100, parseFloat(svg.getAttribute('height')) || 100];
+  const ds = [...doc.querySelectorAll('path')].map((p) => p.getAttribute('d')).filter(Boolean)
+    .concat([...doc.querySelectorAll('polygon, polyline')].map((p) => 'M' + p.getAttribute('points').trim() + (p.tagName === 'polygon' ? 'Z' : '')));
+  if (!ds.length) { toast('The SVG has no paths'); return; }
+  const a = fx.artboard, k = Math.min((a.w * 0.6) / vb[2], (a.h * 0.6) / vb[3]), w = vb[2] * k, h = vb[3] * k;
+  addShape({ type: 'svg', d: ds.join(' '), vb, x: round((a.w - w) / 2, 0.5), y: round((a.h - h) / 2, 0.5), w: round(w, 0.5), h: round(h, 0.5), name: f.name.replace(/\.svg$/i, '') });
+  e.target.value = ''; toast('Imported ' + f.name);
+});
+
+// ---------------------------------------------------------------- wiring
+function refreshPanels() { renderLayers(); renderShape(); renderMotion(); }
+function refreshAll() { layoutBoard(); renderShader(); renderArt(); renderExport(); refreshPanels(); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-tool], [data-act]'); if (!b) return;
+  if (b.dataset.tool) setTool(b.dataset.tool);
+  const a = b.dataset.act;
+  if (a === 'import-svg') $('#svgFile').click();
+  if (a === 'dup' && sel()) { const s = JSON.parse(JSON.stringify(sel())); s.id = uid(); s.name += ' copy'; s.x += 12; s.y += 12; fx.shapes.push(s); selId = s.id; save(); refreshPanels(); }
+  if (a === 'del' && sel()) { fx.shapes = fx.shapes.filter((s) => s.id !== selId); fx.motion.tracks = fx.motion.tracks.filter((t) => !t.target.startsWith('shape:' + selId + '.')); selId = null; save(); refreshPanels(); }
+  if (a === 'outlines') { showOutlines = !showOutlines; b.textContent = 'Outlines: ' + (showOutlines ? 'on' : 'off'); }
+  if (a === 'gradline') { showGrad = !showGrad; b.textContent = 'Gradient line: ' + (showGrad ? 'on' : 'off'); }
+  if (a === 'play') { playing = !playing; b.textContent = playing ? 'Pause' : 'Play'; }
+});
+$('#scrub').addEventListener('input', (e) => { t = +e.target.value; playing = false; $('#playBtn').textContent = 'Play'; });
+$('#zoomSel').addEventListener('change', (e) => { if (e.target.value !== 'fit') zoom = +e.target.value; layoutBoard(); });
+addEventListener('resize', () => { if ($('#zoomSel').value === 'fit') layoutBoard(); });
+addEventListener('keydown', (e) => {
+  if (e.target.closest('input, select, textarea')) return;
+  const k = e.key.toLowerCase();
+  if (pen && e.key === 'Enter') { finishPen(true); return; }
+  if (e.key === 'Escape') { pen = null; setTool('select'); return; }
+  if (({ v: 'select', r: 'rect', o: 'ellipse', y: 'polygon', p: 'pen' })[k] && !e.metaKey && !e.ctrlKey) { setTool(({ v: 'select', r: 'rect', o: 'ellipse', y: 'polygon', p: 'pen' })[k]); return; }
+  if (e.key === ' ') { e.preventDefault(); $('#playBtn').click(); return; }
+  const s = sel(); if (!s) return;
+  if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); document.querySelector('[data-act="del"]').click(); }
+  if ((e.metaKey || e.ctrlKey) && k === 'd') { e.preventDefault(); document.querySelector('[data-act="dup"]').click(); }
+  const step = e.shiftKey ? 10 : 1, mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (mv) { e.preventDefault(); s.x += mv[0]; s.y += mv[1]; save(); refreshShape(false); }
+});
+// motion curves follow the playhead
+setInterval(() => document.querySelectorAll('#motionSec .track').forEach((d) => d._c && drawCurve(d._c, d._tr)), 120);
+
+setTool('select'); refreshAll(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
