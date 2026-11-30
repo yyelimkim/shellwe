@@ -836,7 +836,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-build { background: var(--accent); }
   .pl-build .bg { position: absolute; inset: 0; width: 390px; height: 844px; }
   /* hexagon + logomark move like the NFC scan screen (same timing and easing; the pulse is scaled to this bigger hexagon so it clears the list) */
-  .pl-build .ring { position: absolute; left: 61px; top: 99px; width: 263px; height: 291px; animation: plPulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
+  .pl-build .ring { position: absolute; left: 92px; top: 134px; width: 200px; height: 221px; animation: plPulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
   .pl-build .mark { position: absolute; left: 175px; top: 229px; width: 37px; height: 33px; animation: mark 1.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
   @keyframes plPulse { from { scale: 1.18; opacity: .7; } to { scale: 1; opacity: 1; } }
   @media (prefers-reduced-motion: reduce) { .pl-build .ring, .pl-build .mark { animation: none; } }
