@@ -33,10 +33,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
   p, h1, h2 { margin: 0; }
 
-  /* ---------- device frame: iPhone 390 x 844, scaled to fit ---------- */
+  /* ---------- device frame: iPhone 15 (393 x 852 pt, 55pt screen corners), scaled to fit.
+     Screens are laid out on the 390 x 844 design grid; the phone scales that grid up 0.8% / 0.9% to the iPhone 15 screen. ---------- */
   .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
-  .device { width: 390px; height: 844px; position: relative; flex: none; transform-origin: center; }
-  .phone { position: absolute; inset: 0; border-radius: 47.33px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
+  .device { width: 393px; height: 852px; position: relative; flex: none; transform-origin: center; }
+  .phone { position: absolute; left: 0; top: 0; width: 390px; height: 844px; scale: calc(393 / 390) calc(852 / 844); transform-origin: 0 0; border-radius: 54.58px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
   .app .panel { display: none !important; }
   .app .stage-wrap { gap: 0; }
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
@@ -2307,22 +2308,22 @@ function plannerClick(t) {
 function tickClock() { if (CAPTURE) return; const d = new Date(), t = (d.getHours() % 12 || 12) + ':' + String(d.getMinutes()).padStart(2, '0'); $$('.time').forEach((e) => { e.textContent = t; }); }
 function syncSbar() { const tm = $('.screen.on .time') || $('.screen.on > .time'); $('#sbar').style.color = tm ? getComputedStyle(tm).color : ''; }
 if (!CAPTURE) { tickClock(); setInterval(tickClock, 15000); }
-// ---------------------------------------------------------------- fit 390 x 844 to the window
+// ---------------------------------------------------------------- fit the iPhone 15 (393 x 852) to the window
 function fit() {
   const small = innerWidth <= 500, d = $('#device'), w = $('.stage-wrap');
   if (small) {   // on a phone: always fill the full width; if the browser bars leave less than 844 of height, the page scrolls a little
-    const s = innerWidth / 390;
+    const s = innerWidth / 393;
     Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0' });
-    Object.assign(w.style, { position: 'absolute', display: 'block', height: `${Math.ceil(844 * s)}px`, overflow: 'hidden' });
+    Object.assign(w.style, { position: 'absolute', display: 'block', height: `${Math.ceil(852 * s)}px`, overflow: 'hidden' });
     return;
   }
-  const s = Math.min(1, (innerHeight - 48) / 844);
-  Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px` });
+  const s = Math.min(1, (innerHeight - 48) / 852);
+  Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(852 * s - 852) / 2}px ${(393 * s - 393) / 2}px` });
   Object.assign(w.style, { position: '', display: '', height: '', overflow: '' });
 }
 if (CAPTURE) {
   document.documentElement.classList.add('capture');
-  const st = document.createElement('style'); st.textContent = '.capture,.capture body{background:#fff}.capture .stage-wrap{position:static;display:block}.capture .panel{display:none}.capture .phone{border-radius:0;box-shadow:none}.capture .loader{transition:none}';
+  const st = document.createElement('style'); st.textContent = '.capture,.capture body{background:#fff}.capture .stage-wrap{position:static;display:block}.capture .panel{display:none}.capture .phone{border-radius:0;box-shadow:none;scale:none}.capture .loader{transition:none}';
   document.head.appendChild(st);
   const cs = document.createElement('script'); cs.src = 'https://mcp.figma.com/mcp/html-to-design/capture.js'; cs.async = true; document.head.appendChild(cs);
 } else { addEventListener('resize', fit); fit(); }
