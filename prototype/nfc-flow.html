@@ -2251,10 +2251,16 @@ function syncSbar() { const tm = $('.screen.on .time') || $('.screen.on > .time'
 if (!CAPTURE) { tickClock(); setInterval(tickClock, 15000); }
 // ---------------------------------------------------------------- fit 390 x 844 to the window
 function fit() {
-  const small = innerWidth <= 500;
-  const s = small ? Math.min(innerWidth / 390, innerHeight / 844) : Math.min(1, (innerHeight - 48) / 844);
-  $('#device').style.transform = `scale(${s})`;
-  $('#device').style.margin = small ? '0' : `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px`;
+  const small = innerWidth <= 500, d = $('#device'), w = $('.stage-wrap');
+  if (small) {   // on a phone: always fill the full width; if the browser bars leave less than 844 of height, the page scrolls a little
+    const s = innerWidth / 390;
+    Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: '0' });
+    Object.assign(w.style, { position: 'absolute', display: 'block', height: `${Math.ceil(844 * s)}px`, overflow: 'hidden' });
+    return;
+  }
+  const s = Math.min(1, (innerHeight - 48) / 844);
+  Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '', margin: `${(844 * s - 844) / 2}px ${(390 * s - 390) / 2}px` });
+  Object.assign(w.style, { position: '', display: '', height: '', overflow: '' });
 }
 if (CAPTURE) {
   document.documentElement.classList.add('capture');
