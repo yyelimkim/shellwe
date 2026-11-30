@@ -393,7 +393,7 @@
   .br-clear[hidden] { display: none; }
   #brHome { display: flex; flex-direction: column; gap: 40px; margin-top: 18px; }
   #brHome[hidden], #brFind[hidden] { display: none; }
-  .br-tiles { display: grid; grid-template-columns: repeat(4, 76px); justify-content: space-between; row-gap: 18px; }   /* 4 + 4, outer circles flush with the 16px gutter */
+  .br-tiles { display: grid; grid-template-columns: repeat(4, 76px); justify-content: center; column-gap: 12px; row-gap: 18px; }   /* 4 + 4, centred, circles stay 76px */
   .br-tiles::-webkit-scrollbar { display: none; }
   .br-cat { width: 76px; overflow: visible; display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 500; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .br-cat .ic { width: 76px; height: 76px; border-radius: 50%; background: var(--surface-100); display: grid; place-items: center; }
