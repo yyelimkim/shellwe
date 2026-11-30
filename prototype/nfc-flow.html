@@ -1451,6 +1451,7 @@ function route() {
   } else if (name === 'story') {
     state.step = Math.max(0, Math.min(STEPS.length - 1, (+n || 1) - 1)); renderStory(); show('story');
   } else if (name === 'after-guest') {
+    if (state.signedIn) { go('after-in'); return; }   // a return user never sees the guest sheet: straight to the log
     $('[data-screen="after-guest"]').classList.remove('sheet-off'); show('after-guest');
   } else if (name === 'cat') {
     if (n) BR.cat = decodeURIComponent(n); renderCat(); show('browse-cat');
