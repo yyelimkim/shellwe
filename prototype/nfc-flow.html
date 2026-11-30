@@ -778,6 +778,84 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .kb .r3 { justify-content: space-between; padding: 0 3px; }
   .kb .r3 .mid { display: flex; gap: 6px; }
   .kb .r4 { justify-content: space-between; padding: 0 3px; }
+
+  /* ---------- Routine builder (Figma 80:8952 · 67:7948 · 67:8012 · 82:10232 · 82:9368 · 80:8827 · 80:8850) ---------- */
+  [data-screen="planner"] { background: var(--bg); }
+  .pl-step { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .pl-head { position: relative; flex: none; height: 96px; }
+  .pl-head .back { position: absolute; left: 6px; top: 46px; width: 44px; height: 44px; display: grid; place-items: center; }
+  .pl-head .back img { width: 24px; height: 24px; }
+  .pl-head h1 { position: absolute; left: 0; right: 0; top: 57px; text-align: center; font-weight: 600; font-size: 17px; line-height: 22px; pointer-events: none; }
+  .pl-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
+  .pl-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width .35s cubic-bezier(.2,.8,.2,1); }
+  .pl-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 19px 16px 24px; display: flex; flex-direction: column; gap: 32px; }
+  .pl-body::-webkit-scrollbar { display: none; }
+  .pl-foot { flex: none; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
+  .pl-foot .btn:disabled { opacity: .35; }
+  .pl-ph { position: relative; flex: none; height: 241px; border-radius: var(--radius-md); background: var(--model-ground); overflow: hidden; display: grid; place-items: center; }
+  .pl-ph svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pl-ph svg path { stroke: var(--line-strong); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .pl-ph span { position: relative; padding: 4px 8px; border-radius: var(--radius-sm); background: var(--model-ground); font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .pl-q { display: flex; flex-direction: column; gap: 16px; }
+  .pl-q h2 { font-weight: 600; font-size: 24px; line-height: 30px; }
+  .pl-q .sub { margin-top: -8px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .pl-days { display: flex; justify-content: space-between; }
+  .pl-days .wd .hx path { fill: var(--surface-100); }
+  .pl-days .wd[aria-pressed="true"] .hx path { fill: var(--accent); }
+  .pl-days .wd .hx img { position: relative; width: 16px; height: 16px; }
+  .pl-opts { display: flex; flex-direction: column; gap: 8px; }
+  .pl-opt { position: relative; height: 76px; width: 100%; border-radius: var(--radius-lg); background: var(--surface-100); text-align: left; padding: 16px 56px 0 20px; display: flex; flex-direction: column; gap: 2px; }
+  .pl-opt b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  .pl-opt span { font-size: 14px; line-height: 18px; color: var(--ink-muted); }
+  .pl-opt i { position: absolute; right: 35px; top: 28px; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--line-strong); }
+  .pl-opt[aria-pressed="true"] i { border: 6px solid var(--inverse); background: var(--bg); }
+  .pl-goals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .pl-goal { padding: 0 6px; text-align: center; height: 114px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 22px; transition: background-color .2s; }
+  .pl-goal img { width: 30px; height: 30px; }
+  .pl-goal[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .pl-focus { display: flex; flex-direction: column; gap: 8px; }
+  .pl-focus .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* intro */
+  .pl-intro .hero { position: absolute; left: 0; top: 0; width: 390px; height: 360px; }
+  .pl-intro .masc { position: absolute; left: 108px; top: 127px; width: 174px; height: 180px; }
+  .pl-intro .pl-head { position: absolute; left: 0; right: 0; top: 0; height: 96px; }
+  .pl-intro .copy { position: absolute; left: 16px; top: 406px; width: 358px; display: flex; flex-direction: column; gap: 14px; text-align: center; }
+  .pl-intro .copy h2 { font-weight: 600; font-size: 28px; line-height: 34px; }
+  .pl-intro .copy p { font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .pl-intro .pl-foot { position: absolute; left: 0; right: 0; top: 583px; }
+  .pl-intro .link { font-size: 15px; line-height: 20px; }
+  /* building */
+  .pl-build { background: var(--accent); }
+  .pl-build .bg { position: absolute; inset: 0; width: 390px; height: 844px; }
+  .pl-build .list { position: absolute; left: 16px; top: 440px; width: 358px; display: flex; flex-direction: column; gap: 14px; }
+  .pl-build h2 { font-weight: 600; font-size: 24px; line-height: 30px; }
+  .pl-build ul { display: flex; flex-direction: column; gap: 14px; padding: 0; margin: 0; }
+  .pl-build li { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); list-style: none; transition: color .25s; }
+  .pl-build li i { width: 24px; height: 24px; flex: none; border-radius: 50%; border: 1.5px solid color-mix(in srgb, var(--accent) 82%, var(--ink)); display: grid; place-items: center; transition: background-color .25s, border-color .25s; }
+  .pl-build li i img { width: 16px; height: 16px; opacity: 0; transition: opacity .2s; }
+  .pl-build li.done { color: var(--ink); }
+  .pl-build li.done i { background: var(--inverse); border-color: var(--inverse); }
+  .pl-build li.done i img { opacity: 1; }
+  /* your plan */
+  .pl-plan .pl-scroll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 150px; }
+  .pl-plan .pl-scroll::-webkit-scrollbar { display: none; }
+  .pl-top { background: var(--surface-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 111px 16px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; }
+  .pl-top .pl-head { position: absolute; left: 0; right: 0; top: 0; }
+  .pl-top .wk2 .wd .hx path { fill: transparent; }
+  .pl-top .wk2 .wd.set { color: var(--ink); }
+  .pl-top .wk2 .wd.set .hx path { fill: var(--accent); }
+  .pl-top .wk2 .wd.set .hx b { color: var(--on-accent); }
+  .pl-facts { display: flex; flex-direction: column; gap: 6px; }
+  .pl-facts p { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+  .pl-facts img { width: 20px; height: 20px; flex: none; }
+  .pl-days-list { padding: 22px 16px 0; display: flex; flex-direction: column; gap: 15px; }
+  .pl-days-list .cards { display: flex; flex-direction: column; gap: 8px; }
+  .pl-save { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
+  .pl-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; line-height: 22px; text-align: left; width: 100%; }
+  .pl-toggle i { position: relative; flex: none; width: 44px; height: 26px; border-radius: var(--radius-pill); background: var(--line); transition: background-color .2s; }
+  .pl-toggle i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+  .pl-toggle[aria-checked="true"] i { background: var(--inverse); }
+  .pl-toggle[aria-checked="true"] i::after { transform: translateX(18px); }
   @media (prefers-reduced-motion: reduce) {
     .s-scan.spinning .ring, .s-scan.spinning .mark { animation: none; }
     .progress i.now b { animation: none; width: 50%; } .toast, .tip, .sheet, .scrim { transition: none; }
@@ -949,6 +1027,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
 
     <!-- Browse (Figma Shell We 7:960 default · 7:1056 searching · 18:2387 results · 18:2427 nothing found) -->
+    <!-- Routine builder: intro, days, length, level, goal, building, your plan -->
+    <section class="screen" data-screen="planner" aria-label="Routine builder"><div id="plStage"></div><div class="abs time">9:41</div></section>
+
     <section class="screen" data-screen="machines" aria-label="Browse">
       <div class="abs h-scroll"><img class="br-tinge" src="assets/nfc/br-tinge.png" alt=""><div class="abs time">9:41</div>
         <div class="br-col">
@@ -1150,13 +1231,13 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <a href="#after-in">After guide · return user (app)</a>
     <h2>2 · Home</h2>
     <div class="note">Home follows the week plan in Library. Pick today:</div>
-    <a href="#home/mon">Home · Monday 23 (Push)</a>
-    <a href="#home/tue">Home · Tuesday 24</a>
-    <a href="#home/wed">Home · Wednesday 25 (Pull)</a>
-    <a href="#home/thu">Home · Thursday 26</a>
-    <a href="#home/fri">Home · Friday 27 (Legs)</a>
-    <a href="#home/sat">Home · Saturday 28</a>
-    <a href="#home/sun">Home · Sunday 29</a>
+    <a href="#home/mon">Home · Monday (Push)</a>
+    <a href="#home/tue">Home · Tuesday</a>
+    <a href="#home/wed">Home · Wednesday (Pull)</a>
+    <a href="#home/thu">Home · Thursday</a>
+    <a href="#home/fri">Home · Friday (Legs)</a>
+    <a href="#home/sat">Home · Saturday</a>
+    <a href="#home/sun">Home · Sunday</a>
     <a href="#tag">Tag NFC (from Home)</a>
     <h2>3 · Browse (mid-fi)</h2>
     <a href="#machines">Browse</a>
@@ -1171,7 +1252,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <h2>5 · Profile</h2>
     <div class="note">Not built yet</div>
     <h2>6 · Personal routine planner</h2>
-    <div class="note">Inside Library. Not built yet</div>
+    <div class="note">Opens from Library (Edit plan, then Start new plan) and from Home for a first-time user.</div>
+    <a href="#planner">Routine builder</a>
     <h2>7 · Staff page</h2>
     <div class="note">Not built yet</div>
   </nav>
@@ -1232,7 +1314,7 @@ function load(swap) {
 // ---------------------------------------------------------------- routing: #scan, #machine, #exercise, #load, #story/<n>, #end, #after-in, #after-guest, #home
 let needsLoad = false, scanTimer;
 // sub pages slide: deeper pushes in from the right, back slides out to the right; tabs swap instantly
-const DEPTH = { home: 0, machines: 0, library: 0, saved: 0, 'browse-cat': 1, routine: 1, machine: 1, exercise: 2 };
+const DEPTH = { home: 0, machines: 0, library: 0, saved: 0, planner: 1, 'browse-cat': 1, routine: 1, machine: 1, exercise: 2 };
 let sliding = null;
 function slide(from, to, dir, done) {
   if (sliding) sliding.forEach((a) => a.finish());
@@ -1294,6 +1376,7 @@ function route() {
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
+  else if (name === 'planner') { if (!$('[data-screen="planner"]').classList.contains('on')) PL.step = 0; renderPlanner(); show('planner'); }
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
   $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
@@ -1576,7 +1659,10 @@ const TARGET = { 'Leg Press': 'Quads, glutes', 'Smith Chair Squat': 'Quads, glut
   'Adductor Machine': 'Inner thighs', 'Back Extensions': 'Lower back, glutes', 'Cable Crunch': 'Abs', 'Ab Crunch Machine': 'Abs', 'Face Pulls': 'Rear shoulders, upper back',
   'Bench Press': 'Chest, triceps', 'Squats': 'Quads, glutes', 'Single Arm Row': 'Mid back, biceps', 'Bent Over Row': 'Mid back, lats', 'Bicep Curls': 'Biceps' };
 const targetOf = (x) => TARGET[x.n] || x.m.slice(0, 2).map((m, i) => i ? m.toLowerCase() : m).join(', ');
-const HOME = { today: 'wed', editing: false };
+// real calendar: the strip shows this week (Sun to Sat) and Home opens on today's weekday
+const NOW = new Date();
+WEEKDAYS.forEach((w, i) => { const d = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate() - NOW.getDay() + i); w[3] = d.getDate(); w[4] = d; });
+const HOME = { today: WEEKDAYS[NOW.getDay()][0], editing: false };
 function nextPlanned(from) {
   const k = WEEKDAYS.findIndex((d) => d[0] === from);
   for (let i = 1; i <= 7; i++) { const d = WEEKDAYS[(k + i) % 7]; if (WEEK[d[0]]) return d; }
@@ -1728,10 +1814,10 @@ function renderLib() {
     `<b>${t.name}</b><span class="sb">${t.items.length} exercise${t.items.length === 1 ? '' : 's'}</span></button>`).join('');
 }
 function renderHome() {
-  const [, , long, date] = WEEKDAYS.find((w) => w[0] === HOME.today);
+  const [, , long, date, when] = WEEKDAYS.find((w) => w[0] === HOME.today);
   const key = WEEK[HOME.today] || 'rest', d = dayOf(key) || HOME_DAYS.rest;
   $('#h2Art').src = 'assets/nfc/' + HOME_DAYS[artKeyOf(key)].art + '?v=2x';
-  $('#h2Date').textContent = `${long}, November ${date}`;
+  $('#h2Date').textContent = `${long}, ${when.toLocaleDateString('en-US', { month: 'long' })} ${date}`;
   $('#h2Title').innerHTML = key === 'rest' ? 'Today is<br>Rest Day!' : `Ready for<br>${d.name}?`;
   const nx = nextPlanned(HOME.today), nxd = nx && dayOf(WEEK[nx[0]]);
   $('#h2Today').innerHTML = key === 'rest'
@@ -1790,7 +1876,6 @@ function planClick(t) {
 function homeClick(t) {
   if ('wkedit' in t.dataset) { HOME.editing = !HOME.editing; renderWeek(); return true; }
   if (t.dataset.wday) { LIB.sel = t.dataset.wday; renderWeek(); return true; }
-  if ('planner' in t.dataset) { toast('Routine planner: not built yet'); return true; }
   if ('collmanage' in t.dataset) { toast('Collections: not built yet'); return true; }
   if (t.dataset.wk) { const k = t.dataset.wk; WEEK[k] = CYCLE[(CYCLE.indexOf(WEEK[k]) + 1) % CYCLE.length]; renderWeek(); renderHome();
     toast(WEEK[k] ? `${WEEKDAYS.find((w) => w[0] === k)[2]}: ${HOME_DAYS[WEEK[k]].name}` : `${WEEKDAYS.find((w) => w[0] === k)[2]}: rest`); return true; }
@@ -1870,6 +1955,7 @@ function renderRoutine() {
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button, a'); if (!t) return;
   if (t.closest('#collWrap, #toast') && collClick(t)) return;
+  if (plannerClick(t)) return;
   if (libEditClick(t)) return;
   if (planClick(t)) return;
   if (t.closest('#collWrap') && t.dataset.go) { $('#collWrap').classList.add('off'); }
@@ -1934,6 +2020,127 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); step(1); }
   if (e.key === 'ArrowLeft') step(-1);
 });
+
+// ---------------------------------------------------------------- Routine builder
+const PL_LEN = [['30', '30 min', '3–4 machines'], ['45', '45 min', '4–5 machines'], ['60', '60 min', '5–6 machines'], ['90', '90 min or more', '6+ machines']];
+const PL_LEVEL = [['Beginner', 'New to most machines'], ['Intermediate', 'Comfortable on the main machines'], ['Advanced', 'Training regularly for a year or more']];
+const PL_GOALS = [
+  { k: 'weight', name: 'Lose weight', icon: 'fullbody', verb: 'lose weight', seq: ['legs', 'push', 'pull', 'glutes', 'abs'] },
+  { k: 'muscle', name: 'Build muscle', icon: 'arms', verb: 'build muscle', seq: ['push', 'pull', 'legs', 'glutes', 'abs'] },
+  { k: 'strength', name: 'Get stronger', icon: 'back', verb: 'get stronger', seq: ['legs', 'pull', 'push', 'glutes', 'abs'] },
+  { k: 'glutes', name: 'Grow glutes', icon: 'glutes', verb: 'grow glutes', seq: ['glutes', 'pull', 'legs', 'push', 'abs'] },
+  { k: 'legs', name: 'Stronger legs', icon: 'legs', verb: 'train legs', seq: ['legs', 'push', 'glutes', 'pull', 'abs'] },
+  { k: 'core', name: 'Strong core', icon: 'abs', verb: 'train your core', seq: ['abs', 'legs', 'push', 'pull', 'glutes'] },
+];
+const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
+const PL = { step: 0, from: 'library', days: new Set(['mon', 'wed', 'fri']), len: '45', level: 'Beginner', goal: 'glutes', focus: new Set(), asWeek: true, timer: null };
+const plGoal = () => PL_GOALS.find((g) => g.k === PL.goal);
+const plDayList = () => WEEKDAYS.filter((w) => PL.days.has(w[0]));
+const plDays = (n) => n + (n === 1 ? ' day' : ' days');
+function plPlan() {
+  const lead = [...PL.focus].map((f) => PL_FOCUS[f]);
+  const seq = [...new Set([...lead, ...plGoal().seq])], plan = {};
+  WEEKDAYS.forEach((w) => { plan[w[0]] = null; });
+  plDayList().forEach((w, i) => { plan[w[0]] = seq[i % seq.length]; });
+  return plan;
+}
+const PH_X = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0L100 100M100 0L0 100" fill="none"/></svg>';
+function plHead(title, prog, backLabel) {
+  return '<div class="pl-head"><button class="back" data-plback aria-label="' + (backLabel || 'Back') + '"><img src="assets/nfc/icon-back.svg" alt=""></button><h1>' + title + '</h1>' +
+    (prog != null ? '<div class="pl-prog" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="' + prog + '"><i style="width:' + (prog * 25) + '%"></i></div>' : '') + '</div>';
+}
+function plQuestion(prog, ph, body, next) {
+  return '<div class="pl-step">' + plHead('Routine builder', prog) + '<div class="pl-body"><div class="pl-ph" aria-hidden="true">' + PH_X + '<span>' + ph + '</span></div>' + body + '</div>' +
+    '<div class="pl-foot"><button class="btn primary" data-plnext' + (next.disabled ? ' disabled' : '') + '>' + (next.label || 'Next') + '</button></div></div>';
+}
+function renderPlanner() {
+  clearTimeout(PL.timer);
+  const st = $('#plStage');
+  if (PL.step === 0) {
+    st.innerHTML = '<div class="pl-step pl-intro"><img class="hero" src="assets/nfc/pl-intro-hero.png" alt=""><img class="masc" src="assets/nfc/br-mascot-search.svg" alt="">' +
+      plHead('Routine builder', null, 'Close') +
+      '<div class="copy"><h2>Shello, Yelim!</h2><p>Answer 4 quick questions and we’ll plan a week of workouts around your goal.</p></div>' +
+      '<div class="pl-foot"><button class="btn primary" data-plnext>Start</button><button class="link" data-plself>I’ll plan it myself</button></div></div>';
+    return;
+  }
+  if (PL.step === 1) {
+    const days = WEEKDAYS.map(([k, , long]) => { const on = PL.days.has(k);
+      return `<button class="wd" data-plday="${k}" aria-pressed="${on}" aria-label="${long}">${long[0]}<span class="hx">${WD_HEX}<img src="assets/nfc/${on ? 'icon-check-ink' : 'icon-plus-subtle'}.svg" alt=""></span></button>`; }).join('');
+    st.innerHTML = plQuestion(1, 'Calendar illustration',
+      `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`,
+      { disabled: !PL.days.size });
+    return;
+  }
+  if (PL.step === 2) {
+    st.innerHTML = plQuestion(2, 'Timer illustration',
+      `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
+        `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`, {});
+    return;
+  }
+  if (PL.step === 3) {
+    st.innerHTML = plQuestion(3, 'Level illustration',
+      `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
+        `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`, {});
+    return;
+  }
+  if (PL.step === 4) {
+    st.innerHTML = plQuestion(4, 'Goal illustration',
+      `<div class="pl-q"><h2>What’s your main goal?</h2><div class="pl-goals" role="radiogroup">${PL_GOALS.map((g) =>
+        `<button class="pl-goal" data-plgoal="${g.k}" role="radio" aria-pressed="${PL.goal === g.k}" aria-checked="${PL.goal === g.k}"><img src="assets/nfc/cat-${g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
+      `<div class="pl-focus"><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
+        `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`,
+      { label: 'Build my plan' });
+    return;
+  }
+  if (PL.step === 5) {
+    const days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len);
+    const items = [`${plDays(days.length)}: ${days.map((w) => w[1]).join(', ')}`,
+      `${PL.len === '90' ? '90+' : PL.len} min workouts, ${len[2]} each`, `Picking moves to ${plGoal().verb}`,
+      'Checking the machines at ECC Gym', 'Spacing out rest days'];
+    st.innerHTML = '<div class="pl-step pl-build" role="status" aria-live="polite"><img class="bg" src="assets/nfc/pl-building-bg.png" alt="">' +
+      '<div class="list"><h2>Building your week…</h2><ul>' + items.map((t) => `<li><i><img src="assets/nfc/icon-check-white.svg" alt=""></i>${t}</li>`).join('') + '</ul></div></div>';
+    const lis = $$('.pl-build li'); let i = 0;
+    const tick = () => { if (PL.step !== 5) return; if (i < lis.length) { lis[i++].classList.add('done'); PL.timer = setTimeout(tick, 520); } else PL.timer = setTimeout(() => { PL.step = 6; renderPlanner(); }, 600); };
+    PL.timer = setTimeout(tick, 450);
+    return;
+  }
+  // 6 · your plan
+  const plan = plPlan(), g = plGoal(), days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len);
+  const wk = WEEKDAYS.map(([k, short, long, date]) => `<div class="wd${plan[k] ? ' set' : ''}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></div>`).join('');
+  const cards = days.map((w) => { const r = plan[w[0]];
+    return `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('');
+  st.innerHTML = '<div class="pl-step pl-plan"><div class="pl-scroll"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
+    `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-muted.svg" alt="">${plDays(days.length)} a week</p>` +
+    `<p><img src="assets/nfc/icon-clock-muted.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
+    `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level}</p><p><img src="assets/nfc/icon-target-muted.svg" alt="">Goal: ${g.name.toLowerCase()}</p></div></div>` +
+    `<div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb}?</p><button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>` +
+    `<div class="cards">${cards}</div></div></div>` +
+    `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
+    '<button class="btn primary" data-plsave>Save plan</button></div></div>';
+}
+function plannerClick(t) {
+  if ('planner' in t.dataset) {
+    const cur = $('.screen.on') && $('.screen.on').dataset.screen; PL.from = cur === 'home' ? 'home' : 'library';
+    if (LED.on) { LED.on = false; LED.draft = null; }
+    PL.step = 0; go('planner'); return true;
+  }
+  if (!t.closest('[data-screen="planner"]')) return false;
+  if ('plback' in t.dataset) { if (PL.step === 0) { go(PL.from); return true; } PL.step = PL.step === 6 ? 4 : PL.step - 1; renderPlanner(); return true; }
+  if ('plnext' in t.dataset) { PL.step++; renderPlanner(); return true; }
+  if ('plself' in t.dataset) { go('library'); setTimeout(() => { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); }, 50); return true; }
+  if (t.dataset.plday) { const k = t.dataset.plday; if (PL.days.has(k)) PL.days.delete(k); else PL.days.add(k); renderPlanner(); return true; }
+  if (t.dataset.pllen) { PL.len = t.dataset.pllen; renderPlanner(); return true; }
+  if (t.dataset.pllevel) { PL.level = t.dataset.pllevel; renderPlanner(); return true; }
+  if (t.dataset.plgoal) { PL.goal = t.dataset.plgoal; renderPlanner(); return true; }
+  if (t.dataset.plfocus) { const f = t.dataset.plfocus; if (PL.focus.has(f)) PL.focus.delete(f); else PL.focus.add(f); renderPlanner(); return true; }
+  if ('pltoggle' in t.dataset) { PL.asWeek = !PL.asWeek; t.setAttribute('aria-checked', PL.asWeek); return true; }
+  if ('pledit' in t.dataset) { const plan = plPlan(), first = plDayList()[0][0]; go('library'); setTimeout(() => { LED.on = true; LED.draft = plan; LED.sel = first; renderWeek(); }, 50); return true; }
+  if ('plsave' in t.dataset) {
+    if (PL.asWeek) { Object.assign(WEEK, plPlan()); renderLib(); renderHome(); }
+    go('library'); setTimeout(() => toast(PL.asWeek ? 'Your weekly plan is saved' : 'Plan saved'), 300); return true;
+  }
+  return false;
+}
 
 // ---------------------------------------------------------------- fit 390 x 844 to the window
 function fit() {
