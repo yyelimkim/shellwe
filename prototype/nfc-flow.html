@@ -1359,7 +1359,7 @@ function load(swap) {
   loading.forEach((a) => a.cancel()); loadTimers.forEach(clearTimeout);
   el.classList.add('on');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const START = 120, SWEEP = 520, EACH = 720;
+  const START = 120, SWEEP = 600, EACH = 820;   // ~15% slower than the first pass (520 / 720)
   loading = still ? [] : hexes.map((u, i) => {
     // mostly a top-down sweep, with a little seeded scatter: each hex is nudged ±25ms, and about one in twenty-five "seeds" a little ahead of its row
     const h = HEX[i], r1 = (Math.sin(i * 12.9898) * 43758.5453) % 1, r2 = (Math.sin(i * 78.233) * 12543.123) % 1;
