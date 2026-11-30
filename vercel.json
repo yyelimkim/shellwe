@@ -1,7 +1,20 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/prototype/nfc-flow.html" },
-    { "source": "/assets/nfc/:path*", "destination": "/prototype/assets/nfc/:path*" },
-    { "source": "/assets/rdl/:path*", "destination": "/prototype/assets/rdl/:path*" }
+    {
+      "source": "/",
+      "destination": "/prototype/nfc-flow.html"
+    },
+    {
+      "source": "/nfc",
+      "destination": "/prototype/nfc-flow.html"
+    },
+    {
+      "source": "/assets/nfc/:path*",
+      "destination": "/prototype/assets/nfc/:path*"
+    },
+    {
+      "source": "/assets/rdl/:path*",
+      "destination": "/prototype/assets/rdl/:path*"
+    }
   ]
 }

@@ -1166,7 +1166,10 @@ const STEPS = [
   { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3 },
   { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49 },
 ];
-const state = { step: 0, tipHidden: false, saved: false, signedIn: true };   // return user (app) by default; logging is on for them
+// Entry: an NFC tap opens /nfc (or ?nfc) -> first-time user on the web, starting at the scan screen.
+// Any other way in -> return user in the app, starting on Home.
+const NFC_ENTRY = location.pathname.replace(/\/$/, '').endsWith('/nfc') || new URLSearchParams(location.search).has('nfc');
+const state = { step: 0, tipHidden: false, saved: false, signedIn: !NFC_ENTRY };   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
@@ -1235,7 +1238,7 @@ function show(id) {
 }
 function route() {
   clearTimeout(scanTimer);
-  const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || 'scan';
+  const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || (NFC_ENTRY ? 'scan' : 'home');
   const [name, n] = raw.split('/');
   if (name === 'scan') {
     const s = $('[data-screen="scan"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning');
@@ -1899,6 +1902,7 @@ $('#freshUser').addEventListener('change', (e) => {
   else if (SAVED_WEEK) Object.assign(WEEK, SAVED_WEEK);
   HOME.editing = false; renderLib(); renderHome();
 });
+if (NFC_ENTRY) { $('#signedIn').checked = false; $('#freshUser').checked = true; $('#freshUser').dispatchEvent(new Event('change')); }
 const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
 $('#machineB').addEventListener('change', syncMachineB); syncMachineB();
 // hold to pause the clip
