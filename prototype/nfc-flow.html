@@ -783,6 +783,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
   /* ---------- Routine builder (Figma 80:8952 · 67:7948 · 67:8012 · 82:10232 · 82:9368 · 80:8827 · 80:8850) ---------- */
   [data-screen="planner"] { background: var(--bg); }
+  #plStage { position: absolute; inset: 0; overflow: hidden; }
+  .pl-step { background: var(--bg); }
+  .pl-track { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+  .pl-track .pl-body { position: absolute; inset: 0; background: var(--bg); }
   .pl-step { position: absolute; inset: 0; display: flex; flex-direction: column; }
   .pl-head { position: relative; flex: none; height: 96px; }
   .pl-head .back { position: absolute; left: 6px; top: 46px; width: 44px; height: 44px; display: grid; place-items: center; }
@@ -790,7 +794,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-head h1 { position: absolute; left: 0; right: 0; top: 57px; text-align: center; font-weight: 600; font-size: 17px; line-height: 22px; pointer-events: none; }
   .pl-prog { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
   .pl-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width .35s cubic-bezier(.2,.8,.2,1); }
-  .pl-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 19px 16px 24px; display: flex; flex-direction: column; gap: 32px; }
+  .pl-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 19px 16px 24px; display: flex; flex-direction: column; gap: 40px; }   /* 40 = section gap used on Home, Library, Browse, exercise */
   .pl-body::-webkit-scrollbar { display: none; }
   .pl-foot { flex: none; padding: 12px 16px 32px; display: flex; flex-direction: column; gap: 14px; align-items: center; }
   .pl-foot .btn:disabled { opacity: .35; }
@@ -815,7 +819,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-goal { padding: 0 6px; text-align: center; height: 114px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 22px; transition: background-color .2s; }
   .pl-goal img { width: 30px; height: 30px; }
   .pl-goal[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-  .pl-focus { display: flex; flex-direction: column; gap: 8px; }
+  .pl-focus { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }   /* 16 + 24 = 40 from the goal tiles */
   .pl-focus .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   /* intro */
   .pl-intro .hero { position: absolute; left: 0; top: 0; width: 390px; height: 360px; }
@@ -829,6 +833,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* building */
   .pl-build { background: var(--accent); }
   .pl-build .bg { position: absolute; inset: 0; width: 390px; height: 844px; }
+  /* hexagon + logomark move like the NFC scan screen (same timing and easing; the pulse is scaled to this bigger hexagon so it clears the list) */
+  .pl-build .ring { position: absolute; left: 61px; top: 99px; width: 263px; height: 291px; animation: plPulse 1.4s cubic-bezier(.45,0,.55,1) infinite alternate, turn 7s linear infinite; }
+  .pl-build .mark { position: absolute; left: 175px; top: 229px; width: 37px; height: 33px; animation: mark 1.4s cubic-bezier(.45,0,.55,1) infinite alternate; }
+  @keyframes plPulse { from { scale: 1.18; opacity: .7; } to { scale: 1; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .pl-build .ring, .pl-build .mark { animation: none; } }
   .pl-build .list { position: absolute; left: 16px; top: 440px; width: 358px; display: flex; flex-direction: column; gap: 14px; }
   .pl-build h2 { font-weight: 600; font-size: 24px; line-height: 30px; }
   .pl-build ul { display: flex; flex-direction: column; gap: 14px; padding: 0; margin: 0; }
@@ -839,7 +848,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-build li.done i { background: var(--inverse); border-color: var(--inverse); }
   .pl-build li.done i img { opacity: 1; }
   /* your plan */
-  .pl-plan .pl-scroll { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 150px; }
+  .pl-plan .pl-top { flex: none; }
+  .pl-plan .pl-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 150px; }
   .pl-plan .pl-scroll::-webkit-scrollbar { display: none; }
   .pl-top { background: var(--surface-100); border-radius: 0 0 var(--radius-lg) var(--radius-lg); padding: 111px 16px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; }
   .pl-top .pl-head { position: absolute; left: 0; right: 0; top: 0; }
@@ -850,7 +860,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-facts { display: flex; flex-direction: column; gap: 6px; }
   .pl-facts p { display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
   .pl-facts img { width: 20px; height: 20px; flex: none; }
-  .pl-days-list { padding: 22px 16px 0; display: flex; flex-direction: column; gap: 15px; }
+  .pl-days-list { padding: 40px 16px 0; display: flex; flex-direction: column; gap: 15px; }
   .pl-days-list .cards { display: flex; flex-direction: column; gap: 8px; }
   .pl-save { position: absolute; left: 0; right: 0; bottom: 0; background: var(--bg); padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 12px; }
   .pl-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; font-size: 15px; line-height: 22px; text-align: left; width: 100%; }
@@ -1378,7 +1388,7 @@ function route() {
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
     show(name);
   }
-  else if (name === 'planner') { if (!$('[data-screen="planner"]').classList.contains('on')) PL.step = 0; renderPlanner(); show('planner'); }
+  else if (name === 'planner') { if (!$('[data-screen="planner"]').classList.contains('on') && PL.shown == null) { plReset(); $('#plStage').innerHTML = ''; } if (PL.shown == null) renderPlanner(); show('planner'); }
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
   $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
@@ -2035,10 +2045,18 @@ const PL_GOALS = [
   { k: 'core', name: 'Strong core', icon: 'abs', verb: 'train your core', seq: ['abs', 'legs', 'push', 'pull', 'glutes'] },
 ];
 const PL_FOCUS = { Back: 'pull', Legs: 'legs', Chest: 'push', Shoulders: 'push', Glutes: 'glutes', Abs: 'abs' };
-const PL = { step: 0, from: 'library', days: new Set(['mon', 'wed', 'fri']), len: '45', level: 'Beginner', goal: 'glutes', focus: new Set(), asWeek: true, timer: null };
-const plGoal = () => PL_GOALS.find((g) => g.k === PL.goal);
+const PL = { step: 0, shown: null, from: 'library', days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true, timer: null };
+function plReset() { Object.assign(PL, { step: 0, shown: null, days: new Set(), len: null, level: null, goals: new Set(), focus: new Set(), asWeek: true }); }
+const plGoalList = () => { const l = PL_GOALS.filter((g) => PL.goals.has(g.k)); return l.length ? l : [PL_GOALS[3]]; };
+// several goals: take each goal's routines in turn, so every goal gets a day early in the week
+const plGoal = () => { const l = plGoalList(); if (l.length === 1) return l[0];
+  const seq = []; for (let i = 0; i < 5; i++) l.forEach((g) => seq.push(g.seq[i]));
+  return { name: l.map((g) => g.name.toLowerCase()).join(', '), verb: null, seq }; };
+const plVerb = () => plGoal().verb;
 const plDayList = () => WEEKDAYS.filter((w) => PL.days.has(w[0]));
 const plDays = (n) => n + (n === 1 ? ' day' : ' days');
+const plAnswered = (st) => st === 1 ? PL.days.size > 0 : st === 2 ? !!PL.len : st === 3 ? !!PL.level : st === 4 ? PL.goals.size > 0 : true;
+const isQ = (st) => st >= 1 && st <= 4;
 function plPlan() {
   const lead = [...PL.focus].map((f) => PL_FOCUS[f]);
   const seq = [...new Set([...lead, ...plGoal().seq])], plan = {};
@@ -2051,89 +2069,107 @@ function plHead(title, prog, backLabel) {
   return '<div class="pl-head"><button class="back" data-plback aria-label="' + (backLabel || 'Back') + '"><img src="assets/nfc/icon-back.svg" alt=""></button><h1>' + title + '</h1>' +
     (prog != null ? '<div class="pl-prog" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="' + prog + '"><i style="width:' + (prog * 25) + '%"></i></div>' : '') + '</div>';
 }
-function plQuestion(prog, ph, body, next) {
-  return '<div class="pl-step">' + plHead('Routine builder', prog) + '<div class="pl-body"><div class="pl-ph" aria-hidden="true">' + PH_X + '<span>' + ph + '</span></div>' + body + '</div>' +
-    '<div class="pl-foot"><button class="btn primary" data-plnext' + (next.disabled ? ' disabled' : '') + '>' + (next.label || 'Next') + '</button></div></div>';
-}
-function renderPlanner() {
-  clearTimeout(PL.timer);
-  const st = $('#plStage');
-  if (PL.step === 0) {
-    st.innerHTML = '<div class="pl-step pl-intro"><img class="hero" src="assets/nfc/pl-intro-hero.png" alt=""><img class="masc" src="assets/nfc/br-mascot-search.svg" alt="">' +
-      plHead('Routine builder', null, 'Close') +
-      '<div class="copy"><h2>Shello, Yelim!</h2><p>Answer 4 quick questions and we’ll plan a week of workouts around your goal.</p></div>' +
-      '<div class="pl-foot"><button class="btn primary" data-plnext>Start</button><button class="link" data-plself>I’ll plan it myself</button></div></div>';
-    return;
-  }
-  if (PL.step === 1) {
+// one question's content (slides inside the fixed header + footer)
+function plPane(st) {
+  const ph = (t) => '<div class="pl-ph" aria-hidden="true">' + PH_X + '<span>' + t + '</span></div>';
+  if (st === 1) {
     const days = WEEKDAYS.map(([k, , long]) => { const on = PL.days.has(k);
       return `<button class="wd" data-plday="${k}" aria-pressed="${on}" aria-label="${long}">${long[0]}<span class="hx">${WD_HEX}<img src="assets/nfc/${on ? 'icon-check-ink' : 'icon-plus-subtle'}.svg" alt=""></span></button>`; }).join('');
-    st.innerHTML = plQuestion(1, 'Calendar illustration',
-      `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`,
-      { disabled: !PL.days.size });
-    return;
+    return ph('Calendar illustration') + `<div class="pl-q"><h2>Which days can you train?</h2><p class="sub">You can move days around later.</p><div class="pl-days">${days}</div></div>`;
   }
-  if (PL.step === 2) {
-    st.innerHTML = plQuestion(2, 'Timer illustration',
-      `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
-        `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`, {});
-    return;
-  }
-  if (PL.step === 3) {
-    st.innerHTML = plQuestion(3, 'Level illustration',
-      `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
-        `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`, {});
-    return;
-  }
-  if (PL.step === 4) {
-    st.innerHTML = plQuestion(4, 'Goal illustration',
-      `<div class="pl-q"><h2>What’s your main goal?</h2><div class="pl-goals" role="radiogroup">${PL_GOALS.map((g) =>
-        `<button class="pl-goal" data-plgoal="${g.k}" role="radio" aria-pressed="${PL.goal === g.k}" aria-checked="${PL.goal === g.k}"><img src="assets/nfc/cat-${g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
-      `<div class="pl-focus"><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
-        `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`,
-      { label: 'Build my plan' });
-    return;
-  }
-  if (PL.step === 5) {
-    const days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len);
+  if (st === 2) return ph('Timer illustration') + `<div class="pl-q"><h2>How long is each workout?</h2><div class="pl-opts" role="radiogroup">${PL_LEN.map(([k, t, sub]) =>
+    `<button class="pl-opt" data-pllen="${k}" role="radio" aria-pressed="${PL.len === k}" aria-checked="${PL.len === k}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
+  if (st === 3) return ph('Level illustration') + `<div class="pl-q"><h2>How experienced are you?</h2><div class="pl-opts" role="radiogroup">${PL_LEVEL.map(([t, sub]) =>
+    `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
+  return ph('Goal illustration') + `<div class="pl-q"><h2>What are your goals?</h2><p class="sub">Pick as many as you like.</p><div class="pl-goals" role="group" aria-label="Goals">${PL_GOALS.map((g) =>
+    `<button class="pl-goal" data-plgoal="${g.k}" aria-pressed="${PL.goals.has(g.k)}"><img src="assets/nfc/cat-${g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
+    `<div class="pl-focus"><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
+    `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`;
+}
+function plStepHTML(st) {
+  if (st === 0) return '<div class="pl-step pl-intro"><img class="hero" src="assets/nfc/pl-intro-hero.png" alt=""><img class="masc" src="assets/nfc/br-mascot-search.svg" alt="">' +
+    plHead('Routine builder', null, 'Close') +
+    '<div class="copy"><h2>Shello, Yelim!</h2><p>Answer 4 quick questions and we’ll plan a week of workouts around your goal.</p></div>' +
+    '<div class="pl-foot"><button class="btn primary" data-plnext>Start</button><button class="link" data-plself>I’ll plan it myself</button></div></div>';
+  if (isQ(st)) return '<div class="pl-step pl-qs">' + plHead('Routine builder', st) + `<div class="pl-track"><div class="pl-body">${plPane(st)}</div></div>` +
+    `<div class="pl-foot"><button class="btn primary" data-plnext${plAnswered(st) ? '' : ' disabled'}>${st === 4 ? 'Build my plan' : 'Next'}</button></div></div>`;
+  if (st === 5) {
+    const days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len) || PL_LEN[1];
     const items = [`${plDays(days.length)}: ${days.map((w) => w[1]).join(', ')}`,
-      `${PL.len === '90' ? '90+' : PL.len} min workouts, ${len[2]} each`, `Picking moves to ${plGoal().verb}`,
+      `${PL.len === '90' ? '90+' : len[0]} min workouts, ${len[2]} each`, plVerb() ? `Picking moves to ${plVerb()}` : 'Picking moves for your goals',
       'Checking the machines at ECC Gym', 'Spacing out rest days'];
-    st.innerHTML = '<div class="pl-step pl-build" role="status" aria-live="polite"><img class="bg" src="assets/nfc/pl-building-bg.png" alt="">' +
+    return '<div class="pl-step pl-build" role="status" aria-live="polite"><img class="bg" src="assets/nfc/pl-building-bg.png" alt="">' +
+      '<img class="ring" src="assets/nfc/pl-hex-outline.svg" alt=""><img class="mark" src="assets/nfc/logomark-ink.svg" alt="">' +
       '<div class="list"><h2>Building your week…</h2><ul>' + items.map((t) => `<li><i><img src="assets/nfc/icon-check-white.svg" alt=""></i>${t}</li>`).join('') + '</ul></div></div>';
-    const lis = $$('.pl-build li'); let i = 0;
-    const tick = () => { if (PL.step !== 5) return; if (i < lis.length) { lis[i++].classList.add('done'); PL.timer = setTimeout(tick, 520); } else PL.timer = setTimeout(() => { PL.step = 6; renderPlanner(); }, 600); };
-    PL.timer = setTimeout(tick, 450);
-    return;
   }
-  // 6 · your plan
-  const plan = plPlan(), g = plGoal(), days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len);
+  // 6 · your plan: summary fixed at the top, day cards scroll
+  const plan = plPlan(), g = plGoal(), days = plDayList(), len = PL_LEN.find((x) => x[0] === PL.len) || PL_LEN[1];
   const wk = WEEKDAYS.map(([k, short, long, date]) => `<div class="wd${plan[k] ? ' set' : ''}" aria-label="${long} ${date}${plan[k] ? ': ' + nameOf(plan[k]) : ''}">${short[0]}<span class="hx">${WD_HEX}<b>${date}</b></span></div>`).join('');
   const cards = days.map((w) => { const r = plan[w[0]];
     return `<button class="dcard" data-go="routine/${r}">${cardArt(r)}<span class="nm">${nameOf(r)}</span><span class="sb">${w[2]} plan</span></button>`; }).join('');
-  st.innerHTML = '<div class="pl-step pl-plan"><div class="pl-scroll"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
+  return '<div class="pl-step pl-plan"><div class="pl-top">' + plHead('Your routine', null) + `<div class="wk2">${wk}</div>` +
     `<div class="pl-facts"><p><img src="assets/nfc/icon-calendar-muted.svg" alt="">${plDays(days.length)} a week</p>` +
     `<p><img src="assets/nfc/icon-clock-muted.svg" alt="">${len[1]}, ${len[2]} a day</p>` +
-    `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level}</p><p><img src="assets/nfc/icon-target-muted.svg" alt="">Goal: ${g.name.toLowerCase()}</p></div></div>` +
-    `<div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb}?</p><button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>` +
+    `<p><img src="assets/nfc/icon-level.svg" alt="">${PL.level || 'Beginner'}</p><p><img src="assets/nfc/icon-target-muted.svg" alt="">${g.verb ? 'Goal' : 'Goals'}: ${g.name.toLowerCase()}</p></div></div>` +
+    `<div class="pl-scroll"><div class="pl-days-list"><div class="h-row"><p class="h-title">Shell we ${g.verb || 'get started'}?</p><button class="edit-pl" data-pledit>Edit plan<img src="assets/nfc/icon-square-pen-muted.svg" alt="" width="17" height="17"></button></div>` +
     `<div class="cards">${cards}</div></div></div>` +
     `<div class="pl-save"><button class="pl-toggle" role="switch" aria-checked="${PL.asWeek}" data-pltoggle>Make this my weekly plan<i></i></button>` +
     '<button class="btn primary" data-plsave>Save plan</button></div></div>';
+}
+const PL_EASE = 'cubic-bezier(.2,.8,.2,1)';
+function plSlide(oldEl, newEl, dir) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!oldEl || !dir || reduce) { if (oldEl) oldEl.remove(); return; }
+  oldEl.style.pointerEvents = 'none';
+  newEl.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'translateX(0)' }], { duration: 420, easing: PL_EASE });
+  oldEl.animate([{ transform: 'translateX(0)', opacity: 1 }, { transform: `translateX(${-dir * 30}%)`, opacity: 0 }], { duration: 420, easing: PL_EASE, fill: 'forwards' })
+    .finished.then(() => oldEl.remove());
+}
+// re-render the current step; dir: 1 = forward, -1 = back, 0 = in place (an answer changed)
+function renderPlanner(dir = 0) {
+  clearTimeout(PL.timer);
+  const st = $('#plStage'), prev = PL.shown, cur = PL.step;
+  const tmp = document.createElement('div');
+  if (dir === 0 && prev === cur && isQ(cur) && st.querySelector('.pl-qs')) {
+    // same question: just refresh its contents and the button
+    const body = st.querySelector('.pl-qs .pl-body'), y = body.scrollTop;
+    body.innerHTML = plPane(cur); body.scrollTop = y;
+    const nx = st.querySelector('.pl-qs [data-plnext]'); nx.disabled = !plAnswered(cur);
+  } else if (isQ(prev) && isQ(cur) && st.querySelector('.pl-qs')) {
+    // question to question: header and footer stay, the progress bar grows, the content slides
+    const qs = st.querySelector('.pl-qs'), track = qs.querySelector('.pl-track'), old = track.querySelector('.pl-body:last-child');
+    tmp.innerHTML = `<div class="pl-body">${plPane(cur)}</div>`; const nb = tmp.firstChild; track.appendChild(nb);
+    qs.querySelector('.pl-prog i').style.width = cur * 25 + '%'; qs.querySelector('.pl-prog').setAttribute('aria-valuenow', cur);
+    const nx = qs.querySelector('[data-plnext]'); nx.disabled = !plAnswered(cur); nx.textContent = cur === 4 ? 'Build my plan' : 'Next';
+    plSlide(old, nb, dir);
+  } else {
+    // whole screen slides
+    const old = st.querySelector('.pl-step:last-child');
+    tmp.innerHTML = plStepHTML(cur); const ns = tmp.firstChild; st.appendChild(ns);
+    if (isQ(cur) && !isQ(prev)) { const bar = ns.querySelector('.pl-prog i'); if (bar) { bar.style.transition = 'none'; bar.style.width = (dir < 0 ? cur : cur - 1) * 25 + '%'; void bar.offsetWidth; bar.style.transition = ''; bar.style.width = cur * 25 + '%'; } }
+    plSlide(old, ns, prev == null ? 0 : dir);
+  }
+  PL.shown = cur;
+  if (cur === 5) {
+    const lis = [...st.querySelectorAll('.pl-step:last-child .pl-build li, .pl-build li')].filter((l, i, a) => a.indexOf(l) === i); let i = 0;
+    const tick = () => { if (PL.step !== 5) return; if (i < lis.length) { lis[i++].classList.add('done'); PL.timer = setTimeout(tick, 520); } else PL.timer = setTimeout(() => { PL.step = 6; renderPlanner(1); }, 700); };
+    PL.timer = setTimeout(tick, 600);
+  }
 }
 function plannerClick(t) {
   if ('planner' in t.dataset) {
     const cur = $('.screen.on') && $('.screen.on').dataset.screen; PL.from = cur === 'home' ? 'home' : 'library';
     if (LED.on) { LED.on = false; LED.draft = null; }
-    PL.step = 0; go('planner'); return true;
+    plReset(); $('#plStage').innerHTML = ''; go('planner'); return true;
   }
   if (!t.closest('[data-screen="planner"]')) return false;
-  if ('plback' in t.dataset) { if (PL.step === 0) { go(PL.from); return true; } PL.step = PL.step === 6 ? 4 : PL.step - 1; renderPlanner(); return true; }
-  if ('plnext' in t.dataset) { PL.step++; renderPlanner(); return true; }
+  if ('plback' in t.dataset) { if (PL.step === 0) { go(PL.from); return true; } PL.step = PL.step === 6 ? 4 : PL.step - 1; renderPlanner(-1); return true; }
+  if ('plnext' in t.dataset) { if (!plAnswered(PL.step)) return true; PL.step++; renderPlanner(1); return true; }
   if ('plself' in t.dataset) { go('library'); setTimeout(() => { LED.on = true; LED.draft = { ...WEEK }; LED.sel = LIB.sel || HOME.today; renderWeek(); }, 50); return true; }
   if (t.dataset.plday) { const k = t.dataset.plday; if (PL.days.has(k)) PL.days.delete(k); else PL.days.add(k); renderPlanner(); return true; }
   if (t.dataset.pllen) { PL.len = t.dataset.pllen; renderPlanner(); return true; }
   if (t.dataset.pllevel) { PL.level = t.dataset.pllevel; renderPlanner(); return true; }
-  if (t.dataset.plgoal) { PL.goal = t.dataset.plgoal; renderPlanner(); return true; }
+  if (t.dataset.plgoal) { const k = t.dataset.plgoal; if (PL.goals.has(k)) PL.goals.delete(k); else PL.goals.add(k); renderPlanner(); return true; }
   if (t.dataset.plfocus) { const f = t.dataset.plfocus; if (PL.focus.has(f)) PL.focus.delete(f); else PL.focus.add(f); renderPlanner(); return true; }
   if ('pltoggle' in t.dataset) { PL.asWeek = !PL.asWeek; t.setAttribute('aria-checked', PL.asWeek); return true; }
   if ('pledit' in t.dataset) { const plan = plPlan(), first = plDayList()[0][0]; go('library'); setTimeout(() => { LED.on = true; LED.draft = plan; LED.sel = first; renderWeek(); }, 50); return true; }
