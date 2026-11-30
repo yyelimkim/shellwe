@@ -819,6 +819,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .pl-goal { padding: 0 6px; text-align: center; height: 114px; border-radius: var(--radius-md); background: var(--surface-100); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; line-height: 22px; transition: background-color .2s; }
   .pl-goal img { width: 30px; height: 30px; }
   .pl-goal[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+  .pl-focus[hidden] { display: none; }
   .pl-focus { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }   /* 16 + 24 = 40 from the goal tiles */
   .pl-focus .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   /* intro */
@@ -2083,7 +2084,7 @@ function plPane(st) {
     `<button class="pl-opt" data-pllevel="${t}" role="radio" aria-pressed="${PL.level === t}" aria-checked="${PL.level === t}"><b>${t}</b><span>${sub}</span><i></i></button>`).join('')}</div></div>`;
   return ph('Goal illustration') + `<div class="pl-q"><h2>What are your goals?</h2><p class="sub">Pick as many as you like.</p><div class="pl-goals" role="group" aria-label="Goals">${PL_GOALS.map((g) =>
     `<button class="pl-goal" data-plgoal="${g.k}" aria-pressed="${PL.goals.has(g.k)}"><img src="assets/nfc/cat-${g.icon}.svg" alt="">${g.name}</button>`).join('')}</div>` +
-    `<div class="pl-focus"><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
+    `<div class="pl-focus"${PL.goals.size ? '' : ' hidden'}><p class="label">Any muscles to focus on? (optional)</p><div class="chips">${Object.keys(PL_FOCUS).map((f) =>
     `<button class="chip" data-plfocus="${f}" aria-pressed="${PL.focus.has(f)}">${f}</button>`).join('')}</div></div></div>`;
 }
 function plStepHTML(st) {
@@ -2169,7 +2170,15 @@ function plannerClick(t) {
   if (t.dataset.plday) { const k = t.dataset.plday; if (PL.days.has(k)) PL.days.delete(k); else PL.days.add(k); renderPlanner(); return true; }
   if (t.dataset.pllen) { PL.len = t.dataset.pllen; renderPlanner(); return true; }
   if (t.dataset.pllevel) { PL.level = t.dataset.pllevel; renderPlanner(); return true; }
-  if (t.dataset.plgoal) { const k = t.dataset.plgoal; if (PL.goals.has(k)) PL.goals.delete(k); else PL.goals.add(k); renderPlanner(); return true; }
+  if (t.dataset.plgoal) {
+    const k = t.dataset.plgoal, had = PL.goals.size; if (PL.goals.has(k)) PL.goals.delete(k); else PL.goals.add(k); renderPlanner();
+    if (!had && PL.goals.size) {   // first goal picked: reveal the focus chips and bring them into view
+      const b = $('.pl-qs .pl-body'), f = b.querySelector('.pl-focus');
+      f.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 360, easing: PL_EASE });
+      b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' });
+    }
+    return true;
+  }
   if (t.dataset.plfocus) { const f = t.dataset.plfocus; if (PL.focus.has(f)) PL.focus.delete(f); else PL.focus.add(f); renderPlanner(); return true; }
   if ('pltoggle' in t.dataset) { PL.asWeek = !PL.asWeek; t.setAttribute('aria-checked', PL.asWeek); return true; }
   if ('pledit' in t.dataset) { const plan = plPlan(), first = plDayList()[0][0]; go('library'); setTimeout(() => { LED.on = true; LED.draft = plan; LED.sel = first; renderWeek(); }, 50); return true; }
