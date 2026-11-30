@@ -218,6 +218,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* the screen behind the scroller is the hero colour on its top half (white below), and the scrolled content is white from the hero down,
      so the rubber-band gap at the top shows the hero colour and the one at the bottom shows white */
   [data-screen="home"], [data-screen="library"] { background: linear-gradient(var(--accent) 50%, var(--bg) 50%); }
+  /* Browse: lime gradient + halftone tinge across the top (Figma 82:9745 + 82:9743, baked at 2x); lime shows in the pull-down overscroll */
+  [data-screen="machines"] { background: linear-gradient(var(--accent) 50%, var(--bg) 50%); }
+  [data-screen="machines"] .h-scroll { background: linear-gradient(var(--bg), var(--bg)) 0 0 / 100% 100% no-repeat local; }
+  .br-tinge { position: absolute; left: 0; top: 0; width: 390px; height: 130px; pointer-events: none; }
   [data-screen="routine"] { background: linear-gradient(var(--over, var(--accent)) 50%, var(--bg) 50%); }
   #h2Scroll { background: linear-gradient(var(--bg), var(--bg)) 0 300px / 100% 100% no-repeat local; }
   #libScroll { background: linear-gradient(var(--bg), var(--bg)) 0 213px / 100% 100% no-repeat local; }
@@ -946,7 +950,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
     <!-- Browse (Figma Shell We 7:960 default · 7:1056 searching · 18:2387 results · 18:2427 nothing found) -->
     <section class="screen" data-screen="machines" aria-label="Browse">
-      <div class="abs h-scroll"><div class="abs time">9:41</div>
+      <div class="abs h-scroll"><img class="br-tinge" src="assets/nfc/br-tinge.png" alt=""><div class="abs time">9:41</div>
         <div class="br-col">
           <div class="br-head">
             <h1 class="br-title">Browse</h1>
