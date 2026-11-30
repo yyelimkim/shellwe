@@ -2032,7 +2032,7 @@ document.addEventListener('click', (e) => {
     if (!$('#machineB').checked) { go('exercise'); return; }
     $$('.card').forEach((c) => c.setAttribute('aria-pressed', c === t)); $('.start-b').disabled = false; return;
   }
-  if ('tagged' in t.dataset) { state.pl = null; state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('story/1'); return; }   // in-app tag: return user, straight into the guide
+  if ('tagged' in t.dataset) { state.pl = null; state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('scan'); return; }   // in-app tag: return user, same flow as a first-time tap (scan, machine page, guide)
   if (t.dataset.go) { go(t.dataset.go); return; }
   if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
