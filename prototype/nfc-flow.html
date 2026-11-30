@@ -1253,7 +1253,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <!-- Routine (Figma 734:978) -->
     <section class="screen" data-screen="routine" aria-label="Pull Day">
       <div class="abs r-scroll">
-        <div class="r-hero"><img id="rtHero" src="assets/nfc/routine-hero.jpg" alt=""><span class="r-used" id="rtUsed" hidden></span></div>
+        <div class="r-hero"><img id="rtHero" src="assets/nfc/hero-pull.png?v=2x" alt=""><span class="r-used" id="rtUsed" hidden></span></div>
         <div class="r-body">
           <div class="r-top"><div><h1 id="rtTitle">Pull Day</h1><p class="caption" id="rtMeta" style="font-size:14px;line-height:18px;color:var(--ink-muted)">4 workouts · ~25 min</p></div>
             <button data-plstart aria-label="Start Pull Day"><img src="assets/nfc/icon-play-circle.svg?v=s" alt="" width="52" height="52"></button></div>
@@ -1769,7 +1769,7 @@ function nextPlanned(from) {
 }
 const WD_HEX = '<svg viewBox="0 0 44.8 49.2" aria-hidden="true"><path d="M18.26 1.11c2.56-1.48 5.72-1.48 8.28 0l14.13 8.15c2.56 1.48 4.14 4.21 4.14 7.17v16.31c0 2.96-1.58 5.69-4.14 7.17l-14.13 8.16c-2.56 1.48-5.72 1.48-8.28 0L4.14 39.91C1.58 38.43 0 35.7 0 32.74V16.43c0-2.96 1.58-5.69 4.14-7.17L18.26 1.11Z"/></svg>';
 const countOf = (key) => { const d = dayOf(key); return d ? d.items.length + (d.more ? 1 : 0) + (ROUT.extra[key] || []).length : 0; };
-const coverOf = (key) => key.startsWith('c-') ? (dayOf(key) || {}).cover : key === 'pull' ? 'assets/nfc/routine-hero.jpg' : 'assets/nfc/' + HOME_DAYS[key].art + '?v=2x';
+const coverOf = (key) => key.startsWith('c-') ? (dayOf(key) || {}).cover : 'assets/nfc/' + HOME_DAYS[key].art + '?v=2x';   // every day, Pull too, uses its mascot art on lime
 const daysFor = (key) => WEEKDAYS.filter((w) => WEEK[w[0]] === key).map((w) => w[2]);
 const plannedFor = (key) => { const ds = daysFor(key); return ds.length ? 'Planned for ' + (ds.length > 1 ? ds.slice(0, -1).join(', ') + ' and ' + ds[ds.length - 1] : ds[0]) : ''; };
 const LIB = { sel: null };
@@ -2033,7 +2033,7 @@ function renderRoutine() {
   $('#rtHero').src = d.cover || coverOf(ROUT.key);
   const pf = plannedFor(ROUT.key); $('#rtUsed').textContent = pf; $('#rtUsed').hidden = !pf;
   $('#rtTitle').textContent = d.name; $('#rtBarT').textContent = d.name;
-  $('[data-screen="routine"]').classList.toggle('rt-lime', ROUT.key !== 'pull' && !d.cover);
+  $('[data-screen="routine"]').classList.toggle('rt-lime', !d.cover);
   $('#rtMeta').textContent = `${names.length} exercises`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
