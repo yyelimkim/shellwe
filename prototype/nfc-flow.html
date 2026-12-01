@@ -1721,7 +1721,7 @@ function renderStory() {
     set(Math.max(-1, Math.min(1, dy)) * -16, Math.max(-1, Math.min(1, dx)) * 16); };
   const open = () => {
     if (scr.classList.contains('opening')) return; st.classList.remove('drag'); scr.classList.add('opening'); set(0, 0);
-    const next = NFC_EX && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // a machine's sticker goes straight to its exercise; otherwise the machine page
+    const next = NFC_EX && NFC_EX !== 'rdl' && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // the Smith Machine sticker (/deadlift) opens the machine page to pick an exercise; leg press and lat pulldown go straight to theirs
     // seamless hand-off: as the sticker grows, the next page settles in underneath (from a slight zoom-out) while the splash fades away
     const nx = $(`[data-screen="${next}"]`);
     setTimeout(() => { nx.classList.add('under'); void nx.offsetWidth; nx.classList.add('in'); scr.classList.add('fadeout'); }, 160);
