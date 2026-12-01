@@ -136,7 +136,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* press: the sticker sinks in a little under the finger */
   .s-scan .sticker.press .tilt { --ss: .93; transition: transform .14s cubic-bezier(.3,0,.4,1); }
   /* release: it grows big about its centre and fades, while the next page settles in underneath */
-  .s-scan.opening .sticker .float { transform-origin: 50% 50%; transform: scale(5); opacity: 0; transition: transform .62s cubic-bezier(.55,0,.3,1), opacity .4s ease .16s; }
+  .s-scan.opening .sticker .float { transform-origin: 50% 50%; animation: stGrow .62s cubic-bezier(.55,0,.3,1) forwards; }
+  @keyframes stGrow { 0% { transform: scale(1); opacity: 1; } 25% { opacity: 1; } 90%, 100% { transform: scale(5); opacity: 0; } }
   .s-scan.opening .sticker .shadow { transition: opacity .2s; opacity: 0; }
   .s-scan.opening .nm, .s-scan.opening .sub { transition: opacity .25s ease; opacity: 0; }
   .s-scan.opening { z-index: 3; }
@@ -466,10 +467,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .hv-sug img { position: absolute; left: 17.67%; top: -31.69%; width: 112.98%; height: 140.51%; max-width: none; pointer-events: none; }
   .hv-sug::after { content: ""; position: absolute; inset: 0; background: linear-gradient(270deg, rgba(242,242,242,0) 51.955%, var(--surface-100) 91.902%); }
   .hv-sug > span, .hv-sug > b { position: relative; z-index: 1; }
-  .hv-tile.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
+  .hv-tile.photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--ink) 0%, transparent) 30%, color-mix(in srgb, var(--ink) 88%, transparent)); }
   .hv-tile.photo .tx { z-index: 1; }
-  .hv-tile.photo .tx b { color: #fff; }
-  .hv-tile.photo .tx .label { color: rgba(255,255,255,.72); }
+  .hv-tile.photo .tx b { color: var(--on-inverse); }
+  .hv-tile.photo .tx .label { color: var(--on-stage-muted); }
 
 
   /* ---------- Browse, mid-fi (Figma Shell We 7:960 · 7:1056 · 18:2387 · 18:2427 · 18:2747) ---------- */
@@ -513,10 +514,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .br-feat .tx { position: absolute; left: 16px; bottom: 14px; display: flex; flex-direction: column; }
   .br-feat .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
   /* workouts tab: a photo, so the same dark fade and white text as the other photo tiles */
-  .br-feat:not(.gym)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
+  .br-feat:not(.gym)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--ink) 0%, transparent) 30%, color-mix(in srgb, var(--ink) 88%, transparent)); }
   .br-feat:not(.gym) .tx { z-index: 1; }
-  .br-feat:not(.gym) .tx b { color: #fff; }
-  .br-feat:not(.gym) .tx .label { color: rgba(255,255,255,.72); }
+  .br-feat:not(.gym) .tx b { color: var(--on-inverse); }
+  .br-feat:not(.gym) .tx .label { color: var(--on-stage-muted); }
   .br-feat.gym { height: 154px; background: var(--accent); }   /* Figma 75:8598: lime card, photo + halftone art baked at 2x */
   .br-feat.gym .tx { left: 19px; bottom: 17px; width: 143px; }
   .br-feat.gym .tx b { color: var(--on-accent); }
