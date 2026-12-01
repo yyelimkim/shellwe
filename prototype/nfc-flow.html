@@ -1472,9 +1472,9 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const STEPS = [
   { tip: 'Set the bar at mid-thigh. Feet hip-width apart, knees soft.', clip: 'assets/rdl/step-1', dur: 5.9 },
   { tip: 'Pull your shoulders back and down before you start.', clip: 'assets/rdl/step-2', dur: 4.0 },
-  { tip: 'Push your hips back with a flat back. Keep your neck in line.', clip: 'assets/rdl/step-3', dur: 5.96 },
-  { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3 },
-  { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49 },
+  { tip: 'Push your hips back with a flat back. Keep your neck in line.', clip: 'assets/rdl/step-3', dur: 5.96, up: 110 },
+  { tip: 'Arms hang straight. Slide the bar down close to your legs.', clip: 'assets/rdl/step-4', dur: 3.3, up: 110 },
+  { tip: 'Lower to mid-shin, then squeeze your glutes to stand up.', clip: 'assets/rdl/step-5', dur: 6.49, up: 110 },
 ];
 // one NFC flow per machine sticker: /deadlift, /legpress, /latpulldown (or ?nfc=<key>) -- each swaps in its own exercise
 const EX = {"rdl": {"name": "Romanian Deadlifts", "one": "a Romanian Deadlift", "machine": "Smith Machine", "cap": "Smith Machine, Dumbbell", "equip": "Smith Machine or Dumbbells", "level": "Beginner", "focus": ["Quads", "Glutes", "Hamstrings"], "on": "Glutes", "hero": "assets/nfc/card-rdl.jpg", "fit": false, "scan": "assets/nfc/smith-render.png", "where": "on the Smith Machine"}, "legpress": {"name": "Leg Press", "one": "a Leg Press", "machine": "Leg Press", "cap": "Leg Press Machine", "equip": "Leg Press Machine", "level": "Beginner", "focus": ["Quads", "Glutes", "Hamstrings"], "on": "Quads", "hero": "assets/nfc/card-legpress.jpg", "fit": true, "scan": "assets/nfc/card-legpress.jpg", "where": "on the Leg Press machine"}, "latpulldown": {"name": "Lat Pulldown", "one": "a Lat Pulldown", "machine": "Lat Pulldown Machine", "cap": "Lat Pulldown Machine", "equip": "Lat Pulldown Machine", "level": "Beginner", "focus": ["Lats", "Biceps", "Upper back"], "on": "Lats", "hero": "assets/nfc/card-latpulldown.jpg", "fit": true, "pos": "50% 85%", "scan": "assets/nfc/card-latpulldown.jpg", "where": "on the Lat Pulldown machine"}};
