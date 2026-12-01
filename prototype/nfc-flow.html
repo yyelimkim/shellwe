@@ -180,6 +180,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* ---------- 5 · story (Figma 822:1957) ---------- */
   .s-story { background: #000; color: #fff; }
   .s-story .clip video, .s-story .clip img { transition: opacity .18s ease; }
+  .s-story .clip.fitw video { object-fit: contain; }   /* short screens: the whole video shows; its sides continue its edge colours */
+  .s-story .clip.fitw { background-size: 50% 100%, 50% 100%; background-position: left top, right top; background-repeat: no-repeat; }
   .s-story .clip img.still { width: 100%; height: 100%; object-fit: cover; }   /* still render for a guide with no video yet */
   .hero img.pic.fit { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }   /* exercise pages whose photo isn't the Smith render */
   .s-scan .art.photo { object-fit: cover; filter: grayscale(1); }
@@ -1604,11 +1606,27 @@ function renderStory() {
     v.setAttribute('playsinline', ''); v.setAttribute('aria-label', `Step ${i + 1} clip`);
     if (v.dataset.clip !== s.clip) { v.dataset.clip = s.clip; v.poster = s.clip + '.jpg'; v.src = s.clip + '.mp4'; }
     body.querySelector('.clip').appendChild(v);
-    v.muted = !state.sound; v.play().catch(() => {});
+    v.muted = !state.sound; v.play().catch(() => {}); requestAnimationFrame(fitStoryVideo);
   }
   if (state.sound) syncSound();
 }
 let storyVideo = null;
+const edgeCv = document.createElement('canvas'), edgeCx = edgeCv.getContext('2d', { willReadFrequently: true }); edgeCv.width = 8; edgeCv.height = 24;
+function fitStoryVideo() {
+  const clip = $('#storyBody .clip'), v = clip && clip.querySelector('video'); if (!clip || !v) return;
+  const wide = clip.clientWidth / Math.max(1, clip.clientHeight) > (v.videoWidth || 9) / (v.videoHeight || 16) + .005;
+  clip.classList.toggle('fitw', wide);
+  if (!wide || !v.videoWidth) { clip.style.backgroundImage = ''; return; }
+  try {
+    edgeCx.drawImage(v, 0, 0, 8, 24); const d = edgeCx.getImageData(0, 0, 8, 24).data, L = [], R = [];
+    for (let y = 0; y < 24; y++) { const l = (y * 8) * 4, r = (y * 8 + 7) * 4, pc = (y / 23 * 100).toFixed(1) + '%';
+      L.push(`rgb(${d[l]},${d[l + 1]},${d[l + 2]}) ${pc}`); R.push(`rgb(${d[r]},${d[r + 1]},${d[r + 2]}) ${pc}`); }
+    clip.style.backgroundImage = `linear-gradient(${L.join(',')}), linear-gradient(${R.join(',')})`;
+  } catch (e) {}
+}
+['loadeddata', 'seeked', 'play'].forEach((ev) => document.addEventListener(ev, (e) => { if (e.target === storyVideo) fitStoryVideo(); }, true));
+setInterval(() => { if (storyVideo && !storyVideo.paused && document.querySelector('#storyBody .clip.fitw')) fitStoryVideo(); }, 900);   // the frame changes: keep the sides in step
+addEventListener('resize', () => setTimeout(fitStoryVideo, 50));
 function primeGuideVideo() {   // runs inside a tap: the shared player gets the first clip and permission to play with sound
   const s0 = STEPS[0]; if (CAPTURE || !s0 || !s0.clip) return;
   const v = storyVideo || (storyVideo = Object.assign(document.createElement('video'), { autoplay: true, loop: true, muted: true, playsInline: true }));
@@ -2535,7 +2553,7 @@ function fit() {
   const small = innerWidth <= 500, d = $('#device'), w = $('.stage-wrap');
   const ph = $('#phone');
   const CUTD = 40 * 852 / 844, FULL = 852 - CUTD;                 // device height that shows once the status band is trimmed
-  if (small && innerHeight / innerWidth < FULL / 393) {   // a browser tab (its bars take height): fit the whole design to the height, centred; the sides take the screen's edge colours
+  if (false) {   // (retired) whole-screen letterbox for browser tabs -- only the guide video is fitted now, see fitStoryVideo   // a browser tab (its bars take height): fit the whole design to the height, centred; the sides take the screen's edge colours
     const s = innerHeight / FULL;
     ph.style.top = `${-CUTD}px`; ph.style.setProperty('--dy', '0px'); ph.style.setProperty('--dyn', '0');
     Object.assign(d.style, { transform: `scale(${s})`, transformOrigin: '0 0', margin: `0 0 0 ${(innerWidth - 393 * s) / 2}px`, height: `${FULL}px` });
