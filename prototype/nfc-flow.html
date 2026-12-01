@@ -1019,8 +1019,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
           <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="dome"/>
           <feDiffuseLighting in="dome" surfaceScale="7" diffuseConstant="1.12" lighting-color="#fff" result="shade"><feDistantLight id="epoxyKey" azimuth="225" elevation="62"/></feDiffuseLighting>
           <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>
-          <feSpecularLighting in="dome" surfaceScale="7" specularConstant=".95" specularExponent="26" lighting-color="#fff" result="spec"><fePointLight id="epoxyLight" x="110" y="70" z="260"/></feSpecularLighting>
-          <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+          <feSpecularLighting in="dome" surfaceScale="7" specularConstant="1.1" specularExponent="18" lighting-color="#fff" result="spec"><fePointLight id="epoxyLight" x="110" y="70" z="140"/></feSpecularLighting>
+          <feMorphology in="SourceAlpha" operator="erode" radius="13" result="inner"/>
+          <feComposite in="SourceAlpha" in2="inner" operator="out" result="band"/>
+          <feGaussianBlur in="band" stdDeviation="4" result="bandSoft"/>
+          <feComposite in="spec" in2="bandSoft" operator="in" result="specIn"/>
           <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="out"/>
           <feComposite in="out" in2="SourceAlpha" operator="in"/>
         </filter></svg>
