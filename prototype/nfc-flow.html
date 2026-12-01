@@ -2403,8 +2403,11 @@ if (!CAPTURE) { tickClock(); setInterval(tickClock, 15000); }
 const gutter = (() => {
   const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true }), imgs = new Map();
   const parse = (c) => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
-  const grad = (bi, t, h) => {   // vertical linear-gradient at fraction t of the element (to bottom / 180deg only)
-    const m = bi.match(/linear-gradient\((.*)\)$/); if (!m) return null; let body = m[1].trim();
+  const layersOf = (bi) => { const out = []; let depth = 0, start = 0; for (let i = 0; i < bi.length; i++) { const c = bi[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === ',' && !depth) { out.push(bi.slice(start, i).trim()); start = i + 1; } } out.push(bi.slice(start).trim()); return out; };
+  const grad = (bi, t, h, fx, w) => {   // a vertical linear-gradient, or an "ellipse W% H% at X% Y%" radial one, at a point of the element
+    const rm = bi.match(/^radial-gradient\(ellipse ([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%,(.*)\)$/);
+    if (rm) { const [, rx, ry, cx0, cy0, rest] = rm; const d = Math.hypot((fx - cx0 / 100) * w / (rx / 100 * w), (t - cy0 / 100) * h / (ry / 100 * h)); return grad('linear-gradient(' + rest + ')', d, 1, 0, 1); }
+    const m = bi.match(/^linear-gradient\((.*)\)$/); if (!m) return null; let body = m[1].trim();
     if (/^(to |\d)/.test(body)) { if (!/^(to bottom|180deg)/.test(body)) return null; body = body.replace(/^[^,]+,/, ''); }
     const stops = [...body.matchAll(/(rgba?\([^)]*\))\s*([\d.]+)(%|px)?/g)].map((x) => [parse(x[1]), x[3] === 'px' ? +x[2] / h : +x[2] / 100]);
     const plain = [...body.matchAll(/rgba?\([^)]*\)/g)].map((x) => parse(x[0]));
@@ -2427,7 +2430,7 @@ const gutter = (() => {
       const cs = getComputedStyle(el), op = +cs.opacity; if (op === 0) continue;
       const layers = [];
       if (el.tagName === 'IMG' || el.tagName === 'VIDEO') { const c = pix(el, x, y); if (c) layers.push(c); }
-      if (cs.backgroundImage && cs.backgroundImage !== 'none') { const r = el.getBoundingClientRect(); const c = grad(cs.backgroundImage, (y - r.top) / r.height, r.height); if (c) layers.push(c); }
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') { const r = el.getBoundingClientRect(); for (const g of layersOf(cs.backgroundImage)) { const c = grad(g, (y - r.top) / r.height, r.height, (x - r.left) / r.width, r.width); if (c) layers.push(c); } }
       layers.push(parse(cs.backgroundColor));
       for (const c of layers) { const a = c[3] * op; for (let j = 0; j < 3; j++) acc[j] += c[j] * a * (1 - acc[3]); acc[3] += a * (1 - acc[3]); }
       if (acc[3] > .985) break;
