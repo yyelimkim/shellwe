@@ -618,6 +618,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-app .name, .s-app .why { translate: 0 calc(var(--dyn, 0) * 1px); }
   /* the guest's "Remember your weights?" sheet stays on the real bottom edge even though that page can scroll */
   [data-screen="after-guest"] > .sheet, [data-screen="after-guest"] > .scrim { position: fixed; }
+  [data-screen="after-guest"] > .scrim { z-index: 5; } [data-screen="after-guest"] > .sheet { z-index: 6; }   /* above the pinned Start button and its white fade */
   /* end card on a short screen: the hexagon shrinks a little and lifts so the text and buttons keep their room */
   .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 450); translate: 0 calc(var(--dyn, 0) * .2px); }
   /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
