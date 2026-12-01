@@ -1595,7 +1595,7 @@ function renderStory() {
     <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/pl-intro-mascot.svg" alt=""></button>
     <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
   if (!CAPTURE && !s.clip) { if (storyVideo) { storyVideo.pause(); storyVideo.remove(); }
-    body.querySelector('.clip').innerHTML = `<img class="still" src="${s.img}" alt="">`; body.querySelector('[data-sound]')?.setAttribute('hidden', ''); }
+    body.querySelector('.clip').innerHTML = `<img class="still" src="${s.img}" alt="">`; const sb = body.querySelector('[data-sound]'); if (sb) sb.style.display = 'none'; }   // no clip, no sound to turn on
   else if (!CAPTURE) {
     const v = storyVideo || (storyVideo = Object.assign(document.createElement('video'), { autoplay: true, loop: true, muted: true, playsInline: true }));
     v.setAttribute('playsinline', ''); v.setAttribute('aria-label', `Step ${i + 1} clip`);
