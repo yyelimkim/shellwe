@@ -1479,6 +1479,7 @@ function show(id) {
 }
 function route() {
   clearTimeout(scanTimer);
+  { const sv = $('#storyBody video'); if (sv && !location.hash.startsWith('#story')) { sv.pause(); sv.muted = true; } }   // leaving the guide: no sound carries over
   const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || (NFC_ENTRY ? 'scan' : 'home');
   const [name, n] = raw.split('/');
   if (name === 'scan') {
@@ -1544,18 +1545,28 @@ function renderStory() {
   const body = $('#storyBody');
   body.className = state.tipHidden ? 'tip-hidden' : '';
   body.innerHTML = `
-    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay muted loop playsinline aria-label="Step ${i + 1} clip"></video>`}</div>
+    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay ${state.sound ? '' : 'muted '}loop playsinline aria-label="Step ${i + 1} clip"></video>`}</div>
     <div class="abs top"></div>
     <div class="abs time">9:41</div>
     <div class="abs progress" style="--dur:${s.dur}s">${STEPS.map((_, k) => k < i ? '<i class="done"></i>' : k === i ? '<i class="now"><b></b></i>' : '<i></i>').join('')}</div>
     <p class="abs count">${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}</p>
     <div class="abs fade"></div>
     <div class="tapzones"><button aria-label="Previous step" data-step="-1"></button><button aria-label="Next step" data-step="1"></button></div>
+    <button class="hit" style="left:296px;top:56px" data-sound aria-pressed="${!!state.sound}" aria-label="${state.sound ? 'Sound on. Tap to mute' : 'Sound off. Tap to turn on'}"><img src="assets/nfc/icon-volume-${state.sound ? 'on' : 'off'}-light.svg" alt=""></button>
     <button class="hit" style="left:340px;top:56px" data-exit aria-label="Close"><img src="assets/nfc/icon-close-light.svg" alt=""></button>
     <p class="abs cap">${plCap()}</p>
     <p class="abs ex">${plName()}</p>
     <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/pl-intro-mascot.svg" alt=""></button>
     <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
+  if (state.sound) syncSound();
+}
+// guide sound: off by default (autoplay needs muted); the speaker button turns the video's own soundtrack on, and it stays on for the next steps
+function syncSound() {
+  const v = $('#storyBody video'), b = $('#storyBody [data-sound]'); if (!v || !b) return;
+  v.muted = !state.sound;
+  if (state.sound) v.play().catch(() => { state.sound = false; syncSound(); });   // blocked: fall back to muted
+  b.setAttribute('aria-pressed', state.sound); b.setAttribute('aria-label', state.sound ? 'Sound on. Tap to mute' : 'Sound off. Tap to turn on');
+  b.querySelector('img').src = `assets/nfc/icon-volume-${state.sound ? 'on' : 'off'}-light.svg`;
 }
 function step(d) {
   const next = state.step + d;
@@ -2146,6 +2157,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.go) { go(t.dataset.go); return; }
   if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
+  if ('sound' in t.dataset) { state.sound = !state.sound; syncSound(); return; }
   if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
   if ('exit' in t.dataset) { needsLoad = true; go(state.signedIn ? 'after-in' : 'after-guest'); return; }   // leaving the guide plays the hexagon transition, like entering it
   if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
