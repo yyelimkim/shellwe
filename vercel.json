@@ -9,6 +9,10 @@
       "destination": "/prototype/nfc-flow.html"
     },
     {
+      "source": "/deadlift",
+      "destination": "/prototype/nfc-flow.html"
+    },
+    {
       "source": "/assets/nfc/:path*",
       "destination": "/prototype/assets/nfc/:path*"
     },
