@@ -1366,7 +1366,9 @@ const STEPS = [
 ];
 // Entry: an NFC tap opens /nfc (or ?nfc) -> first-time user on the web, starting at the scan screen.
 // Any other way in -> return user in the app, starting on Home.
-const NFC_ENTRY = location.pathname.replace(/\/$/, '').endsWith('/nfc') || new URLSearchParams(location.search).has('nfc');
+const NFC_PATH = location.pathname.replace(/\/$/, ''), NFC_Q = new URLSearchParams(location.search).get('nfc');
+const NFC_EX = NFC_PATH.endsWith('/deadlift') || NFC_Q === 'deadlift' ? 'rdl' : null;   // a sticker for one exercise: /deadlift (or ?nfc=deadlift)
+const NFC_ENTRY = NFC_PATH.endsWith('/nfc') || NFC_Q !== null || !!NFC_EX;
 const state = { step: 0, tipHidden: false, saved: false, signedIn: !NFC_ENTRY };   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 
@@ -1421,7 +1423,7 @@ function load(swap) {
 }
 
 // ---------------------------------------------------------------- routing: #scan, #machine, #exercise, #load, #story/<n>, #end, #after-in, #after-guest, #home
-let needsLoad = false, scanTimer;
+let needsLoad = false, scanTimer, scanDone = false;
 // sub pages slide: deeper pushes in from the right, back slides out to the right; tabs swap instantly
 const DEPTH = { home: 0, machines: 0, library: 0, saved: 0, planner: 1, 'browse-cat': 1, routine: 1, machine: 1, exercise: 2 };
 let sliding = null;
@@ -1476,7 +1478,7 @@ function route() {
       const loaded = Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
       const minTime = new Promise((r) => setTimeout(r, 1000));   // move on after about a second
       const token = scanTimer = setTimeout(() => {}, 0);
-      Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go('machine'); });
+      Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go(NFC_EX && !scanDone ? 'exercise' : 'machine'); scanDone = true; });   // the deadlift sticker skips the machine page, once
     }
   } else if (name === 'load') {
     if (CAPTURE) { show('exercise'); $('#loader').classList.add('on', 'still'); }
