@@ -2411,7 +2411,7 @@ const gutter = (() => {
   const parse = (c) => { const m = c && c.match(/rgba?\(([^)]+)\)/); if (!m) return [0, 0, 0, 0]; const v = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [v[0], v[1], v[2], v.length > 3 ? v[3] : 1]; };
   const layersOf = (bi) => { const out = []; let depth = 0, start = 0; for (let i = 0; i < bi.length; i++) { const c = bi[i]; if (c === '(') depth++; else if (c === ')') depth--; else if (c === ',' && !depth) { out.push(bi.slice(start, i).trim()); start = i + 1; } } out.push(bi.slice(start).trim()); return out; };
   const grad = (bi, t, h, fx, w) => {   // a vertical linear-gradient, or an "ellipse W% H% at X% Y%" radial one, at a point of the element
-    const rm = bi.match(/^radial-gradient\(ellipse ([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%,(.*)\)$/);
+    const rm = bi.match(/^radial-gradient\((?:ellipse )?([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%,(.*)\)$/);
     if (rm) { const [, rx, ry, cx0, cy0, rest] = rm; const d = Math.hypot((fx - cx0 / 100) * w / (rx / 100 * w), (t - cy0 / 100) * h / (ry / 100 * h)); return grad('linear-gradient(' + rest + ')', d, 1, 0, 1); }
     const m = bi.match(/^linear-gradient\((.*)\)$/); if (!m) return null; let body = m[1].trim();
     if (/^(to |\d)/.test(body)) { if (!/^(to bottom|180deg)/.test(body)) return null; body = body.replace(/^[^,]+,/, ''); }
@@ -2441,13 +2441,19 @@ const gutter = (() => {
       for (const c of layers) { const a = c[3] * op; for (let j = 0; j < 3; j++) acc[j] += c[j] * a * (1 - acc[3]); acc[3] += a * (1 - acc[3]); }
       if (acc[3] > .985) break;
     }
-    const a = acc[3] || 1; return `rgb(${Math.round(acc[0] / a)},${Math.round(acc[1] / a)},${Math.round(acc[2] / a)})`;
+    const a = acc[3] || 1; return [acc[0] / a, acc[1] / a, acc[2] / a];
+  };
+  const avg = (x0, dir, y, dy, phone) => {   // average a small patch just inside the edge, so halftone dots and hairlines don't streak into the sides
+    let r = 0, g = 0, b = 0, n = 0;
+    for (const ox of [1, 4, 8]) for (const oy of [-dy / 3, dy / 3]) { const c = at(x0 + dir * ox, y + oy, phone); r += c[0]; g += c[1]; b += c[2]; n++; }
+    return `rgb(${Math.round(r / n)},${Math.round(g / n)},${Math.round(b / n)})`;
   };
   return () => {
     const phone = $('#phone'), r = phone.getBoundingClientRect(), wrap = $('.stage-wrap'); if (r.width < 10) return;
     document.documentElement.classList.add('sampling');
     const top = Math.max(0, r.top), bot = Math.min(innerHeight, r.bottom), N = 48, L = [], R = [];
-    for (let i = 0; i <= N; i++) { const y = top + (bot - top) * i / N - (i === N ? 1 : 0); L.push(`${at(r.left + 1, y, phone)} ${(y).toFixed(1)}px`); R.push(`${at(r.right - 1, y, phone)} ${(y).toFixed(1)}px`); }
+    const dy = (bot - top) / N;
+    for (let i = 0; i <= N; i++) { const y = Math.min(bot - 2, Math.max(top + 2, top + dy * i)); L.push(`${avg(r.left, 1, y, dy, phone)} ${(top + dy * i).toFixed(1)}px`); R.push(`${avg(r.right, -1, y, dy, phone)} ${(top + dy * i).toFixed(1)}px`); }
     document.documentElement.classList.remove('sampling');
     wrap.style.background = `linear-gradient(${L.join(',')}) left top / 50% 100% no-repeat, linear-gradient(${R.join(',')}) right top / 50% 100% no-repeat`;
   };
