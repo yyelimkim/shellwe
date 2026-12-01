@@ -113,6 +113,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-scan .sticker.drag .glint { transition: background-position .06s linear; }
   /* tap: the sticker zooms in and the screen opens into the guide */
   .s-scan.opening .sticker .float { animation: none; }
+  .s-scan.opening .sticker .tilt, .s-scan.opening .sticker .glint { transition: none; }   /* tap: no spring-back spin, just the zoom */
   .s-scan.opening .sticker { transition: transform .55s cubic-bezier(.6,0,.4,1), opacity .5s ease .1s; transform: scale(5.2); opacity: 0; }
   .s-scan.opening .nm, .s-scan.opening .sub, .s-scan.opening .sp-bg { transition: opacity .25s ease; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
@@ -1650,13 +1651,13 @@ function renderStory() {
   const tiltAt = (e) => { const r = st.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
     set(Math.max(-1, Math.min(1, dy)) * -16, Math.max(-1, Math.min(1, dx)) * 16); };
   const open = () => {
-    if (scr.classList.contains('opening')) return; scr.classList.add('opening'); set(0, 0);
+    if (scr.classList.contains('opening')) return; st.classList.remove('drag'); scr.classList.add('opening'); set(0, 0);
     const next = NFC_EX && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // a machine's sticker goes straight to its exercise; otherwise the machine page
     setTimeout(() => go(next), 520);
   };
-  st.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; moved = 0; st.setPointerCapture(e.pointerId); st.classList.add('drag'); tiltAt(e); });
-  st.addEventListener('pointermove', (e) => { if (!p0) return; moved = Math.max(moved, Math.hypot(e.clientX - p0[0], e.clientY - p0[1])); tiltAt(e); });
-  const end = (e) => { if (!p0) return; st.classList.remove('drag'); set(0, 0); const tap = moved < 8; p0 = null; if (tap && e.type === 'pointerup') open(); };
+  st.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; moved = 0; st.setPointerCapture(e.pointerId); });   // no tilt yet: a tap shouldn't wobble
+  st.addEventListener('pointermove', (e) => { if (!p0) return; moved = Math.max(moved, Math.hypot(e.clientX - p0[0], e.clientY - p0[1])); if (moved >= 6) { st.classList.add('drag'); tiltAt(e); } });
+  const end = (e) => { if (!p0) return; const tap = moved < 8; p0 = null; if (tap && e.type === 'pointerup') { open(); return; } st.classList.remove('drag'); set(0, 0); };
   st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
   st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   scr.addEventListener('click', (e) => { if (!e.target.closest('#sticker')) open(); });   // tapping anywhere else on the splash opens too
