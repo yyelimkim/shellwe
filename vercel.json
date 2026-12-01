@@ -39,6 +39,10 @@
     {
       "source": "/assets/seatedrow/:path*",
       "destination": "/prototype/assets/seatedrow/:path*"
+    },
+    {
+      "source": "/assets/facepulls/:path*",
+      "destination": "/prototype/assets/facepulls/:path*"
     }
   ],
   "headers": [
