@@ -21,6 +21,10 @@
       "destination": "/prototype/nfc-flow.html"
     },
     {
+      "source": "/assets/latpulldown/:path*",
+      "destination": "/prototype/assets/latpulldown/:path*"
+    },
+    {
       "source": "/assets/legpress/:path*",
       "destination": "/prototype/assets/legpress/:path*"
     },
