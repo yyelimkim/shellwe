@@ -104,10 +104,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* epoxy dome: a soft highlight up top, a slightly darker rim, clipped to the sticker's own shape */
   .s-scan .sticker .gloss, .s-scan .sticker .glint { position: absolute; inset: 0; pointer-events: none;
     -webkit-mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; }
-  .s-scan .sticker .gloss { background: radial-gradient(ellipse 62% 46% at 40% 26%, rgba(255,255,255,.58), rgba(255,255,255,.12) 55%, rgba(255,255,255,0) 72%),
+  .s-scan .sticker .gloss { background: radial-gradient(ellipse 62% 46% at 40% 26%, rgba(255,255,255,.4), rgba(255,255,255,.08) 55%, rgba(255,255,255,0) 72%),
     radial-gradient(ellipse 54% 54% at 50% 50%, rgba(0,0,0,0) 74%, rgba(40,48,0,.16) 100%); mix-blend-mode: soft-light; }
   /* the moving shine: a bright diagonal band that slides across as the sticker tilts */
-  .s-scan .sticker .glint { background: linear-gradient(118deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.12) 52%, rgba(255,255,255,0) 60%);
+  .s-scan .sticker .glint { background: linear-gradient(118deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.42) 47%, rgba(255,255,255,.1) 52%, rgba(255,255,255,0) 60%);
     background-size: 260% 260%; background-position: calc(50% + var(--gx, 0) * 1%) calc(50% + var(--gy, 0) * 1%); mix-blend-mode: screen; opacity: .85; transition: background-position .6s cubic-bezier(.2,.9,.25,1.25); }
   .s-scan .sticker.drag .glint { transition: background-position .06s linear; }
   /* tap: the sticker zooms in and the screen opens into the guide */
