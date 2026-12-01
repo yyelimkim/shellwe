@@ -618,6 +618,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* exercise page on a short screen: the photo shortens and everything below moves up, so the focus chips sit above Start guide */
   [data-screen="exercise"] { --cut: calc(var(--dyn, 0) * .8px); }
   [data-screen="exercise"] .hero { height: calc(397px + var(--cut)); }
+  [data-screen="exercise"]::after { translate: 0 var(--cut); }   /* less scroll room needed once everything moved up */
   [data-screen="exercise"] > .xname, [data-screen="exercise"] > .facts, [data-screen="exercise"] > .ex-focus { translate: 0 var(--cut); }
   .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .s-story .fade, .tip, .mascot, .s-end .fade, .s-end .acts,
   .s-app .stores, .s-app .later, .h2-ai, .s-end .done { translate: 0 var(--dy); }
