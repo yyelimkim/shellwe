@@ -120,9 +120,12 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-scan .sticker.drag .glint { transition: background-position .06s linear; }
   /* tap: the sticker zooms in and the screen opens into the guide */
   .s-scan.opening .sticker .float { animation: none; }
-  .s-scan.opening .sticker .tilt, .s-scan.opening .sticker .glint { transition: none; }   /* tap: no spring-back spin, just the zoom */
-  .s-scan.opening .sticker { transition: transform .55s cubic-bezier(.6,0,.4,1), opacity .5s ease .1s; transform: translateY(-773px) scale(5.2); opacity: 0; }   /* zooms about its centre */
-  .s-scan.opening .nm, .s-scan.opening .sub, .s-scan.opening .sp-bg { transition: opacity .25s ease; opacity: 0; }
+  .s-scan.opening .sticker .glint { transition: none; }
+  /* tap: the sticker spins round on its vertical axis, then the next page opens */
+  .s-scan.opening .sticker .tilt { transition: none; animation: stSpin .95s cubic-bezier(.55,0,.25,1) forwards; }
+  .s-scan.opening .sticker .shadow { transition: transform .95s cubic-bezier(.55,0,.25,1), opacity .95s; transform: translateY(18px) scale(.6, .97); opacity: .08; }
+  @keyframes stSpin { 0% { transform: perspective(900px) rotateY(0deg) scale(1); } 60% { transform: perspective(900px) rotateY(540deg) scale(1.06); } 100% { transform: perspective(900px) rotateY(720deg) scale(1.06); } }
+  .s-scan.opening .nm, .s-scan.opening .sub { transition: opacity .25s ease; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
   .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
   .s-scan .dim { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy));
@@ -1651,7 +1654,7 @@ function renderStory() {
   const open = () => {
     if (scr.classList.contains('opening')) return; st.classList.remove('drag'); scr.classList.add('opening'); set(0, 0);
     const next = NFC_EX && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // a machine's sticker goes straight to its exercise; otherwise the machine page
-    setTimeout(() => go(next), 520);
+    setTimeout(() => go(next), 980);   // after the spin
   };
   st.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; moved = 0; st.setPointerCapture(e.pointerId); });   // no tilt yet: a tap shouldn't wobble
   st.addEventListener('pointermove', (e) => { if (!p0) return; moved = Math.max(moved, Math.hypot(e.clientX - p0[0], e.clientY - p0[1])); if (moved >= 6) { st.classList.add('drag'); tiltAt(e); } });
