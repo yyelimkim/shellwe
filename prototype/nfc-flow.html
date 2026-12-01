@@ -2297,7 +2297,8 @@ function renderRoutine() {
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
   $('#rtRows').innerHTML = names.map((n, i) => { const w = find(n); const item = d.items.find((x) => x[0] === n);
     const img = item ? item[2] : (w ? w.img : ''); ROUT.imgs[i] = img;
-    const clip = n === 'Romanian Deadlifts' ? `<video class="bg" src="assets/rdl/step-1.mp4" muted loop playsinline aria-hidden="true"></video><video class="fg" src="assets/rdl/step-1.mp4" poster="assets/rdl/step-1.jpg" muted loop playsinline></video>` : '';
+    const cf = { 'Romanian Deadlifts': 'assets/rdl/step-1', 'Lat Pulldown': 'assets/latpulldown/step-1' }[n];   // preview clips we have so far
+    const clip = cf ? `<video class="bg" src="${cf}.mp4" muted loop playsinline aria-hidden="true"></video><video class="fg" src="${cf}.mp4" poster="${cf}.jpg" muted loop playsinline></video>` : '';
     return `<div class="pl-row" data-pli="${i}"><span class="pl-mk"></span><button class="er" data-plsel="${i}" ${n === 'Romanian Deadlifts' ? 'data-go="exercise"' : 'data-mnone'}><span class="th"><img src="${img}" alt="">${clip}</span>` +
       `<span class="tx"><b>${n}</b><span>${TARGET[n] || (w ? w.meta : item[1])}</span></span><img class="more" src="assets/nfc/icon-more.svg" alt=""></button>` +
       `<button class="pl-full" data-plfull aria-label="Full screen guide"><img src="assets/nfc/icon-maximize-white.svg" alt=""></button>` +
