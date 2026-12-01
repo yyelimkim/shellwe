@@ -505,6 +505,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .br-feat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .br-feat .tx { position: absolute; left: 16px; bottom: 14px; display: flex; flex-direction: column; }
   .br-feat .tx b { font-weight: 600; font-size: 17px; line-height: 22px; }
+  /* workouts tab: a photo, so the same dark fade and white text as the other photo tiles */
+  .br-feat:not(.gym)::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,0) 45%, rgba(0,0,0,.55)); }
+  .br-feat:not(.gym) .tx { z-index: 1; }
+  .br-feat:not(.gym) .tx b { color: #fff; }
+  .br-feat:not(.gym) .tx .label { color: rgba(255,255,255,.72); }
   .br-feat.gym { height: 154px; background: var(--accent); }   /* Figma 75:8598: lime card, photo + halftone art baked at 2x */
   .br-feat.gym .tx { left: 19px; bottom: 17px; width: 143px; }
   .br-feat.gym .tx b { color: var(--on-accent); }
