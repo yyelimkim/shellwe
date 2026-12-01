@@ -94,17 +94,24 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-scan .time { color: var(--ink) !important; }
   .s-scan .nm { color: var(--ink) !important; }
   .s-scan .sub { color: var(--ink-muted) !important; font-size: 14px !important; }
-  .s-scan .sticker { left: 11px; top: 238px; width: 368px; height: 368px; z-index: 2; touch-action: none; perspective: 900px; -webkit-tap-highlight-color: transparent; }
+  .s-scan .sticker { left: 11px; top: 238px; width: 368px; height: 368px; z-index: 2; will-change: transform, opacity;
+    transform-origin: 50% 0; translate: 0 calc(var(--dyn, 0) * .3px); scale: min(1, calc((414 + var(--dyn, 0) * .7) / 368));   /* short screens: smaller and higher, clear of the name */
+    touch-action: none; perspective: 900px; -webkit-tap-highlight-color: transparent; }
   .s-scan .sticker .float { position: absolute; inset: 0; animation: stFloat 3.6s ease-in-out infinite; }
   @keyframes stFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-.6deg); } }
-  .s-scan .sticker .tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ss, 1));
-    transition: transform .6s cubic-bezier(.2,.9,.25,1.25); filter: drop-shadow(0 14px 16px rgba(110, 124, 20, .28)); }
+  .s-scan .sticker .tilt { position: absolute; inset: 0; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ss, 1)); will-change: transform;
+    transition: transform .6s cubic-bezier(.2,.9,.25,1.25); }
+  /* shadow: a static blurred copy, drawn once (no per-frame filter while tilting or zooming) */
+  .s-scan .sticker .shadow { position: absolute; inset: 0; width: 100%; height: 100%; transform: translateY(14px) scale(.97); filter: brightness(0) blur(14px); opacity: .16; pointer-events: none; }
   .s-scan .sticker.drag .tilt { transition: transform .06s linear; --ss: 1.02; }
-  .s-scan .sticker img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-select: none; user-select: none; filter: url(#epoxy); }   /* domed resin: rounded, lit edges */
-  .s-scan .sticker .fx { position: absolute; width: 0; height: 0; }
+  .s-scan .sticker .tilt img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  /* epoxy lip: shading and rim light are baked into images; tilting crossfades four rim lights (cheap opacity changes) */
+  .s-scan .sticker .rim { opacity: 0; transition: opacity .6s ease; }
+  .s-scan .sticker.drag .rim { transition: opacity .06s linear; }
+  .s-scan .sticker .rim.tl { opacity: var(--o-tl, 1); } .s-scan .sticker .rim.tr { opacity: var(--o-tr, 0); } .s-scan .sticker .rim.bl { opacity: var(--o-bl, 0); } .s-scan .sticker .rim.br { opacity: var(--o-br, 0); }   /* domed resin: rounded, lit edges */
   /* epoxy dome: a soft highlight up top, a slightly darker rim, clipped to the sticker's own shape */
   .s-scan .sticker .gloss, .s-scan .sticker .glint { position: absolute; inset: 0; pointer-events: none;
-    -webkit-mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; }
+    -webkit-mask: url(assets/nfc/splash-sticker-lit.png) center / 100% 100% no-repeat; mask: url(assets/nfc/splash-sticker-lit.png) center / 100% 100% no-repeat; }
   .s-scan .sticker .gloss { background: linear-gradient(158deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.04) 30%, rgba(255,255,255,0) 30.6%),
     radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255,255,255,.06), rgba(255,255,255,0) 70%); mix-blend-mode: screen; }   /* clear resin: a crisp top reflection, no haze */
   /* the moving shine: a bright diagonal band that slides across as the sticker tilts */
@@ -114,7 +121,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* tap: the sticker zooms in and the screen opens into the guide */
   .s-scan.opening .sticker .float { animation: none; }
   .s-scan.opening .sticker .tilt, .s-scan.opening .sticker .glint { transition: none; }   /* tap: no spring-back spin, just the zoom */
-  .s-scan.opening .sticker { transition: transform .55s cubic-bezier(.6,0,.4,1), opacity .5s ease .1s; transform: scale(5.2); opacity: 0; }
+  .s-scan.opening .sticker { transition: transform .55s cubic-bezier(.6,0,.4,1), opacity .5s ease .1s; transform: translateY(-773px) scale(5.2); opacity: 0; }   /* zooms about its centre */
   .s-scan.opening .nm, .s-scan.opening .sub, .s-scan.opening .sp-bg { transition: opacity .25s ease; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
   .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
@@ -1015,20 +1022,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <section class="screen s-scan" data-screen="scan" aria-label="Tap the sticker to open the guide">
       <img class="abs sp-bg" src="assets/nfc/splash-bg.png" alt="">
       <div class="abs time">9:41</div>
-      <button class="abs sticker" id="sticker" aria-label="Open the guide"><span class="float"><span class="tilt">
-        <svg class="fx" width="0" height="0" aria-hidden="true"><filter id="epoxy" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="dome"/>
-          <feDiffuseLighting in="dome" surfaceScale="4" diffuseConstant="1.08" lighting-color="#fff" result="shade"><feDistantLight id="epoxyKey" azimuth="225" elevation="62"/></feDiffuseLighting>
-          <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1=".45" k2=".55" k3="0" k4="0" result="lit"/>
-          <feSpecularLighting in="dome" surfaceScale="4" specularConstant="1.35" specularExponent="26" lighting-color="#fff" result="spec"><fePointLight id="epoxyLight" x="110" y="70" z="140"/></feSpecularLighting>
-          <feMorphology in="SourceAlpha" operator="erode" radius="7" result="inner"/>
-          <feComposite in="SourceAlpha" in2="inner" operator="out" result="band"/>
-          <feGaussianBlur in="band" stdDeviation="2" result="bandSoft"/>
-          <feComposite in="spec" in2="bandSoft" operator="in" result="specIn"/>
-          <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="1.15" k4="0" result="out"/>
-          <feComposite in="out" in2="SourceAlpha" operator="in"/>
-        </filter></svg>
-        <img src="assets/nfc/splash-sticker.png" alt="Shell We sticker" draggable="false"><span class="gloss"></span><span class="glint"></span>
+      <button class="abs sticker" id="sticker" aria-label="Open the guide"><span class="float"><img class="shadow" src="assets/nfc/splash-sticker.png" alt=""><span class="tilt">
+        <img class="lit" src="assets/nfc/splash-sticker-lit.png" alt="Shell We sticker" draggable="false">
+        <img class="rim tl" src="assets/nfc/splash-rim-tl.png" alt=""><img class="rim tr" src="assets/nfc/splash-rim-tr.png" alt=""><img class="rim bl" src="assets/nfc/splash-rim-bl.png" alt=""><img class="rim br" src="assets/nfc/splash-rim-br.png" alt=""><span class="gloss"></span><span class="glint"></span>
       </span></span></button>
       <p class="abs nm">Smith Machine</p>
       <p class="abs sub">Tap to open</p>
@@ -1644,9 +1640,10 @@ function renderStory() {
 // ---------------------------------------------------------------- splash sticker: drag to tilt (3D + moving gloss), tap to zoom in and open the guide
 (() => {
   const st = document.getElementById('sticker'), scr = st.closest('.screen'); let p0 = null, moved = 0;
-  const L = document.getElementById('epoxyLight'), K = document.getElementById('epoxyKey');
-  const light = (rx, ry) => { const w = st.clientWidth || 368, c = w / 2;   // tilt right -> light slides left along the rim, and so on
-    L.setAttribute('x', (c * .6 - ry * 9).toFixed(1)); L.setAttribute('y', (c * .38 + rx * 9).toFixed(1)); K.setAttribute('azimuth', (225 + ry * 4 - rx * 4).toFixed(1)); };
+  const light = (rx, ry) => {   // light comes from the side tilted toward you: crossfade the four baked rim lights
+    const c01 = (v) => Math.max(0, Math.min(1, v)), l = c01(.85 - ry / 18), t = c01(.85 + rx / 18);   // l: left lit, t: top lit; at rest the light sits top-left
+    const o = { tl: l * t, tr: (1 - l) * t, bl: l * (1 - t), br: (1 - l) * (1 - t) }, n = Math.max(o.tl, o.tr, o.bl, o.br);
+    for (const k in o) st.style.setProperty('--o-' + k, (o[k] / n).toFixed(2)); };
   const set = (rx, ry) => { st.style.setProperty('--rx', rx + 'deg'); st.style.setProperty('--ry', ry + 'deg'); st.style.setProperty('--gx', (ry * 3).toFixed(1)); st.style.setProperty('--gy', (-rx * 3).toFixed(1)); light(rx, ry); };
   const tiltAt = (e) => { const r = st.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
     set(Math.max(-1, Math.min(1, dy)) * -16, Math.max(-1, Math.min(1, dx)) * 16); };
