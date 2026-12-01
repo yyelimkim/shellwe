@@ -1453,7 +1453,8 @@ const NFC_KEYS = { deadlift: 'rdl', legpress: 'legpress', latpulldown: 'latpulld
 const NFC_EX = NFC_KEYS[NFC_PATH.split('/').pop()] || NFC_KEYS[NFC_Q] || null;   // a sticker for one exercise: /deadlift, /legpress, /latpulldown (or ?nfc=<name>)
 const NFC_ENTRY = NFC_PATH.endsWith('/nfc') || NFC_Q !== null || !!NFC_EX;
 if (NFC_EX) applyEx(NFC_EX);
-const state = { step: 0, tipHidden: false, saved: false, signedIn: !NFC_ENTRY };   // return user (app) by default; logging is on for them
+const WEB_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;   // opened from the home-screen icon
+const state = { step: 0, tipHidden: false, saved: false, signedIn: WEB_APP || !NFC_ENTRY };   // web app: return user; an NFC tap in the browser: guest   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
@@ -2311,7 +2312,7 @@ $('#freshUser').addEventListener('change', (e) => {
   else if (SAVED_WEEK) Object.assign(WEEK, SAVED_WEEK);
   HOME.editing = false; renderLib(); renderHome();
 });
-if (NFC_ENTRY) { $('#signedIn').checked = false; $('#freshUser').checked = true; $('#freshUser').dispatchEvent(new Event('change')); }
+if (NFC_ENTRY && !WEB_APP) { $('#signedIn').checked = false; $('#freshUser').checked = true; $('#freshUser').dispatchEvent(new Event('change')); }
 const syncMachineB = () => { const b = $('#machineB').checked; $('[data-screen="machine"]').classList.toggle('mv-b', b); if (!b) $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); };
 $('#machineB').addEventListener('change', syncMachineB); syncMachineB();
 // hold to pause the clip
