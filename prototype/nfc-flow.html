@@ -181,7 +181,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .warming .clip::after { content: ""; position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border-radius: 50%;
                           border: 2px solid rgba(17,17,17,.12); border-top-color: var(--ink-muted); animation: spin .7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .s-story .clip { left: -2px; top: 0; width: 392px; height: calc(723px + var(--dy)); border-radius: var(--radius-md); overflow: hidden; background: rgba(242,242,242,.79); }
+  .s-story .clip { left: -2px; top: 0; width: 392px; height: calc(723px + var(--dy)); border-radius: var(--radius-md); overflow: hidden; background: #1e2024; }   /* dark like the video, so no pale hairline shows at the edges */
   .s-story .clip video, .s-story .clip img { width: 100%; height: 100%; object-fit: cover; display: block;
     transform: scale(1.02); transform-origin: 50% 0; }   /* stretch the clip down so its floor edge sits under the fade */
   .s-story .top { left: 0; top: 0; width: 390px; height: 140px; background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0)); }
