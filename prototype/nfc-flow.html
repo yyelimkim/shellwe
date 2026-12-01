@@ -1706,7 +1706,11 @@ function renderStory() {
     v.setAttribute('playsinline', ''); v.setAttribute('aria-label', `Step ${i + 1} clip`);
     if (v.dataset.clip !== s.clip) { v.dataset.clip = s.clip; v.poster = s.clip + '.jpg'; v.src = s.clip + '.mp4'; }
     body.querySelector('.clip').appendChild(v);
-    v.style.setProperty('--up', s.up || 0);
+    v.style.setProperty('--up', 0);
+    if (s.up) requestAnimationFrame(() => {   // move up, but never so far that the clip's bottom edge shows above the solid part of the fade
+      const fd = body.querySelector('.fade'), k = v.getBoundingClientRect().height / v.offsetHeight || 1;   // k: the phone's display scale
+      const room = (v.getBoundingClientRect().bottom - (fd.getBoundingClientRect().top + fd.getBoundingClientRect().height * .36)) / k;
+      v.style.setProperty('--up', Math.max(0, Math.min(s.up, Math.floor(room)))); });
     v.muted = !state.sound; v.play().catch(() => {}); requestAnimationFrame(fitStoryVideo);
   }
   if (state.sound) syncSound();
