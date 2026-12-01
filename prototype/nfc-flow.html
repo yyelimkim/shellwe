@@ -86,7 +86,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .label { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .link { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
   button.h-title { text-align: left; }
-  .rt-lime .hit img { filter: invert(1); }
+  .rt-lime .hit img:not(.dk) { filter: invert(1); }   /* white icons read dark on lime; the solid bar's own dark icons stay as they are */
   .rt-lime > .time { color: var(--ink) !important; }
   .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
   .btn.primary { background: var(--inverse); color: var(--on-inverse); }
@@ -1596,9 +1596,17 @@ function sheetSlide(from, to, up, done) {
   anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
 }
 let seamless = false;   // the splash already revealed the next page: just swap, no slide
+// every page opens at its top: scroll positions, collapsed bars and tucked panels reset
+function toTop(scr) {
+  if (!scr) return;
+  [scr, ...scr.querySelectorAll('*')].forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });
+  scr.classList.remove('r-solid'); scr.style.removeProperty('--bar');
+  scr.querySelectorAll('.pl-top.min').forEach((t) => t.classList.remove('min')); if (scr.querySelector('.pl-top')) PL.factsHidden = false;
+}
 function show(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { tickClock(); syncSbar(); }));
   const cur = $('.screen.on')?.dataset.screen;
+  if (cur !== id) toTop($(`[data-screen="${id}"]`));
   const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
   if (seamless) { seamless = false; swap(); $$('.screen.under').forEach((s) => s.classList.remove('under', 'in')); $('[data-screen="scan"]').classList.remove('opening', 'fadeout'); return; }
   if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
