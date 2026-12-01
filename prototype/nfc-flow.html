@@ -1638,7 +1638,7 @@ function route() {
   else if (name === 'planner') { if (!$('[data-screen="planner"]').classList.contains('on') && PL.shown == null) { plReset(); $('#plStage').innerHTML = ''; } if (PL.shown == null) renderPlanner(); show('planner'); }
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
-  $$('.panel a').forEach((a) => { const h = a.getAttribute('href').replace(/^\/(?=#)/, ''); a.toggleAttribute('aria-current', h === '#' + raw || h === '#' + name); });
+  $$('.panel a').forEach((a) => { const h0 = a.getAttribute('href'), h = h0.includes('#') ? h0.slice(h0.indexOf('#')) : h0; a.toggleAttribute('aria-current', h === '#' + raw || h === '#' + name); });
   syncSave();
 }
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
