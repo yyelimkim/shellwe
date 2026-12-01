@@ -77,6 +77,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .rt-lime > .time { color: var(--ink) !important; }
   .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
   .btn.primary { background: var(--inverse); color: var(--on-inverse); }
+  .btn[data-start] { gap: 8px; }   /* play icon before "Start guide" */
+  .btn[data-start] img { width: 16px; height: 16px; flex: none; }
   .btn.secondary { background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); }
   .btn.stage { background: var(--on-stage); color: var(--stage); }
   .btn.tap { background: var(--accent); color: var(--on-accent); }
@@ -1029,7 +1031,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
         <p class="h-sec">Choose your focus</p>
         <div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div>
       </div>
-      <button class="abs btn primary" style="left:16px;top:760px" data-start>Start guide</button>
+      <button class="abs btn primary" style="left:16px;top:760px" data-start><img src="assets/nfc/icon-play-white.svg" alt="" width="16" height="16">Start guide</button>
     </section>
 
     <!-- 5 · Story (Figma 822:1957) -->
@@ -1077,7 +1079,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
             </div>
           </div>
         </div>
-        <button class="abs btn primary" style="left:16px;top:1054px" data-start>Start guide</button>
+        <button class="abs btn primary" style="left:16px;top:1054px" data-start><img src="assets/nfc/icon-play-white.svg" alt="" width="16" height="16">Start guide</button>
       </div></div>
     </section>
 
@@ -1096,7 +1098,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
           <div class="x-focus"><p class="h-sec">Focus</p><div class="chips" role="group" aria-label="Focus"><button class="chip" aria-pressed="false">Quads</button><button class="chip" aria-pressed="true">Glutes</button><button class="chip" aria-pressed="false">Hamstrings</button></div></div>
         </div>
       </div>
-      <button class="abs btn primary" style="left:16px;top:749px" data-start>Start guide</button>
+      <button class="abs btn primary" style="left:16px;top:749px" data-start><img src="assets/nfc/icon-play-white.svg" alt="" width="16" height="16">Start guide</button>
       <div class="abs scrim" data-sheet-close></div>
       <div class="abs sheet" role="dialog" aria-labelledby="sheetT">
         <span class="grab"></span>
