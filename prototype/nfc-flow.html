@@ -617,6 +617,13 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* ---------- real phone heights: bottom-anchored parts ride the real bottom edge (--dy is 0 on the laptop) ---------- */
   .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .tip, .mascot, .s-end .fade, .s-end .acts,
   .s-app .stores, .s-app .later, .h2-ai, .s-end .done { translate: 0 var(--dy); }
+  /* Get the app on a short screen: everything above the store buttons moves up with them; the icon shrinks a touch */
+  .s-app h1 { translate: 0 calc(var(--dyn, 0) * .4px); }
+  .s-app .icon, .s-app .hx { translate: 0 calc(var(--dyn, 0) * .75px); }
+  .s-app .icon { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 1000); }
+  .s-app .name, .s-app .why { translate: 0 calc(var(--dyn, 0) * 1px); }
+  /* the guest's "Remember your weights?" sheet stays on the real bottom edge even though that page can scroll */
+  [data-screen="after-guest"] > .sheet, [data-screen="after-guest"] > .scrim { position: fixed; }
   /* end card on a short screen: the hexagon shrinks a little and lifts so the text and buttons keep their room */
   .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 450); translate: 0 calc(var(--dyn, 0) * .2px); }
   /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
