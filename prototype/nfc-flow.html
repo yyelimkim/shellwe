@@ -615,7 +615,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .log-off .log-sheet { transform: translateY(110%); }
 
   /* ---------- real phone heights: bottom-anchored parts ride the real bottom edge (--dy is 0 on the laptop) ---------- */
-  .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .tip, .mascot, .s-end .fade, .s-end .acts,
+  .tabbar, .s-scan .nm, .s-scan .sub, .s-story .cap, .s-story .ex, .s-story .fade, .tip, .mascot, .s-end .fade, .s-end .acts,
   .s-app .stores, .s-app .later, .h2-ai, .s-end .done { translate: 0 var(--dy); }
   /* Get the app on a short screen: everything above the store buttons moves up with them; the icon shrinks a touch */
   .s-app h1 { translate: 0 calc(var(--dyn, 0) * .4px); }
