@@ -13,6 +13,18 @@
       "destination": "/prototype/nfc-flow.html"
     },
     {
+      "source": "/latpulldown",
+      "destination": "/prototype/nfc-flow.html"
+    },
+    {
+      "source": "/legpress",
+      "destination": "/prototype/nfc-flow.html"
+    },
+    {
+      "source": "/assets/legpress/:path*",
+      "destination": "/prototype/assets/legpress/:path*"
+    },
+    {
       "source": "/assets/nfc/:path*",
       "destination": "/prototype/assets/nfc/:path*"
     },
