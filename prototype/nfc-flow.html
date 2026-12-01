@@ -1618,7 +1618,9 @@ function fitStoryVideo() {
   clip.classList.toggle('fitw', wide);
   if (!wide || !v.videoWidth) { clip.style.backgroundImage = ''; return; }
   try {
-    edgeCx.drawImage(v, 0, 0, 8, 24); const d = edgeCx.getImageData(0, 0, 8, 24).data, L = [], R = [];
+    const W = v.videoWidth, H = v.videoHeight, sw = Math.max(2, W * .015);   // just the outermost strip of each side
+    edgeCx.clearRect(0, 0, 8, 24); edgeCx.drawImage(v, 0, 0, sw, H, 0, 0, 1, 24); edgeCx.drawImage(v, W - sw, 0, sw, H, 7, 0, 1, 24);
+    const d = edgeCx.getImageData(0, 0, 8, 24).data, L = [], R = [];
     for (let y = 0; y < 24; y++) { const l = (y * 8) * 4, r = (y * 8 + 7) * 4, pc = (y / 23 * 100).toFixed(1) + '%';
       L.push(`rgb(${d[l]},${d[l + 1]},${d[l + 2]}) ${pc}`); R.push(`rgb(${d[r]},${d[r + 1]},${d[r + 2]}) ${pc}`); }
     clip.style.backgroundImage = `linear-gradient(${L.join(',')}), linear-gradient(${R.join(',')})`;
