@@ -42,6 +42,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .app:not(.simple-ui) .panel.simple { display: none !important; }
   .app:not(.simple-ui) .stage-wrap { gap: 0; }
   @media (max-width: 760px) { .app .panel { display: none !important; } .app .stage-wrap { gap: 0; } }   /* phones and narrow windows: just the app */
+  @media (hover: none) and (pointer: coarse) and (max-height: 600px), (hover: none) and (pointer: coarse) and (max-width: 600px) { .app .panel { display: none !important; } .app .stage-wrap { gap: 0; } }   /* any phone, landscape too: no flow panel */
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
 
   /* ---------- panel (desktop only) ---------- */
