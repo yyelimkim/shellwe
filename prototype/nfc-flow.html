@@ -1593,7 +1593,9 @@ let seamless = false;   // the splash already revealed the next page: just swap,
 // every page opens at its top: scroll positions, collapsed bars and tucked panels reset
 function toTop(scr) {
   if (!scr) return;
+  const d = scr.style.display; scr.style.display = 'block';   // a hidden page can't scroll: lay it out for a moment so the reset sticks
   [scr, ...scr.querySelectorAll('*')].forEach((el) => { if (el.scrollTop) el.scrollTop = 0; });
+  scr.style.display = d;
   scr.classList.remove('r-solid'); scr.style.removeProperty('--bar');
   scr.querySelectorAll('.pl-top.min').forEach((t) => t.classList.remove('min')); if (scr.querySelector('.pl-top')) PL.factsHidden = false;
 }
