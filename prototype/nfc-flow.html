@@ -756,7 +756,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .cl-grid { display: grid; grid-template-columns: 175px 175px; justify-content: space-between; row-gap: 16px; }
   .cl { display: flex; flex-direction: column; gap: 6px; text-align: left; }
   .cl .cv4 { width: 175px; height: 175px; border-radius: var(--radius-md); overflow: hidden; display: grid; grid-template-columns: 86px 86px; grid-template-rows: 86px 86px; gap: 3px; }   /* square tile, square cells */
-  .cl .cv4 i { background: var(--surface-200); overflow: hidden; }
+  .cl .cv4 i { position: relative; background: var(--surface-200); overflow: hidden; }
+  .cl .cv4 .more { position: absolute; inset: 0; display: grid; place-items: center; background: color-mix(in srgb, var(--ink) 55%, transparent);
+                   color: var(--on-inverse); font-style: normal; font-weight: 600; font-size: 20px; line-height: 26px; }   /* last cell: how many more exercises */
   .cl .cv4 img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cl b { font-weight: 600; font-size: 17px; line-height: 22px; margin-top: 4px; }   /* Headline, like other card titles */
   .cl span.sb { font-size: 14px; line-height: 18px; color: var(--ink-muted); margin-top: -4px; }   /* 2px under the title */
@@ -2162,12 +2164,13 @@ function renderLib() {
   // each card's 2x2 cover picks pictures no other card shows yet; it only repeats when a collection has nothing new left
   const used = new Set(), pick4 = (names) => { const im = [...new Set(names.map(imgOf).filter(Boolean))];
     const out = im.filter((x) => !used.has(x)).concat(im.filter((x) => used.has(x))).slice(0, 4); out.forEach((x) => used.add(x)); return out; };
-  const thumbs = (im) => { im = im.slice(); while (im.length < 4) im.push(''); return im.map((x) => `<i>${x ? `<img src="${x}" alt="">` : ''}</i>`).join(''); };
+  const thumbs = (im, total) => { im = im.slice(); while (im.length < 4) im.push(''); const more = total - 4;
+    return im.map((x, k) => `<i>${x ? `<img src="${x}" alt="">` : ''}${k === 3 && more > 0 ? `<em class="more">+${more}</em>` : ''}</i>`).join(''); };
   const all = Object.keys(COLL.mem);
   const tiles = [{ id: 'saved', name: 'All saved', items: all }].concat(COLL.list.filter((c) => c.id !== 'saved').map((c) => ({ id: c.id, name: c.name, items: all.filter((n) => COLL.mem[n].has(c.id)) })));
   tiles.slice(1).forEach((t) => { t.im = pick4(t.items); }); tiles[0].im = pick4(tiles[0].items);   // collections first, then "All saved" takes what's left
-  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" data-go="routine/c-${t.id}"><span class="cv4">${thumbs(t.im)}</span>` +
-    `<b>${t.name}</b><span class="sb">${t.items.length} exercise${t.items.length === 1 ? '' : 's'}</span></button>`).join('');
+  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" data-go="routine/c-${t.id}"><span class="cv4" aria-label="${t.items.length} exercise${t.items.length === 1 ? '' : 's'}">${thumbs(t.im, t.items.length)}</span>` +
+    `<b>${t.name}</b></button>`).join('');
 }
 function renderHome() {
   const [, , long, date, when] = WEEKDAYS.find((w) => w[0] === HOME.today);
