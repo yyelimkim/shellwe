@@ -124,7 +124,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .hero { position: relative; width: 358px; height: 397px; border-radius: var(--radius-lg); border: 1px solid var(--surface-100); overflow: hidden; background: #fff; }
   .hero img.pic { position: absolute; left: -129.4px; top: calc(25px + var(--cut, 0px) / 2); width: 616.8px; height: 347.2px; max-width: none; }   /* 1.2x zoom on the Smith render, same centre (was 514 x 289 at -78, 54) */   /* 358 x 397 hero; px so a shorter hero crops evenly */
   .hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(247,247,247,0) 61.839%, #f7f7f7); }
-  .hero .mute { position: absolute; left: 16px; bottom: 12px; width: 23px; height: 23px; padding: 2.8px 1.9px; z-index: 1; }   /* original sound-off (Figma 1:896) */
+  .hero .mute { position: absolute; left: 6px; bottom: 2px; width: 43px; height: 43px; padding: 12.8px 11.9px; z-index: 1; }   /* sound toggle for the guide (Figma 1:896 icon); 43px tap area, icon where it was */
+  .hero .mute img { width: 100%; height: 100%; display: block; }
   .xname { font-weight: 600; font-size: 24px; line-height: 30px; }
   .facts { display: flex; flex-direction: column; gap: 6px; }
   .fact { display: flex; align-items: center; gap: 14px; font-size: 15px; line-height: 22px; color: var(--ink-muted); white-space: nowrap; }
@@ -1015,7 +1016,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
       <button class="hit" style="left:6px;top:60px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
       <p class="abs title-bar">Romanian Deadlifts</p>
       <button class="hit save" style="left:340px;top:60px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
-      <div class="abs hero" style="left:16px;top:110px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+      <div class="abs hero" style="left:16px;top:110px"><img class="pic" src="assets/nfc/card-rdl.jpg" alt="Romanian Deadlift on the Smith Machine"><button class="mute" data-soundpref aria-pressed="false" aria-label="Guide sound off. Tap to turn on"><img src="assets/nfc/icon-sound-off.svg?v=o" alt=""></button></div>
       <p class="abs xname" style="left:16px;top:526px">Romanian Deadlifts</p>
       <div class="abs facts" style="left:16px;top:570px">
         <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
@@ -1056,7 +1057,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
       <div class="abs x-scroll"><div class="x-body">
         <img class="abs ex-bg" src="assets/nfc/ex-top-bg.png" alt="">
         <div class="x-stack">
-          <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+          <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><button class="mute" data-soundpref aria-pressed="false" aria-label="Guide sound off. Tap to turn on"><img src="assets/nfc/icon-sound-off.svg?v=o" alt=""></button></div>
           <div class="x-blocks">
             <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
               <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
@@ -1084,7 +1085,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
       <p class="abs title-bar">Romanian Deadlifts</p>
       <button class="hit save" style="left:340px;top:60px" aria-label="Save" aria-pressed="false"><img src="assets/nfc/icon-save.svg" alt=""></button>
       <div class="x-stack">
-        <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><img class="mute" src="assets/nfc/icon-sound-off.svg?v=o" alt=""></div>
+        <div class="hero"><img class="pic" src="assets/nfc/card-rdl.jpg" alt=""><button class="mute" data-soundpref aria-pressed="false" aria-label="Guide sound off. Tap to turn on"><img src="assets/nfc/icon-sound-off.svg?v=o" alt=""></button></div>
         <div class="x-blocks">
           <div class="x-head"><p class="xname">Romanian Deadlifts</p><div class="facts">
             <div class="fact"><img src="assets/nfc/icon-dumbbell.svg?v=o" alt="" width="21" height="14">Smith Machine or Dumbbells</div>
@@ -1602,8 +1603,19 @@ function renderStory() {
   if (state.sound) syncSound();
 }
 let storyVideo = null;
+function primeGuideVideo() {   // runs inside a tap: the shared player gets the first clip and permission to play with sound
+  const s0 = STEPS[0]; if (CAPTURE || !s0 || !s0.clip) return;
+  const v = storyVideo || (storyVideo = Object.assign(document.createElement('video'), { autoplay: true, loop: true, muted: true, playsInline: true }));
+  v.setAttribute('playsinline', ''); if (v.dataset.clip !== s0.clip) { v.dataset.clip = s0.clip; v.poster = s0.clip + '.jpg'; v.src = s0.clip + '.mp4'; }
+  v.muted = !state.sound; v.play().then(() => { if (!location.hash.startsWith('#story')) v.pause(); }).catch(() => {});
+}
 // guide sound: off by default (autoplay needs muted); the speaker button turns the video's own soundtrack on, and it stays on for the next steps
+function syncSoundPref() {
+  $$('.hero [data-soundpref]').forEach((b) => { b.setAttribute('aria-pressed', !!state.sound); b.setAttribute('aria-label', state.sound ? 'Guide sound on. Tap to mute' : 'Guide sound off. Tap to turn on');
+    b.querySelector('img').src = `assets/nfc/icon-sound-${state.sound ? 'on' : 'off'}.svg${state.sound ? '' : '?v=o'}`; });
+}
 function syncSound() {
+  syncSoundPref();
   const v = $('#storyBody video'), b = $('#storyBody [data-sound]'); if (!v || !b) return;
   v.muted = !state.sound;
   if (state.sound) v.play().catch(() => { state.sound = false; syncSound(); });   // blocked: fall back to muted
@@ -2197,9 +2209,10 @@ document.addEventListener('click', (e) => {
   }
   if ('tagged' in t.dataset) { state.pl = null; state.signedIn = true; $('#signedIn').checked = true; state.tipHidden = false; go('scan'); return; }   // in-app tag: return user, same flow as a first-time tap (scan, machine page, guide)
   if (t.dataset.go) { go(t.dataset.go); return; }
-  if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; go('story/1'); return; }
+  if ('start' in t.dataset) { state.pl = null; state.tipHidden = false; needsLoad = true; primeGuideVideo(); go('story/1'); return; }
   if (t.dataset.step) { step(+t.dataset.step); return; }
   if ('sound' in t.dataset) { state.sound = !state.sound; syncSound(); return; }
+  if ('soundpref' in t.dataset) { state.sound = !state.sound; syncSoundPref(); if (state.sound) primeGuideVideo(); return; }
   if ('mascot' in t.dataset) { state.tipHidden = !state.tipHidden; $('#storyBody').classList.toggle('tip-hidden', state.tipHidden); t.setAttribute('aria-label', state.tipHidden ? 'Show tip' : 'Hide tip'); return; }
   if ('exit' in t.dataset) { needsLoad = true; go(state.signedIn ? 'after-in' : 'after-guest'); return; }   // leaving the guide plays the hexagon transition, like entering it
   if ('again' in t.dataset) { state.tipHidden = false; go('story/1'); return; }
