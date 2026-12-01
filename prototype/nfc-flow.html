@@ -1601,7 +1601,7 @@ function route() {
     if (name === 'machines' && !$('#brTip').hidden && !BR.tipTimer) BR.tipTimer = setTimeout(() => {   // the tip shows once, then fades by itself
       $('#brTip').classList.add('fading'); setTimeout(() => { $('#brTip').hidden = true; }, 400); }, 4000);
     if (name === 'home') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; LIB.sel = null; renderWeek(); } renderHome(); }
-    if (name === 'library') renderLib();
+    if (name === 'library') { if (n && WEEKDAYS.some((w) => w[0] === n)) { HOME.today = n; LIB.sel = null; renderWeek(); } renderLib(); }   // #library/mon: as if today were Monday (like #home/mon)
     if (name === 'end') syncEnd();
     if (name === 'routine') { const cur = $('.screen.on')?.dataset.screen; if (cur === 'home' || cur === 'library') state.routineFrom = cur; const fresh = n && dayOf(n) && (n !== ROUT.key || n.startsWith('c-')); if (n && dayOf(n)) ROUT.key = n; if (fresh || !$('#rtRows').children.length) { ROUT.playing = false; renderRoutine(); } else syncPlaylist(); }
     if (name === 'machine') { $$('.card').forEach((c) => c.setAttribute('aria-pressed', 'false')); $('.start-b').disabled = true; }
