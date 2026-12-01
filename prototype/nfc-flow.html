@@ -1781,6 +1781,7 @@ Object.entries({
   back: ['Lat Pulldown', 'Single Arm Row', 'Bent Over Row', 'Bicep Curls', 'Face Pulls'],
   next: ['Chest Fly', 'Cable Crunch', 'Back Extensions', 'Tricep Pushdowns'],
 }).forEach(([id, names]) => names.forEach((n) => (COLL.mem[n] = COLL.mem[n] || new Set()).add(id)));
+['Shoulder Press', 'Bench Press'].forEach((n) => { COLL.mem[n] = new Set(); });   // saved, not in a collection yet
 // a collection opens in the routine page format (key "c-<id>"), minus the "Planned for" pill
 function collDay(key) {
   const id = key.slice(2), c = COLL.list.find((x) => x.id === id); if (!c) return null;
@@ -2158,10 +2159,14 @@ function renderWeek() {
 }
 function renderLib() {
   renderWeek();
-  const thumbs = (names) => { const im = names.map(imgOf).filter(Boolean).slice(0, 4); while (im.length < 4) im.push(''); return im.map((x) => `<i>${x ? `<img src="${x}" alt="">` : ''}</i>`).join(''); };
+  // each card's 2x2 cover picks pictures no other card shows yet; it only repeats when a collection has nothing new left
+  const used = new Set(), pick4 = (names) => { const im = [...new Set(names.map(imgOf).filter(Boolean))];
+    const out = im.filter((x) => !used.has(x)).concat(im.filter((x) => used.has(x))).slice(0, 4); out.forEach((x) => used.add(x)); return out; };
+  const thumbs = (im) => { im = im.slice(); while (im.length < 4) im.push(''); return im.map((x) => `<i>${x ? `<img src="${x}" alt="">` : ''}</i>`).join(''); };
   const all = Object.keys(COLL.mem);
   const tiles = [{ id: 'saved', name: 'All saved', items: all }].concat(COLL.list.filter((c) => c.id !== 'saved').map((c) => ({ id: c.id, name: c.name, items: all.filter((n) => COLL.mem[n].has(c.id)) })));
-  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" data-go="routine/c-${t.id}"><span class="cv4">${thumbs(t.items)}</span>` +
+  tiles.slice(1).forEach((t) => { t.im = pick4(t.items); }); tiles[0].im = pick4(tiles[0].items);   // collections first, then "All saved" takes what's left
+  $('#libColl').innerHTML = tiles.map((t) => `<button class="cl" data-go="routine/c-${t.id}"><span class="cv4">${thumbs(t.im)}</span>` +
     `<b>${t.name}</b><span class="sb">${t.items.length} exercise${t.items.length === 1 ? '' : 's'}</span></button>`).join('');
 }
 function renderHome() {
