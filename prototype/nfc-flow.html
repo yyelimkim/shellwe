@@ -138,7 +138,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-scan .sticker.press .tilt { --ss: .93; transition: transform .14s cubic-bezier(.3,0,.4,1); }
   /* release: it grows big about its centre and fades, while the next page settles in underneath */
   .s-scan.opening .sticker .float { transform-origin: 50% 50%; animation: stGrow .62s cubic-bezier(.55,0,.3,1) forwards; }
-  @keyframes stGrow { 0% { transform: scale(1); opacity: 1; } 25% { opacity: 1; } 90%, 100% { transform: scale(5); opacity: 0; } }
+  @keyframes stGrow { 0% { transform: scale(1); opacity: 1; } 8% { opacity: 1; } 50% { opacity: 0; } 90%, 100% { transform: scale(5); opacity: 0; } }
   .s-scan.opening .sticker .shadow { transition: opacity .2s; opacity: 0; }
   .s-scan.opening .nm, .s-scan.opening .sub { transition: opacity .25s ease; opacity: 0; }
   .s-scan.opening { z-index: 3; }
