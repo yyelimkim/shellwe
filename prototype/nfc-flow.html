@@ -38,8 +38,10 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .stage-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; gap: 40px; }
   .device { width: 393px; height: 852px; position: relative; flex: none; transform-origin: center; }
   .phone { --dy: 0px; position: absolute; left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); scale: calc(393 / 390) calc(852 / 844); transform-origin: 0 0; border-radius: 54.58px; overflow: hidden; overflow: clip; background: var(--bg); box-shadow: 0 0 0 12px #0d0d0d, 0 30px 80px rgba(0,0,0,.28); }
-  .app .panel { display: none !important; }
-  .app .stage-wrap { gap: 0; }
+  .app .panel.full { display: none !important; }   /* the shared link ("/") never shows the full panel */
+  .app:not(.simple-ui) .panel.simple { display: none !important; }
+  .app:not(.simple-ui) .stage-wrap { gap: 0; }
+  @media (max-width: 760px) { .app .panel { display: none !important; } .app .stage-wrap { gap: 0; } }   /* phones and narrow windows: just the app */
   @media (max-width: 500px) { .stage-wrap { gap: 0; } .phone { box-shadow: none; border-radius: 0; } .panel { display: none !important; } }
 
   /* ---------- panel (desktop only) ---------- */
