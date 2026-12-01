@@ -1731,6 +1731,7 @@ let storyVideo = null;
 const edgeCv = document.createElement('canvas'), edgeCx = edgeCv.getContext('2d', { willReadFrequently: true }); edgeCv.width = 8; edgeCv.height = 24;
 function fitStoryVideo() {
   const clip = $('#storyBody .clip'), v = clip && clip.querySelector('video'); if (!clip || !v) return;
+  if (true) { clip.classList.remove('fitw'); clip.style.backgroundImage = ''; return; }   // the guide video always fills the frame (cover), no edge-colour sides
   const wide = clip.clientWidth / Math.max(1, clip.clientHeight) > (v.videoWidth || 9) / (v.videoHeight || 16) + .005;
   clip.classList.toggle('fitw', wide);
   if (wide && v.videoHeight) clip.style.setProperty('--vw', `${(clip.clientHeight * 1.02 * v.videoWidth / v.videoHeight).toFixed(1)}px`);   // the shown video's width (it's scaled 1.02)
