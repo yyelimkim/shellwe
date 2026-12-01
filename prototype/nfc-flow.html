@@ -1492,6 +1492,7 @@ function applyEx(k) {
     const chips = root.querySelector('.chips'); if (chips) chips.innerHTML = e.focus.map((m) => `<button class="chip" aria-pressed="${m === e.on}">${m}</button>`).join('');
   }
   $('.s-scan .nm').textContent = e.machine;
+  const lit = $('#sticker .lit'); if (lit) { lit.src = `assets/nfc/splash-sticker-${k}-lit.png`; lit.alt = `Shell We ${e.name} sticker`; }   // each exercise has its own sticker (Figma 1:1866 / 1:466 / 1:410); same outline, so the shadow and rim lights are shared
 }
 // Entry: an NFC tap opens /nfc (or ?nfc) -> first-time user on the web, starting at the scan screen.
 // Any other way in -> return user in the app, starting on Home.
