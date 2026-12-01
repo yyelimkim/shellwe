@@ -122,9 +122,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-scan.opening .sticker .float { animation: none; }
   .s-scan.opening .sticker .glint { transition: none; }
   /* tap: the sticker spins round on its vertical axis, then the next page opens */
-  .s-scan.opening .sticker .tilt { transition: none; animation: stSpin .95s cubic-bezier(.55,0,.25,1) forwards; }
+  .s-scan.opening .sticker .tilt { transition: none; animation: stSpin .95s cubic-bezier(.45,0,.2,1) forwards; }
   .s-scan.opening .sticker .shadow { transition: transform .95s cubic-bezier(.55,0,.25,1), opacity .95s; transform: translateY(18px) scale(.6, .97); opacity: .08; }
-  @keyframes stSpin { 0% { transform: perspective(900px) rotateY(0deg) scale(1); } 60% { transform: perspective(900px) rotateY(540deg) scale(1.06); } 100% { transform: perspective(900px) rotateY(720deg) scale(1.06); } }
+  @keyframes stSpin { from { transform: perspective(900px) rotateY(0deg) scale(1); } to { transform: perspective(900px) rotateY(720deg) scale(1.06); } }
   .s-scan.opening .nm, .s-scan.opening .sub { transition: opacity .25s ease; opacity: 0; }
   @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
   .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
