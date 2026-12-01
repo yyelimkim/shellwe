@@ -1499,7 +1499,8 @@ const WEB_APP = matchMedia('(display-mode: standalone)').matches || navigator.st
 const state = { step: 0, tipHidden: false, saved: false, signedIn: WEB_APP || !NFC_ENTRY };   // web app: return user; an NFC tap in the browser: guest   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 // the shared link (not localhost) gets the short flow list beside the phone; ?panel=full brings back everything
-if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).get('panel') !== 'full') document.documentElement.classList.add('simple-ui');
+{ const pm = new URLSearchParams(location.search).get('panel');   // ?panel=simple previews the short list locally
+  if (pm === 'simple' || (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && pm !== 'full')) document.documentElement.classList.add('simple-ui'); }
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
 const LOADER_FULL = true;   // false = the design's sparse cluster (Figma 1:1422)
