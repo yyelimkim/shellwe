@@ -1494,7 +1494,9 @@ const state = { step: 0, tipHidden: false, saved: false, signedIn: WEB_APP || !N
 const CAPTURE = new URLSearchParams(location.search).has('capture');
 // the shared link (not localhost) gets the short flow list beside the phone; ?panel=full brings back everything
 { const pm = new URLSearchParams(location.search).get('panel');   // ?panel=simple previews the short list locally
-  if (pm === 'simple' || (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && pm !== 'full')) document.documentElement.classList.add('simple-ui'); }
+  if (pm === 'simple' || (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && pm !== 'full')) document.documentElement.classList.add('simple-ui');
+  if (location.pathname.endsWith('.html')) addEventListener('DOMContentLoaded', () => document.querySelectorAll('.panel.simple a').forEach((l) => {   // local preview: keep the links on this file
+    const h = l.getAttribute('href'); l.setAttribute('href', h === '/deadlift' ? '?nfc=deadlift&panel=simple' : '?panel=simple' + h.slice(1)); })); }
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
 const LOADER_FULL = true;   // false = the design's sparse cluster (Figma 1:1422)
