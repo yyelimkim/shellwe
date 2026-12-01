@@ -181,6 +181,9 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-story { background: #000; color: #fff; }
   .s-story .clip video, .s-story .clip img { transition: opacity .18s ease; }
   .s-story .clip.fitw video { object-fit: contain; }   /* short screens: the whole video shows; its sides continue its edge colours */
+  .s-story .clip.fitw { --vx: calc((100% - var(--vw, 100%)) / 2); }
+  .s-story .clip.fitw video { -webkit-mask-image: linear-gradient(90deg, transparent var(--vx), #000 calc(var(--vx) + 14px), #000 calc(100% - var(--vx) - 14px), transparent calc(100% - var(--vx)));
+                              mask-image: linear-gradient(90deg, transparent var(--vx), #000 calc(var(--vx) + 14px), #000 calc(100% - var(--vx) - 14px), transparent calc(100% - var(--vx))); }   /* feather the video's left/right edges into the side fill */
   .s-story .clip.fitw { background-size: 50% 100%, 50% 100%; background-position: left top, right top; background-repeat: no-repeat; }
   .s-story .clip img.still { width: 100%; height: 100%; object-fit: cover; }   /* still render for a guide with no video yet */
   .hero img.pic.fit { left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }   /* exercise pages whose photo isn't the Smith render */
@@ -1616,6 +1619,7 @@ function fitStoryVideo() {
   const clip = $('#storyBody .clip'), v = clip && clip.querySelector('video'); if (!clip || !v) return;
   const wide = clip.clientWidth / Math.max(1, clip.clientHeight) > (v.videoWidth || 9) / (v.videoHeight || 16) + .005;
   clip.classList.toggle('fitw', wide);
+  if (wide && v.videoHeight) clip.style.setProperty('--vw', `${(clip.clientHeight * 1.02 * v.videoWidth / v.videoHeight).toFixed(1)}px`);   // the shown video's width (it's scaled 1.02)
   if (!wide || !v.videoWidth) { clip.style.backgroundImage = ''; return; }
   try {
     const W = v.videoWidth, H = v.videoHeight, sw = Math.max(2, W * .015);   // just the outermost strip of each side
