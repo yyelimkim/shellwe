@@ -2431,8 +2431,10 @@ const gutter = (() => {
     } catch (e) { return null; } };
   const at = (x, y, phone) => {   // composite the stack under one point, top first
     let acc = [0, 0, 0, 0];
+    const pr = phone.getBoundingClientRect();
     for (const el of document.elementsFromPoint(x, y)) {
       if (!phone.contains(el)) continue;
+      const er = el.getBoundingClientRect(); if (er.left > pr.left + 2 || er.right < pr.right - 2) continue;   // only full-width layers are backgrounds; cards and tiles touching an edge don't stretch out
       const cs = getComputedStyle(el), op = +cs.opacity; if (op === 0) continue;
       const layers = [];
       if (el.tagName === 'IMG' || el.tagName === 'VIDEO') { const c = pix(el, x, y); if (c) layers.push(c); }
