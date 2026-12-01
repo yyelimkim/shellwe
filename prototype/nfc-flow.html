@@ -52,6 +52,16 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .panel label { display: flex; gap: 8px; align-items: center; padding: 4px 8px; cursor: pointer; }
   .panel .tap { margin: 4px 8px 0; padding: 6px 12px; border-radius: 99px; background: var(--accent); color: #111; font-weight: 600; font-size: 12px; }
   .panel .note { padding: 0 8px; opacity: .7; }
+  /* short flow list for the shared link */
+  .panel.simple { display: none; }
+  .simple-ui .panel.simple { display: flex; flex-direction: column; gap: 6px; }
+  .simple-ui .panel.full { display: none; }
+  .panel.simple .note { margin-bottom: 10px; }
+  .panel.simple .flow { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; }
+  .panel.simple .flow b { font-weight: 600; font-size: 15px; line-height: 20px; }
+  .panel.simple .flow span { font-size: 13px; line-height: 17px; opacity: .65; }
+  .panel.simple .flow[aria-current] { background: var(--ink); color: #fff; }
+  .panel.simple .flow[aria-current] span { opacity: .8; }
   /* collapsible sections */
   .panel details { margin-top: 12px; }
   .panel summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; padding: 6px 8px; border-radius: 8px;
@@ -1379,7 +1389,18 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
     <div class="sbar" id="sbar" aria-hidden="true"><div class="island"></div><div class="icons"><svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="7.5" width="3" height="4.5" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg><svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.4c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .6 3.7l1.2 1.2A8.7 8.7 0 0 1 8 2.4Zm0 3.4c1.5 0 2.8.6 3.8 1.5L13 6.1A7.2 7.2 0 0 0 8 4.1a7.2 7.2 0 0 0-5 2l1.2 1.2c1-.9 2.3-1.5 3.8-1.5Zm0 3.4c.6 0 1.2.2 1.6.6L8 11.4 6.4 9.8c.4-.4 1-.6 1.6-.6Z" fill="currentColor"/></svg><svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="currentColor"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2Z" fill="currentColor" fill-opacity=".4"/></svg></div></div>
   </div></div>
 
-  <nav class="panel" aria-label="Prototype sections">
+  <!-- the shared (Vercel) link shows only this short list of flows; localhost and ?panel=full show the full panel below -->
+  <nav class="panel simple" aria-label="Prototype flows">
+    <h1>Shellwe</h1>
+    <div class="note">Pick a flow to try.</div>
+    <a class="flow" href="/deadlift"><b>Scan a machine sticker</b><span>First time, in the browser: the guide for a machine</span></a>
+    <a class="flow" href="/#tag"><b>Scan in the app</b><span>A return user tags a machine</span></a>
+    <a class="flow" href="/#home"><b>Home</b><span>Today’s workout from your week plan</span></a>
+    <a class="flow" href="/#planner"><b>Plan your week</b><span>Answer 4 questions, get a routine</span></a>
+    <a class="flow" href="/#library"><b>Library</b><span>Your week and saved collections</span></a>
+    <a class="flow" href="/#machines"><b>Browse</b><span>Find machines and exercises</span></a>
+  </nav>
+  <nav class="panel full" aria-label="Prototype sections">
     <h1>Shellwe</h1>
     <div class="note">Tap the Smith Machine sticker and follow the guide.</div>
     <button class="tap" data-go="scan">Tap the sticker</button>
@@ -1471,6 +1492,8 @@ if (NFC_EX) applyEx(NFC_EX);
 const WEB_APP = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;   // opened from the home-screen icon
 const state = { step: 0, tipHidden: false, saved: false, signedIn: WEB_APP || !NFC_ENTRY };   // web app: return user; an NFC tap in the browser: guest   // return user (app) by default; logging is on for them
 const CAPTURE = new URLSearchParams(location.search).has('capture');
+// the shared link (not localhost) gets the short flow list beside the phone; ?panel=full brings back everything
+if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && new URLSearchParams(location.search).get('panel') !== 'full') document.documentElement.classList.add('simple-ui');
 
 // ---------------------------------------------------------------- loader (Figma 760:1495 / 786:2451), same as the main prototype
 const LOADER_FULL = true;   // false = the design's sparse cluster (Figma 1:1422)
@@ -1604,7 +1627,7 @@ function route() {
   else if (name === 'planner') { if (!$('[data-screen="planner"]').classList.contains('on') && PL.shown == null) { plReset(); $('#plStage').innerHTML = ''; } if (PL.shown == null) renderPlanner(); show('planner'); }
   else if (name === 'saved') { $('#savedEmpty').hidden = state.saved; $('#savedList').hidden = !state.saved; show('saved'); }
   else show('scan');
-  $$('.panel a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#' + raw || a.getAttribute('href') === '#' + name));
+  $$('.panel a').forEach((a) => { const h = a.getAttribute('href').replace(/^\/(?=#)/, ''); a.toggleAttribute('aria-current', h === '#' + raw || h === '#' + name); });
   syncSave();
 }
 const go = (h) => { if (location.hash === '#' + h) route(); else location.hash = h; };
