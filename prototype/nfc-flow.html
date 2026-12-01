@@ -124,8 +124,12 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* tap: the sticker spins round on its vertical axis, then the next page opens */
   .s-scan.opening .sticker .tilt { transition: none; animation: stSpin .95s cubic-bezier(.45,0,.2,1) forwards; }
   .s-scan.opening .sticker .shadow { transition: transform .95s cubic-bezier(.55,0,.25,1), opacity .95s; transform: translateY(18px) scale(.6, .97); opacity: .08; }
-  @keyframes stSpin { from { transform: perspective(900px) rotateY(0deg) scale(1); } to { transform: perspective(900px) rotateY(720deg) scale(1.06); } }
+  @keyframes stSpin { from { transform: perspective(900px) rotateY(0deg) scale(1); } to { transform: perspective(900px) rotateY(720deg) scale(1.28); } }
   .s-scan.opening .nm, .s-scan.opening .sub { transition: opacity .25s ease; opacity: 0; }
+  .s-scan.opening { z-index: 3; }
+  .s-scan.fadeout { opacity: 0; transition: opacity .46s cubic-bezier(.4,0,.2,1); }
+  .screen.under { display: block; z-index: 1; transform: scale(.94); opacity: .6; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .4s ease; }   /* the next page, settling in behind the spinning sticker */
+  .screen.under.in { transform: none; opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
   .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
   .s-scan .dim { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy));
@@ -1540,10 +1544,12 @@ function sheetSlide(from, to, up, done) {
   sliding = anims;
   anims[0].onfinish = () => { sliding = null; top.style.zIndex = under.style.zIndex = ''; done(); };
 }
+let seamless = false;   // the splash already revealed the next page: just swap, no slide
 function show(id) {
   requestAnimationFrame(() => requestAnimationFrame(() => { tickClock(); syncSbar(); }));
   const cur = $('.screen.on')?.dataset.screen;
   const swap = () => $$('.screen').forEach((s) => s.classList.toggle('on', s.dataset.screen === id));
+  if (seamless) { seamless = false; swap(); $$('.screen.under').forEach((s) => s.classList.remove('under', 'in')); $('[data-screen="scan"]').classList.remove('opening', 'fadeout'); return; }
   if (cur && cur !== id && needsLoad) { needsLoad = false; load(swap); return; }
   const a = DEPTH[cur], b = DEPTH[id];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1654,7 +1660,10 @@ function renderStory() {
   const open = () => {
     if (scr.classList.contains('opening')) return; st.classList.remove('drag'); scr.classList.add('opening'); set(0, 0);
     const next = NFC_EX && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // a machine's sticker goes straight to its exercise; otherwise the machine page
-    setTimeout(() => go(next), 980);   // after the spin
+    // seamless hand-off: during the second turn the next page settles in underneath (from a slight zoom-out) while the splash fades away
+    const nx = $(`[data-screen="${next}"]`);
+    setTimeout(() => { nx.classList.add('under'); void nx.offsetWidth; nx.classList.add('in'); scr.classList.add('fadeout'); }, 520);
+    setTimeout(() => { seamless = true; go(next); }, 1000);
   };
   st.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; moved = 0; st.setPointerCapture(e.pointerId); });   // no tilt yet: a tap shouldn't wobble
   st.addEventListener('pointermove', (e) => { if (!p0) return; moved = Math.max(moved, Math.hypot(e.clientX - p0[0], e.clientY - p0[1])); if (moved >= 6) { st.classList.add('drag'); tiltAt(e); } });
