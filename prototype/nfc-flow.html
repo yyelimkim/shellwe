@@ -105,11 +105,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   /* epoxy dome: a soft highlight up top, a slightly darker rim, clipped to the sticker's own shape */
   .s-scan .sticker .gloss, .s-scan .sticker .glint { position: absolute; inset: 0; pointer-events: none;
     -webkit-mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; }
-  .s-scan .sticker .gloss { background: radial-gradient(ellipse 62% 46% at 40% 26%, rgba(255,255,255,.28), rgba(255,255,255,.05) 55%, rgba(255,255,255,0) 72%),
-    radial-gradient(ellipse 54% 54% at 50% 50%, rgba(0,0,0,0) 74%, rgba(40,48,0,.16) 100%); mix-blend-mode: soft-light; }
+  .s-scan .sticker .gloss { background: linear-gradient(158deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,.10) 30%, rgba(255,255,255,0) 30.6%),
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(255,255,255,.16), rgba(255,255,255,0) 70%); mix-blend-mode: screen; }   /* clear resin: a crisp top reflection, no haze */
   /* the moving shine: a bright diagonal band that slides across as the sticker tilts */
-  .s-scan .sticker .glint { background: linear-gradient(118deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.42) 47%, rgba(255,255,255,.1) 52%, rgba(255,255,255,0) 60%);
-    background-size: 260% 260%; background-position: calc(50% + var(--gx, 0) * 1%) calc(50% + var(--gy, 0) * 1%); mix-blend-mode: screen; opacity: .85; transition: background-position .6s cubic-bezier(.2,.9,.25,1.25); }
+  .s-scan .sticker .glint { background: linear-gradient(118deg, rgba(255,255,255,0) 43%, rgba(255,255,255,.3) 47.5%, rgba(255,255,255,.06) 50%, rgba(255,255,255,0) 53%);
+    background-size: 260% 260%; background-position: calc(50% + var(--gx, 0) * 1%) calc(50% + var(--gy, 0) * 1%); mix-blend-mode: screen; opacity: .7; transition: background-position .6s cubic-bezier(.2,.9,.25,1.25); }
   .s-scan .sticker.drag .glint { transition: background-position .06s linear; }
   /* tap: the sticker zooms in and the screen opens into the guide */
   .s-scan.opening .sticker .float { animation: none; }
@@ -1023,15 +1023,15 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
       <div class="abs time">9:41</div>
       <button class="abs sticker" id="sticker" aria-label="Open the guide"><span class="float"><span class="tilt">
         <svg class="fx" width="0" height="0" aria-hidden="true"><filter id="epoxy" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
-          <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="dome"/>
-          <feDiffuseLighting in="dome" surfaceScale="7" diffuseConstant="1.12" lighting-color="#fff" result="shade"><feDistantLight id="epoxyKey" azimuth="225" elevation="62"/></feDiffuseLighting>
-          <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1="1" k2="0" k3="0" k4="0" result="lit"/>
-          <feSpecularLighting in="dome" surfaceScale="7" specularConstant="1.1" specularExponent="18" lighting-color="#fff" result="spec"><fePointLight id="epoxyLight" x="110" y="70" z="140"/></feSpecularLighting>
-          <feMorphology in="SourceAlpha" operator="erode" radius="13" result="inner"/>
+          <feGaussianBlur in="SourceAlpha" stdDeviation="4" result="dome"/>
+          <feDiffuseLighting in="dome" surfaceScale="4" diffuseConstant="1.08" lighting-color="#fff" result="shade"><feDistantLight id="epoxyKey" azimuth="225" elevation="62"/></feDiffuseLighting>
+          <feComposite in="SourceGraphic" in2="shade" operator="arithmetic" k1=".45" k2=".55" k3="0" k4="0" result="lit"/>
+          <feSpecularLighting in="dome" surfaceScale="4" specularConstant=".75" specularExponent="40" lighting-color="#fff" result="spec"><fePointLight id="epoxyLight" x="110" y="70" z="140"/></feSpecularLighting>
+          <feMorphology in="SourceAlpha" operator="erode" radius="7" result="inner"/>
           <feComposite in="SourceAlpha" in2="inner" operator="out" result="band"/>
-          <feGaussianBlur in="band" stdDeviation="4" result="bandSoft"/>
+          <feGaussianBlur in="band" stdDeviation="2" result="bandSoft"/>
           <feComposite in="spec" in2="bandSoft" operator="in" result="specIn"/>
-          <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="out"/>
+          <feComposite in="lit" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".55" k4="0" result="out"/>
           <feComposite in="out" in2="SourceAlpha" operator="in"/>
         </filter></svg>
         <img src="assets/nfc/splash-sticker.png" alt="Shell We sticker" draggable="false"><span class="gloss"></span><span class="glint"></span>
