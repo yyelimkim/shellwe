@@ -89,7 +89,32 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .chip[aria-pressed="true"] { background: var(--inverse); border-color: var(--inverse); color: var(--on-inverse); }
 
   /* ---------- 1 · on scan (Figma 819:1875 → 819:1863) ---------- */
-  .s-scan { background: #000; }
+  .s-scan { background: var(--bg); }
+  .s-scan .sp-bg { left: 0; top: 0; width: 390px; height: 470px; pointer-events: none; }   /* lime fade + dots, baked from Figma */
+  .s-scan .time { color: var(--ink) !important; }
+  .s-scan .nm { color: var(--ink) !important; }
+  .s-scan .sub { color: var(--ink-muted) !important; font-size: 14px !important; }
+  .s-scan .sticker { left: 11px; top: 238px; width: 368px; height: 368px; z-index: 2; touch-action: none; perspective: 900px; -webkit-tap-highlight-color: transparent; }
+  .s-scan .sticker .float { position: absolute; inset: 0; animation: stFloat 3.6s ease-in-out infinite; }
+  @keyframes stFloat { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(-.6deg); } }
+  .s-scan .sticker .tilt { position: absolute; inset: 0; transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ss, 1));
+    transition: transform .6s cubic-bezier(.2,.9,.25,1.25); filter: drop-shadow(0 14px 16px rgba(110, 124, 20, .28)); }
+  .s-scan .sticker.drag .tilt { transition: transform .06s linear; --ss: 1.02; }
+  .s-scan .sticker img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-select: none; user-select: none; }
+  /* epoxy dome: a soft highlight up top, a slightly darker rim, clipped to the sticker's own shape */
+  .s-scan .sticker .gloss, .s-scan .sticker .glint { position: absolute; inset: 0; pointer-events: none;
+    -webkit-mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; mask: url(assets/nfc/splash-sticker.png) center / 100% 100% no-repeat; }
+  .s-scan .sticker .gloss { background: radial-gradient(ellipse 62% 46% at 40% 26%, rgba(255,255,255,.58), rgba(255,255,255,.12) 55%, rgba(255,255,255,0) 72%),
+    radial-gradient(ellipse 54% 54% at 50% 50%, rgba(0,0,0,0) 74%, rgba(40,48,0,.16) 100%); mix-blend-mode: soft-light; }
+  /* the moving shine: a bright diagonal band that slides across as the sticker tilts */
+  .s-scan .sticker .glint { background: linear-gradient(118deg, rgba(255,255,255,0) 38%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.12) 52%, rgba(255,255,255,0) 60%);
+    background-size: 260% 260%; background-position: calc(50% + var(--gx, 0) * 1%) calc(50% + var(--gy, 0) * 1%); mix-blend-mode: screen; opacity: .85; transition: background-position .6s cubic-bezier(.2,.9,.25,1.25); }
+  .s-scan .sticker.drag .glint { transition: background-position .06s linear; }
+  /* tap: the sticker zooms in and the screen opens into the guide */
+  .s-scan.opening .sticker .float { animation: none; }
+  .s-scan.opening .sticker { transition: transform .55s cubic-bezier(.6,0,.4,1), opacity .5s ease .1s; transform: scale(5.2); opacity: 0; }
+  .s-scan.opening .nm, .s-scan.opening .sub, .s-scan.opening .sp-bg { transition: opacity .25s ease; opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { .s-scan .sticker .float { animation: none; } }
   .s-scan .art { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy)); object-fit: cover; }
   .s-scan .dim { left: 0; top: 0; width: 390px; height: calc(844px + var(--dy));
     background: radial-gradient(ellipse 100% 100% at 50% 0%, rgba(0,0,0,0) 65%, rgba(0,0,0,.38) 100%), rgba(0,0,0,.66); }
@@ -990,14 +1015,15 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   <div class="device" id="device"><i class="hw action"></i><i class="hw vol-up"></i><i class="hw vol-dn"></i><i class="hw power"></i><div class="phone" id="phone">
 
     <!-- 1 · On scan (Figma 819:1875 → 819:1863): the hex ring settles and the logomark appears -->
-    <section class="screen s-scan" data-screen="scan" aria-label="Opening the guide">
-      <img class="abs art" src="assets/nfc/smith-render.png" alt="">
-      <div class="abs dim"></div>
+    <!-- 1 · On scan, splash (Figma 133:12015): the machine's epoxy sticker; drag to tilt it, tap to zoom in and open the guide -->
+    <section class="screen s-scan" data-screen="scan" aria-label="Tap the sticker to open the guide">
+      <img class="abs sp-bg" src="assets/nfc/splash-bg.png" alt="">
       <div class="abs time">9:41</div>
-      <img class="abs ring" src="assets/nfc/hex-ring.svg" alt="">
-      <img class="abs mark" src="assets/nfc/logomark-white.svg" alt="">
+      <button class="abs sticker" id="sticker" aria-label="Open the guide"><span class="float"><span class="tilt">
+        <img src="assets/nfc/splash-sticker.png" alt="Shell We sticker" draggable="false"><span class="gloss"></span><span class="glint"></span>
+      </span></span></button>
       <p class="abs nm">Smith Machine</p>
-      <p class="abs sub">Opening guide…</p>
+      <p class="abs sub">Tap to open</p>
     </section>
 
     <!-- 2 · Machine page, several exercises (Figma 819:1820) -->
@@ -1413,7 +1439,7 @@ function applyEx(k) {
     const fs = root.querySelectorAll('.facts .fact'); if (fs[1]) fs[1].lastChild.textContent = e.level;
     const chips = root.querySelector('.chips'); if (chips) chips.innerHTML = e.focus.map((m) => `<button class="chip" aria-pressed="${m === e.on}">${m}</button>`).join('');
   }
-  $('.s-scan .nm').textContent = e.machine; $('.s-scan .art').src = e.scan; $('.s-scan .art').classList.toggle('photo', e.fit);
+  $('.s-scan .nm').textContent = e.machine;
 }
 // Entry: an NFC tap opens /nfc (or ?nfc) -> first-time user on the web, starting at the scan screen.
 // Any other way in -> return user in the app, starting on Home.
@@ -1525,15 +1551,8 @@ function route() {
   const raw = (CAPTURE ? new URLSearchParams(location.search).get('screen') : location.hash.slice(1)) || (NFC_ENTRY ? 'scan' : 'home');
   const [name, n] = raw.split('/');
   if (name === 'scan') {
-    const s = $('[data-screen="scan"]'); s.classList.remove('spinning'); void s.offsetWidth; s.classList.add('spinning');
-    show('scan');
-    if (!CAPTURE) {
-      const imgs = $$('[data-screen="machine"] img');
-      const loaded = Promise.all(imgs.map((i) => i.complete ? 0 : new Promise((r) => { i.onload = i.onerror = r; })));
-      const minTime = new Promise((r) => setTimeout(r, 1000));   // move on after about a second
-      const token = scanTimer = setTimeout(() => {}, 0);
-      Promise.all([loaded, minTime]).then(() => { if (scanTimer === token && $('[data-screen="scan"]').classList.contains('on')) go(NFC_EX && !scanDone ? 'exercise' : 'machine'); scanDone = true; });   // the deadlift sticker skips the machine page, once
-    }
+    const s = $('[data-screen="scan"]'); s.classList.remove('opening'); $('#sticker').style.cssText = '';
+    show('scan');   // the splash waits for a tap on the sticker (see the sticker block below)
   } else if (name === 'load') {
     if (CAPTURE) { show('exercise'); $('#loader').classList.add('on', 'still'); }
     else { needsLoad = true; go('story/1'); return; }
@@ -1613,6 +1632,24 @@ function renderStory() {
   }
   if (state.sound) syncSound();
 }
+// ---------------------------------------------------------------- splash sticker: drag to tilt (3D + moving gloss), tap to zoom in and open the guide
+(() => {
+  const st = document.getElementById('sticker'), scr = st.closest('.screen'); let p0 = null, moved = 0;
+  const set = (rx, ry) => { st.style.setProperty('--rx', rx + 'deg'); st.style.setProperty('--ry', ry + 'deg'); st.style.setProperty('--gx', (ry * 3).toFixed(1)); st.style.setProperty('--gy', (-rx * 3).toFixed(1)); };
+  const tiltAt = (e) => { const r = st.getBoundingClientRect(), dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2), dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+    set(Math.max(-1, Math.min(1, dy)) * -16, Math.max(-1, Math.min(1, dx)) * 16); };
+  const open = () => {
+    if (scr.classList.contains('opening')) return; scr.classList.add('opening'); set(0, 0);
+    const next = NFC_EX && !scanDone ? 'exercise' : 'machine'; scanDone = true;   // a machine's sticker goes straight to its exercise; otherwise the machine page
+    setTimeout(() => go(next), 520);
+  };
+  st.addEventListener('pointerdown', (e) => { p0 = [e.clientX, e.clientY]; moved = 0; st.setPointerCapture(e.pointerId); st.classList.add('drag'); tiltAt(e); });
+  st.addEventListener('pointermove', (e) => { if (!p0) return; moved = Math.max(moved, Math.hypot(e.clientX - p0[0], e.clientY - p0[1])); tiltAt(e); });
+  const end = (e) => { if (!p0) return; st.classList.remove('drag'); set(0, 0); const tap = moved < 8; p0 = null; if (tap && e.type === 'pointerup') open(); };
+  st.addEventListener('pointerup', end); st.addEventListener('pointercancel', end);
+  st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+  scr.addEventListener('click', (e) => { if (!e.target.closest('#sticker')) open(); });   // tapping anywhere else on the splash opens too
+})();
 let storyVideo = null;
 const edgeCv = document.createElement('canvas'), edgeCx = edgeCv.getContext('2d', { willReadFrequently: true }); edgeCv.width = 8; edgeCv.height = 24;
 function fitStoryVideo() {
