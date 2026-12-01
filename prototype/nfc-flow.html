@@ -686,6 +686,11 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .s-end .hero-end { transform-origin: 50% 0; scale: calc(1 + var(--dyn, 0) / 450); translate: 0 calc(var(--dyn, 0) * .2px); }
   /* fixed layouts that can run out of room: the page scrolls, the Start button stays pinned at the bottom */
   [data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"] { overflow-y: auto; scrollbar-width: none; }
+  /* the GNB on these scrolling pages is pinned: fixed inside the scaled phone = fixed to the phone, so content scrolls under it */
+  :is([data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"]) > :is(.gbar, .hit, .title-bar, .time) { position: fixed; }
+  :is([data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"]) > .gbar { left: 0; top: 0; width: 390px; height: 110px; z-index: 3; pointer-events: none; background: var(--bg); }
+  :is([data-screen="exercise"], [data-screen="after-guest"]) > .gbar { background: var(--bg) url(assets/nfc/ex-top-bg.png) 0 0 / 390px 437px no-repeat; }   /* the same lime slice as the page top */
+  :is([data-screen="exercise"], [data-screen="machine"], [data-screen="after-guest"]) > :is(.hit, .title-bar, .time) { z-index: 4; }
   [data-screen="exercise"]::after, [data-screen="machine"]::after, [data-screen="after-guest"]::after { content: ""; position: absolute; left: 0; top: 843px; width: 1px; height: 1px; }   /* keeps the button's room at the end, so the last content scrolls clear of it */
   /* pinned bottom buttons: 20 from the bottom edge, on a solid white bar that fades in over the content above */
   [data-screen="exercise"] > [data-start], [data-screen="after-guest"] > [data-start], .start-b { position: fixed; top: 772px !important; translate: 0 var(--dy); z-index: 4; }
@@ -1045,6 +1050,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
     <!-- 2 · Machine page, several exercises (Figma 819:1820) -->
     <section class="screen" data-screen="machine" aria-label="Smith Machine">
+      <div class="gbar" aria-hidden="true"></div>   <!-- the top bar stays pinned while the page scrolls -->
       <div class="abs time">9:41</div>
       <button class="hit" style="left:6px;top:60px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
       <p class="abs title-bar">Smith Machine</p>
@@ -1065,6 +1071,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
     <!-- 3 · Exercise page (Figma 727:25) -->
     <section class="screen" data-screen="exercise" aria-label="Romanian Deadlifts">
+      <div class="gbar" aria-hidden="true"></div>   <!-- the top bar stays pinned while the page scrolls -->
       <img class="abs ex-bg" src="assets/nfc/ex-top-bg.png" alt="">
       <div class="abs time">9:41</div>
       <button class="hit" style="left:6px;top:60px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
@@ -1134,6 +1141,7 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
 
     <!-- 8 · After the guide, guest on the web (Figma 822:1997): offer to remember weights -->
     <section class="screen" data-screen="after-guest" aria-label="Romanian Deadlifts, guest">
+      <div class="gbar" aria-hidden="true"></div>   <!-- the top bar stays pinned while the page scrolls -->
       <img class="abs ex-bg" src="assets/nfc/ex-top-bg.png" alt="">   <!-- same lime fade + dots as the exercise page -->
       <div class="abs time">9:41</div>
       <button class="hit" style="left:6px;top:60px" data-go="home" aria-label="Back"><img src="assets/nfc/icon-back.svg" alt=""></button>
