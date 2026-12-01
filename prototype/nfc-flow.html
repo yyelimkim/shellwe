@@ -86,8 +86,8 @@ if (!/nfc-flow/.test(location.pathname) || new URLSearchParams(location.search).
   .label { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); }
   .link { font-weight: 600; font-size: 14px; line-height: 18px; color: var(--ink-muted); text-align: right; }   /* "View all", "From your routine" */
   button.h-title { text-align: left; }
-  .rt-lime .hit img:not(.dk) { filter: invert(1); }   /* white icons read dark on lime; the solid bar's own dark icons stay as they are */
-  .rt-lime > .time { color: var(--ink) !important; }
+  :is(.rt-lime, .rt-light) .hit img:not(.dk) { filter: invert(1); }   /* white icons read dark on lime or a light photo; the solid bar's own dark icons stay as they are */
+  :is(.rt-lime, .rt-light) > .time { color: var(--ink) !important; }
   .btn { height: 52px; width: 358px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; padding: 0 24px; font-weight: 600; font-size: 15px; line-height: 20px; }
   .btn.primary { background: var(--inverse); color: var(--on-inverse); }
   .btn[data-start] { gap: 8px; }   /* play icon before "Start guide" */
@@ -2296,6 +2296,17 @@ function openLog() {
     `<button class="btn primary" data-logsave>Save</button>`;
   $('.log-wrap').classList.remove('log-off');
 }
+// a light cover photo (e.g. a white studio render) gets the dark nav icons and clock, like the lime art
+function heroTone() {
+  const im = $('#rtHero'), scr = $('[data-screen="routine"]');
+  const go = () => { let light = false;
+    try { const cv = document.createElement('canvas'), w = 40, h = 12; cv.width = w; cv.height = h; const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(im, 0, 0, im.naturalWidth, im.naturalHeight * .3, 0, 0, w, h);   // the top band, where the clock and icons sit
+      const d = cx.getImageData(0, 0, w, h).data; let L = 0; for (let i = 0; i < d.length; i += 4) L += .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+      light = L / (d.length / 4) > 160; } catch (e) {}
+    scr.classList.toggle('rt-light', light && !scr.classList.contains('rt-lime')); if (scr.classList.contains('on')) syncSbar(); };
+  if (im.complete && im.naturalWidth) go(); else im.addEventListener('load', go, { once: true });
+}
 function renderRoutine() {
   const d = dayOf(ROUT.key) || HOME_DAYS.pull;
   const names = d.items.map((x) => x[0]).concat(d.more ? [d.more] : []).concat(ROUT.extra[ROUT.key] || []);
@@ -2304,6 +2315,7 @@ function renderRoutine() {
   const pf = plannedFor(ROUT.key); $('#rtUsed').textContent = pf; $('#rtUsed').hidden = !pf;
   $('#rtTitle').textContent = d.name; $('#rtBarT').textContent = d.name;
   $('[data-screen="routine"]').classList.toggle('rt-lime', !d.cover);
+  heroTone();
   $('#rtMeta').textContent = `${names.length} exercises`;
   $('[data-plstart]').setAttribute('aria-label', 'Start ' + d.name);
   ROUT.done = new Set(); ROUT.cur = 0; ROUT.imgs = [];
