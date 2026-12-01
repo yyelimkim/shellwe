@@ -1550,7 +1550,7 @@ function renderStory() {
   const body = $('#storyBody');
   body.className = state.tipHidden ? 'tip-hidden' : '';
   body.innerHTML = `
-    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : `<video src="${s.clip}.mp4" poster="${s.clip}.jpg" autoplay ${state.sound ? '' : 'muted '}loop playsinline aria-label="Step ${i + 1} clip"></video>`}</div>
+    <div class="abs clip">${CAPTURE ? `<img src="${s.clip}.jpg" alt="">` : ''}</div>
     <div class="abs top"></div>
     <div class="abs time">9:41</div>
     <div class="abs progress" style="--dur:${s.dur}s">${STEPS.map((_, k) => k < i ? '<i class="done"></i>' : k === i ? '<i class="now"><b></b></i>' : '<i></i>').join('')}</div>
@@ -1563,8 +1563,16 @@ function renderStory() {
     <p class="abs ex">${plName()}</p>
     <button class="abs mascot" data-mascot aria-label="${state.tipHidden ? 'Show tip' : 'Hide tip'}"><img src="assets/nfc/pl-intro-mascot.svg" alt=""></button>
     <button class="abs tip" data-step="1" aria-label="Next step"><span>${s.tip}</span><img src="assets/nfc/bubble-chevron-light.png" alt=""></button>`;
+  if (!CAPTURE) {
+    const v = storyVideo || (storyVideo = Object.assign(document.createElement('video'), { autoplay: true, loop: true, muted: true, playsInline: true }));
+    v.setAttribute('playsinline', ''); v.setAttribute('aria-label', `Step ${i + 1} clip`);
+    if (v.dataset.clip !== s.clip) { v.dataset.clip = s.clip; v.poster = s.clip + '.jpg'; v.src = s.clip + '.mp4'; }
+    body.querySelector('.clip').appendChild(v);
+    v.muted = !state.sound; v.play().catch(() => {});
+  }
   if (state.sound) syncSound();
 }
+let storyVideo = null;
 // guide sound: off by default (autoplay needs muted); the speaker button turns the video's own soundtrack on, and it stays on for the next steps
 function syncSound() {
   const v = $('#storyBody video'), b = $('#storyBody [data-sound]'); if (!v || !b) return;
